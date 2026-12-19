@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root {
     --bg: #F3F6FA;
@@ -350,8 +351,8 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
       <div class="page-title">
-        <h1>PHARMACIE RENAISSANCE</h1>
-        <p>Saisie manuelle & Pilotage Financier en temps réel • FCFA</p>
+        <h1>PHARMACIE RENAISSANCE — Contrôle de Gestion</h1>
+        <p>Système complémentaire au logiciel de pharmacie • Report des totaux ou import Excel/CSV • FCFA</p>
       </div>
     </div>
 
@@ -360,13 +361,18 @@
         <span>Mois :</span>
         <select id="monthSelect"></select>
       </div>
-      <button class="btn btn-primary" onclick="window.print()">🖨️ Bilan PDF</button>
+      <label class="btn btn-primary" style="cursor:pointer;" title="Importer un fichier Excel (.xlsx) ou CSV issu de votre logiciel de pharmacie">
+        📥 Importer Excel / CSV
+        <input type="file" id="inpImportExcel" accept=".xlsx,.xls,.csv" style="display:none;">
+      </label>
+      <a class="btn btn-ghost" href="./files/PHARMACIE_RENAISSANCE_MODELE_VIERGE.xlsx">📊 Modèle Excel</a>
+      <button class="btn btn-ghost" onclick="window.print()">🖨️ Bilan PDF</button>
       <button class="btn btn-ghost btn-hide-xs" id="btnExportJson">💾 Sauvegarder</button>
       <label class="btn btn-ghost btn-hide-xs" style="cursor:pointer;">
-        📂 Importer
+        📂 Charger JSON
         <input type="file" id="inpImportJson" accept=".json" style="display:none;">
       </label>
-      <button class="btn btn-danger" id="btnResetAll">🗑 Tout effacer</button>
+      <button class="btn btn-danger" id="btnResetAll">🗑 Réinitialiser</button>
     </div>
   </header>
 
@@ -387,8 +393,11 @@
          0. ESPACE DE SAISIE MANUELLE COMPLETE (EN HAUT DE PAGE)
          ========================================================= -->
     <section class="section-block" id="sec-saisie">
-      <div class="section-title">Saisie Manuelle des Opérations du Jour</div>
+      <div class="section-title">Report des États du Logiciel Pharmacie (Totaux Globaux ou Import Excel/CSV)</div>
       <div class="card">
+        <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid #059669;border-radius:12px;padding:11px 14px;margin-bottom:16px;font-size:12.5px;color:#064E3B;line-height:1.5;">
+          <strong>Système complémentaire de direction financière :</strong> cet outil ne remplace pas votre logiciel de pharmacie (aucune saisie par médicament ni ticket de caisse). Reportez simplement les <strong>totaux journaliers / mensuels</strong> depuis les états de votre logiciel, ou cliquez sur <strong>« Importer Excel / CSV »</strong> ci-dessus.
+        </div>
         <div class="entry-tabs" role="tablist">
           <button class="entry-tab active" data-pane="pane-vente">💳 Ventes du jour (Comptant & Assurances)</button>
           <button class="entry-tab" data-pane="pane-achat">📦 Achat Fournisseur</button>
@@ -981,6 +990,65 @@ document.getElementById('btnResetAll').onclick = () => {
   if (confirm('Voulez-vous vraiment effacer toutes les données saisies et repartir à zéro ?')) {
     DB = emptyDB(); saveDB(); renderAll(); showToast('Toutes les données ont été effacées.');
   }
+};
+
+// Import direct Excel (.xlsx/.xls) ou CSV issu du logiciel pharmacie ou du classeur Pharmacie Renaissance
+document.getElementById('inpImportExcel').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (typeof XLSX === 'undefined') { showToast('Librairie Excel en cours de chargement, réessayez.'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: true });
+      let imported = 0;
+      const toISO = d => {
+        if (!d) return '';
+        if (d instanceof Date && !isNaN(d)) return d.toISOString().slice(0, 10);
+        const s = String(d).trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+      };
+      const numVal = v => { const x = parseFloat(String(v || '0').replace(/\s/g,'').replace(',','.')); return isNaN(x) ? 0 : x; };
+
+      // 1) Si le fichier contient l'onglet SAISIE JOURNALIÈRE (format du classeur Pharmacie Renaissance)
+      const sName = wb.SheetNames.find(n => n.toUpperCase().includes('SAISIE')) || wb.SheetNames[0];
+      const ws = wb.Sheets[sName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      // Détecter la ligne d'en-tête contenant "Date" et "Espèces"
+      let hdrIdx = rows.findIndex(r => r.some(c => String(c).toLowerCase().includes('date')) && r.some(c => String(c).toLowerCase().includes('esp')));
+      if (hdrIdx >= 0) {
+        const hdr = rows[hdrIdx].map(c => String(c).toLowerCase().trim());
+        const idxOf = kw => hdr.findIndex(h => h.includes(kw));
+        const iDt = idxOf('date'), iEsp = idxOf('esp'), iTm = idxOf('tmoney'), iFl = idxOf('flooz'), iAut = idxOf('autre');
+        const iIn = idxOf('inam'), iAm = idxOf('amu'), iSu = idxOf('sunu'), iGr = idxOf('gras'), iAr = idxOf('armee'), iAe = idxOf('aed'), iCd = idxOf('cde'), iLog = idxOf('logiciel');
+        for (let i = hdrIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          const dt = toISO(r[iDt]);
+          if (!dt) continue;
+          const rec = {
+            id: Date.now() + i, date: dt,
+            especes: iEsp >= 0 ? numVal(r[iEsp]) : 0, tmoney: iTm >= 0 ? numVal(r[iTm]) : 0,
+            flooz: iFl >= 0 ? numVal(r[iFl]) : 0, autres: iAut >= 0 ? numVal(r[iAut]) : 0,
+            inam: iIn >= 0 ? numVal(r[iIn]) : 0, amu: iAm >= 0 ? numVal(r[iAm]) : 0,
+            sunu: iSu >= 0 ? numVal(r[iSu]) : 0, gras: iGr >= 0 ? numVal(r[iGr]) : 0,
+            armee: iAr >= 0 ? numVal(r[iAr]) : 0, aed: iAe >= 0 ? numVal(r[iAe]) : 0,
+            cde: iCd >= 0 ? numVal(r[iCd]) : 0, logiciel: iLog >= 0 && r[iLog] !== '' ? numVal(r[iLog]) : null
+          };
+          if (rec.especes + rec.tmoney + rec.flooz + rec.autres + rec.inam + rec.amu + rec.sunu + rec.gras + rec.armee + rec.aed + rec.cde > 0) {
+            DB.ventes.push(rec); imported++;
+          }
+        }
+      }
+      saveDB(); renderAll();
+      showToast(imported > 0 ? `✓ ${imported} journée(s) importée(s) depuis ${file.name} !` : 'Aucune ligne Date/Espèces détectée dans ce fichier.');
+    } catch (err) {
+      showToast('Erreur lecture Excel/CSV : ' + err.message);
+    }
+    e.target.value = '';
+  };
+  reader.readAsArrayBuffer(file);
 };
 
 function delVente(id) { DB.ventes = DB.ventes.filter(x => x.id !== id); saveDB(); renderAll(); }
