@@ -416,10 +416,11 @@
             <div class="field"><label>TMoney (FCFA)</label><input type="number" id="v_tmoney" min="0" step="100" placeholder="0"></div>
             <div class="field"><label>Flooz (FCFA)</label><input type="number" id="v_flooz" min="0" step="100" placeholder="0"></div>
             <div class="field"><label>Autres encaiss. (CB/Chèque)</label><input type="number" id="v_autres" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>CA Logiciel Métier (contrôle)</label><input type="number" id="v_logiciel" min="0" step="100" placeholder="Optionnel"></div>
+            <div class="field"><label>CA Total Logiciel Pharmacie (contrôle)</label><input type="number" id="v_logiciel" min="0" step="100" placeholder="Pour rapprochement"></div>
+            <div class="field"><label>Taux TVA applicable (%) — 0% méd.</label><input type="number" id="v_tva" min="0" max="30" step="0.5" value="0"></div>
           </div>
 
-          <div class="form-group-title">B. Ventes Assurances (Part prise en charge uniquement — laisser vide si aucune)</div>
+          <div class="form-group-title">B. Ventes Assurances — Part prise en charge UNIQUEMENT (jamais la participation patient déjà encaissée en comptant)</div>
           <div class="form-grid-7">
             <div class="field"><label>INAM (FCFA)</label><input type="number" id="v_inam" min="0" step="100" placeholder="0"></div>
             <div class="field"><label>AMU (FCFA)</label><input type="number" id="v_amu" min="0" step="100" placeholder="0"></div>
@@ -432,9 +433,11 @@
 
           <div class="live-preview">
             <div class="live-metrics">
-              <div><span>Comptant du jour</span><strong id="pv_comptant">0 FCFA</strong></div>
-              <div><span>Assurances du jour</span><strong id="pv_assur">0 FCFA</strong></div>
-              <div><span>CA Total du jour</span><strong id="pv_total">0 FCFA</strong></div>
+              <div><span>Comptant (<em id="pv_pct_c">0%</em>)</span><strong id="pv_comptant">0 FCFA</strong></div>
+              <div><span>Assurances (<em id="pv_pct_a">0%</em>)</span><strong id="pv_assur">0 FCFA</strong></div>
+              <div><span>CA Total TTC</span><strong id="pv_total">0 FCFA</strong></div>
+              <div><span>CA Net HT</span><strong id="pv_ht">0 FCFA</strong></div>
+              <div><span>Écart Logiciel</span><strong id="pv_ecart">0 FCFA</strong></div>
             </div>
             <button type="submit" class="btn btn-primary">✓ Enregistrer les ventes du jour</button>
           </div>
@@ -655,7 +658,7 @@
         <div class="card-head"><h3>Historique des Journées Enregistrées</h3><span>Glisser horizontalement sur mobile →</span></div>
         <div class="tbl-wrap">
           <table id="tblVentesFull">
-            <thead><tr><th>Date</th><th class="num">Espèces</th><th class="num">TMoney+Flooz</th><th class="num">Total Comptant</th><th class="num">Assurances</th><th class="num">CA Total</th><th class="num">Écart</th><th>Action</th></tr></thead>
+            <thead><tr><th>Date</th><th class="num">Espèces</th><th class="num">TMoney</th><th class="num">Flooz</th><th class="num">Autres</th><th class="num">Comptant</th><th class="num">INAM</th><th class="num">AMU</th><th class="num">SUNU</th><th class="num">GRAS S.</th><th class="num">ARMEE</th><th class="num">AED</th><th class="num">CDE</th><th class="num">Assur.</th><th class="num">CA TTC</th><th class="num">CA HT</th><th class="num">Écart</th><th>Action</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -836,11 +839,22 @@ MOIS_FR.forEach((m, i) => {
 function updateSalesPreview() {
   const comp = nVal('v_especes') + nVal('v_tmoney') + nVal('v_flooz') + nVal('v_autres');
   const ass = nVal('v_inam') + nVal('v_amu') + nVal('v_sunu') + nVal('v_gras') + nVal('v_armee') + nVal('v_aed') + nVal('v_cde');
+  const tot = comp + ass;
+  const tva = nVal('v_tva') / 100;
+  const ht = tot / (1 + tva);
+  const logEl = document.getElementById('v_logiciel');
+  const ec = logEl.value === '' ? 0 : (tot - nVal('v_logiciel'));
   document.getElementById('pv_comptant').textContent = F(comp);
   document.getElementById('pv_assur').textContent = F(ass);
-  document.getElementById('pv_total').textContent = F(comp + ass);
+  document.getElementById('pv_pct_c').textContent = tot > 0 ? P(comp / tot) : '0%';
+  document.getElementById('pv_pct_a').textContent = tot > 0 ? P(ass / tot) : '0%';
+  document.getElementById('pv_total').textContent = F(tot);
+  document.getElementById('pv_ht').textContent = F(ht);
+  const ecEl = document.getElementById('pv_ecart');
+  ecEl.textContent = F(ec);
+  ecEl.style.color = ec === 0 ? '#064E3B' : '#DC2626';
 }
-['v_especes','v_tmoney','v_flooz','v_autres','v_inam','v_amu','v_sunu','v_gras','v_armee','v_aed','v_cde'].forEach(id => {
+['v_especes','v_tmoney','v_flooz','v_autres','v_inam','v_amu','v_sunu','v_gras','v_armee','v_aed','v_cde','v_tva','v_logiciel'].forEach(id => {
   document.getElementById(id).oninput = updateSalesPreview;
 });
 
@@ -852,6 +866,7 @@ document.getElementById('pane-vente').onsubmit = e => {
     date: document.getElementById('v_date').value,
     especes: nVal('v_especes'), tmoney: nVal('v_tmoney'), flooz: nVal('v_flooz'), autres: nVal('v_autres'),
     inam: nVal('v_inam'), amu: nVal('v_amu'), sunu: nVal('v_sunu'), gras: nVal('v_gras'), armee: nVal('v_armee'), aed: nVal('v_aed'), cde: nVal('v_cde'),
+    tva: nVal('v_tva') / 100,
     logiciel: document.getElementById('v_logiciel').value === '' ? null : nVal('v_logiciel')
   };
   if (row.especes + row.tmoney + row.flooz + row.autres + row.inam + row.amu + row.sunu + row.gras + row.armee + row.aed + row.cde <= 0) {
@@ -1307,17 +1322,18 @@ function renderAll() {
     }).join('')}
   </svg>`;
 
-  // Table Ventes
+  // Table Ventes (toutes les colonnes exactes de la Section 5 : Espèces, TMoney, Flooz, Autres, 7 Assurances, TTC, HT, Écart)
   const vBody = document.querySelector('#tblVentesFull tbody');
   if (DB.ventes.length === 0) {
-    vBody.innerHTML = `<tr><td colspan="8" class="empty-state">Aucune vente enregistrée. Utilisez le formulaire « Ventes du jour » en haut de page.</td></tr>`;
+    vBody.innerHTML = `<tr><td colspan="18" class="empty-state">Aucune vente enregistrée. Utilisez le formulaire « Ventes du jour » en haut de page.</td></tr>`;
   } else {
     vBody.innerHTML = [...DB.ventes].reverse().map(v => {
       const comp = v.especes + v.tmoney + v.flooz + v.autres;
       const ass = v.inam + v.amu + v.sunu + v.gras + v.armee + v.aed + v.cde;
       const tot = comp + ass;
+      const ht = tot / (1 + (v.tva || 0));
       const ec = v.logiciel === null ? 0 : (tot - v.logiciel);
-      return `<tr><td><strong>${v.date}</strong></td><td class="num">${F(v.especes)}</td><td class="num">${F(v.tmoney+v.flooz)}</td><td class="num">${F(comp)}</td><td class="num">${F(ass)}</td><td class="num"><strong>${F(tot)}</strong></td><td class="num"><span class="status-pill ${ec===0?'st-ok':'st-bad'}">${F(ec)}</span></td><td><button class="del-btn" onclick="delVente(${v.id})">Suppr.</button></td></tr>`;
+      return `<tr><td><strong>${v.date}</strong></td><td class="num">${F(v.especes)}</td><td class="num">${F(v.tmoney)}</td><td class="num">${F(v.flooz)}</td><td class="num">${F(v.autres)}</td><td class="num"><strong>${F(comp)}</strong></td><td class="num">${F(v.inam)}</td><td class="num">${F(v.amu)}</td><td class="num">${F(v.sunu)}</td><td class="num">${F(v.gras)}</td><td class="num">${F(v.armee)}</td><td class="num">${F(v.aed)}</td><td class="num">${F(v.cde)}</td><td class="num"><strong>${F(ass)}</strong></td><td class="num"><strong>${F(tot)}</strong></td><td class="num">${F(ht)}</td><td class="num"><span class="status-pill ${ec===0?'st-ok':'st-bad'}">${F(ec)}</span></td><td><button class="del-btn" onclick="delVente(${v.id})">Suppr.</button></td></tr>`;
     }).join('');
   }
 
