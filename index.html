@@ -844,14 +844,14 @@
       </div>
     </section>
 
-    <!-- 6. COMPTE D'EXPLOITATION -->
+    <!-- 6. COMPTE D'EXPLOITATION (SECTION 11 - 17 LIGNES SYSCOHADA) -->
     <section class="section-block" id="sec-exploitation">
-      <div class="section-title">7. Compte d'Exploitation Mensuel (SYSCOHADA Révisé)</div>
+      <div class="section-title">8. Module Compte d'Exploitation Mensuel & Cumulé (SYSCOHADA Révisé)</div>
       <div class="card">
-        <div class="card-head"><h3>Synthèse du Mois Actif & Cumul Annuel</h3><span>En FCFA</span></div>
+        <div class="card-head"><h3>Compte de Résultat Analytique (17 Indicateurs Automatisés)</h3><span>Sans double comptabilisation • Montants manquants non forcés à zéro</span></div>
         <div class="tbl-wrap">
           <table id="tblCompteExpl">
-            <thead><tr><th>Poste SYSCOHADA</th><th class="num">Mois Actif</th><th class="num">Cumul Annuel</th><th class="num">% du CA</th></tr></thead>
+            <thead><tr><th>Indicateur SYSCOHADA</th><th class="num">Mois Actif</th><th class="num">Cumul Annuel</th><th class="num">% CA</th><th>Formule / Règle comptable</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -1416,7 +1416,7 @@ function computeStats() {
   const M = parseInt(monthSelect.value, 10);
   const byMonth = Array.from({ length: 12 }, (_, i) => ({
     m: i + 1, name: MOIS_FR[i], ca: 0, comptant: 0, assur: 0, achats: 0,
-    chgExpl: 0, amort: 0, chgFin: 0, impot: 0,
+    autresProd: 0, chgPers: 0, chgAutresExpl: 0, chgExpl: 0, amort: 0, chgFin: 0, impot: 0,
     enc: 0, dec: 0, encAssur: 0, encAutre: 0, decFourn: 0, decChg: 0, decAutre: 0
   }));
   const dailyCash = {}; // { "YYYY-MM-DD": { in: 0, out: 0 } }
@@ -1502,7 +1502,8 @@ function computeStats() {
       if (c.cat === 'Dotations aux amortissements') byMonth[m-1].amort += c.montant;
       else if (c.cat === 'Charges financières') byMonth[m-1].chgFin += c.montant;
       else if (c.cat === 'Impôt sur le résultat') byMonth[m-1].impot += c.montant;
-      else byMonth[m-1].chgExpl += c.montant;
+      else if (c.cat === 'Charges de personnel') { byMonth[m-1].chgPers += c.montant; byMonth[m-1].chgExpl += c.montant; }
+      else { byMonth[m-1].chgAutresExpl += c.montant; byMonth[m-1].chgExpl += c.montant; }
     }
     const mPay = monthOf(c.date);
     if (mPay >= 1 && mPay <= 12) { byMonth[mPay-1].dec += (c.paye || 0); byMonth[mPay-1].decChg += (c.paye || 0); }
@@ -1517,7 +1518,10 @@ function computeStats() {
     if (mv.type !== 'Transfert interne') {
       const mm = monthOf(mv.date);
       if (mv.inCompte && !mv.outCompte) {
-        if (mm >= 1 && mm <= 12) { byMonth[mm-1].enc += mv.montant; byMonth[mm-1].encAutre += mv.montant; }
+        if (mm >= 1 && mm <= 12) {
+          byMonth[mm-1].enc += mv.montant; byMonth[mm-1].encAutre += mv.montant;
+          if (mv.type === 'Autres recettes') byMonth[mm-1].autresProd += mv.montant;
+        }
         addDaily(mv.date, mv.montant, 0);
       } else if (mv.outCompte && !mv.inCompte) {
         if (mm >= 1 && mm <= 12) { byMonth[mm-1].dec += mv.montant; byMonth[mm-1].decAutre += mv.montant; }
@@ -1552,8 +1556,11 @@ function computeStats() {
       b.cmv = null; b.marge = null; b.statut = 'Vierge';
     }
     b.tauxMarge = (b.marge !== null && b.ca > 0) ? b.marge / b.ca : null;
-    b.ebe = b.marge !== null ? (b.marge - b.chgExpl) : null;
-    b.rn = b.ebe !== null ? (b.ebe - b.amort - b.chgFin - b.impot) : null;
+    b.ebe = b.marge !== null ? (b.marge + b.autresProd - b.chgPers - b.chgAutresExpl) : null;
+    b.resExpl = b.ebe !== null ? (b.ebe - b.amort) : null;
+    b.resFin = -b.chgFin;
+    b.rcai = b.resExpl !== null ? (b.resExpl + b.resFin) : null;
+    b.rn = b.rcai !== null ? (b.rcai - b.impot) : null;
     b.rentab = (b.rn !== null && b.ca > 0) ? b.rn / b.ca : null;
   });
 
@@ -1877,28 +1884,39 @@ function renderAll() {
     return `<tr><td><strong>${b.name}</strong></td><td class="num">${Fopt(b.stInit)}</td><td class="num">${F(b.achats)}</td><td class="num">${F(b.stFrais)}</td><td class="num">${Fopt(b.stFinal)}</td><td class="num">${F(b.stAjust)}</td><td class="num">${F(b.stDeprec)}</td><td class="num">${Fopt(b.varStock)}</td><td class="num"><strong>${Fopt(b.cmv)}</strong></td><td class="num">${F(b.ca)}</td><td class="num"><strong>${Fopt(b.marge)}</strong></td><td class="num">${b.tauxMarge!==null?P(b.tauxMarge):'—'}</td><td><span class="status-pill ${cls}">${b.statut}</span></td></tr>`;
   }).join('');
 
-  // Compte d'Exploitation
+  // Compte d'Exploitation (17 indicateurs exacts SYSCOHADA révisé + formules documentées)
+  const hasDefYear = S.byMonth.some(b => b.statut === 'DÉFINITIF');
   const yr = S.byMonth.reduce((acc, b) => {
-    acc.ca += b.ca; acc.achats += b.achats; acc.cmv += (b.cmv || 0); acc.marge += (b.marge || 0);
-    acc.chgExpl += b.chgExpl; acc.ebe += (b.ebe || 0); acc.amort += b.amort; acc.chgFin += b.chgFin; acc.impot += b.impot; acc.rn += (b.rn || 0);
+    acc.ca += b.ca; acc.achats += b.achats; acc.varStock += (b.varStock || 0);
+    acc.cmv += (b.cmv || 0); acc.marge += (b.marge || 0); acc.autresProd += b.autresProd;
+    acc.chgPers += b.chgPers; acc.chgAutresExpl += b.chgAutresExpl; acc.ebe += (b.ebe || 0);
+    acc.amort += b.amort; acc.resExpl += (b.resExpl || 0); acc.resFin += b.resFin;
+    acc.rcai += (b.rcai || 0); acc.impot += b.impot; acc.rn += (b.rn || 0);
     return acc;
-  }, { ca:0, achats:0, cmv:0, marge:0, chgExpl:0, ebe:0, amort:0, chgFin:0, impot:0, rn:0 });
+  }, { ca:0, achats:0, varStock:0, cmv:0, marge:0, autresProd:0, chgPers:0, chgAutresExpl:0, ebe:0, amort:0, resExpl:0, resFin:0, rcai:0, impot:0, rn:0 });
 
+  const FpctOpt = v => (v === null || v === undefined) ? '—' : P(v);
   const ceRows = [
-    ["Chiffre d'affaires net", cur.ca, yr.ca, true],
-    ["Achats nets de marchandises", cur.achats, yr.achats, false],
-    ["Variation de stock (SF - SI)", cur.varStock, S.byMonth.reduce((s,b)=>s+(b.varStock||0),0), false],
-    ["Coût des marchandises vendues (CMV)", cur.cmv, yr.cmv, false],
-    ["MARGE COMMERCIALE BRUTE", cur.marge, yr.marge, true],
-    ["Charges d'exploitation", cur.chgExpl, yr.chgExpl, false],
-    ["EXCÉDENT BRUT D'EXPLOITATION (EBE)", cur.ebe, yr.ebe, true],
-    ["Dotations aux amortissements", cur.amort, yr.amort, false],
-    ["Charges financières", cur.chgFin, yr.chgFin, false],
-    ["Impôt sur le résultat", cur.impot, yr.impot, false],
-    ["RÉSULTAT NET", cur.rn, yr.rn, true],
+    ["Chiffre d'affaires net", cur.ca, yr.ca, false, true, "CA Comptant + CA Assurances (base HT)"],
+    ["Achats de marchandises", cur.achats, yr.achats, false, false, "Factures nettes fournisseurs"],
+    ["Variation de stock", cur.varStock, hasDefYear ? yr.varStock : null, false, false, "Stock final - Stock initial"],
+    ["Coût des marchandises vendues (CMV)", cur.cmv, hasDefYear ? yr.cmv : null, false, false, "SI + Achats nets + Frais - SF (ou CMV direct)"],
+    ["MARGE COMMERCIALE BRUTE", cur.marge, hasDefYear ? yr.marge : null, false, true, "CA net - CMV"],
+    ["Taux de marge brute (%)", cur.tauxMarge, (hasDefYear && yr.ca > 0) ? yr.marge / yr.ca : null, true, true, "(Marge brute / CA net) × 100"],
+    ["Autres produits d'exploitation", cur.autresProd, yr.autresProd, false, false, "Autres recettes d'exploitation"],
+    ["Charges de personnel", cur.chgPers, yr.chgPers, false, false, "Salaires, primes, CNSS, indemnités"],
+    ["Autres charges d'exploitation", cur.chgAutresExpl, yr.chgAutresExpl, false, false, "Immobilières + Courantes + Taxes d'expl."],
+    ["EXCÉDENT BRUT D'EXPLOITATION (EBE)", cur.ebe, hasDefYear ? yr.ebe : null, false, true, "Marge brute + Autres prod. - Personnel - Autres charges"],
+    ["Dotations aux amortissements", cur.amort, yr.amort, false, false, "Charges calculées (non décaissées)"],
+    ["RÉSULTAT D'EXPLOITATION", cur.resExpl, hasDefYear ? yr.resExpl : null, false, true, "EBE - Dotations aux amortissements"],
+    ["Résultat financier", cur.resFin, yr.resFin, false, false, "- (Intérêts d'emprunts + Frais bancaires) — hors capital"],
+    ["RÉSULTAT AVANT IMPÔT (RCAI)", cur.rcai, hasDefYear ? yr.rcai : null, false, true, "Résultat d'exploitation + Résultat financier"],
+    ["Impôt sur le résultat", cur.impot, yr.impot, false, false, "IS / IMF comptabilisé (sans double comptabilisation)"],
+    ["RÉSULTAT NET", cur.rn, hasDefYear ? yr.rn : null, false, true, "RCAI - Impôt sur le résultat"],
+    ["Rentabilité nette (%)", cur.rentab, (hasDefYear && yr.ca > 0) ? yr.rn / yr.ca : null, true, true, "(Résultat net / CA net) × 100"],
   ];
-  document.querySelector('#tblCompteExpl tbody').innerHTML = ceRows.map(([l, m, y, b]) => `
-    <tr style="${b?'background:#F0FDF4;font-weight:700;':''}"><td>${l}</td><td class="num">${Fopt(m)}</td><td class="num">${F(y)}</td><td class="num">${yr.ca>0?P(y/yr.ca):'0,0%'}</td></tr>`).join('');
+  document.querySelector('#tblCompteExpl tbody').innerHTML = ceRows.map(([l, m, y, isPct, bld, form]) => `
+    <tr style="${bld?'background:#F0FDF4;font-weight:700;':''}"><td>${l}</td><td class="num">${isPct?FpctOpt(m):Fopt(m)}</td><td class="num">${isPct?FpctOpt(y):Fopt(y)}</td><td class="num">${(!isPct && y!==null && yr.ca>0)?P(y/yr.ca):'—'}</td><td style="font-size:11.5px;color:#64748B;">${form}</td></tr>`).join('');
 
   // Trésorerie : 5 comptes + Rapprochement théorique/réel + Prévision 30j + Synthèse mensuelle & journalière (Section 10)
   const seuilTreso = DB.tresoSeuil || 3000000;
