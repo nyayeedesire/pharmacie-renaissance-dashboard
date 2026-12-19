@@ -508,40 +508,80 @@
           </div>
         </form>
 
-        <!-- PANE 4 : ASSURANCES (BORDEREAU & RÈGLEMENT) -->
+        <!-- PANE 4 : ASSURANCES (SOLDE INITIAL + BORDEREAUX + RÈGLEMENTS) -->
         <div class="entry-pane" id="pane-assur">
-          <form id="form-assur-regl">
-            <div class="form-group-title">Enregistrer un Règlement Reçu d'une Assurance</div>
+          <form id="form-assur-bord" style="margin-bottom:18px;">
+            <div class="form-group-title">A. Facturer un Bordereau Assurance (ID unique généré automatiquement)</div>
             <div class="form-grid">
-              <div class="field"><label>Date réception *</label><input type="date" id="ra_date" required></div>
+              <div class="field"><label>Date facturation *</label><input type="date" id="ab_date" required></div>
               <div class="field">
-                <label>Organisme d'assurance *</label>
-                <select id="ra_org">
-                  <option value="INAM">INAM</option>
-                  <option value="AMU">AMU</option>
-                  <option value="SUNU">SUNU</option>
-                  <option value="GRAS SAVOYE">GRAS SAVOYE</option>
-                  <option value="ARMEE">ARMEE</option>
-                  <option value="AED">AED</option>
-                  <option value="CDE">CDE</option>
+                <label>Organisme *</label>
+                <select id="ab_org">
+                  <option value="INAM">INAM (60j)</option><option value="AMU">AMU (60j)</option>
+                  <option value="SUNU">SUNU (45j)</option><option value="GRAS SAVOYE">GRAS SAVOYE (45j)</option>
+                  <option value="ARMEE">ARMEE (90j)</option><option value="AED">AED (45j)</option><option value="CDE">CDE (45j)</option>
                 </select>
               </div>
-              <div class="field"><label>N° Bordereau / Référence</label><input type="text" id="ra_bord" placeholder="Ex: BRD-INAM-01"></div>
+              <div class="field"><label>N° Bordereau *</label><input type="text" id="ab_num" placeholder="Ex: BRD-INAM-01" required></div>
+              <div class="field"><label>Montant Facturé (FCFA) *</label><input type="number" id="ab_montant" min="1" step="100" required placeholder="0"></div>
+              <div class="field"><label>Date d'échéance *</label><input type="date" id="ab_ech" required></div>
+              <div class="field"><label>Rejets / Retenues (FCFA)</label><input type="number" id="ab_rejet" min="0" step="100" placeholder="0"></div>
+              <div class="field"><label>Ajustements validés (+/- FCFA)</label><input type="number" id="ab_ajust" step="100" placeholder="0"></div>
+            </div>
+            <div class="live-preview">
+              <span style="font-size:12.5px;color:#475569;">Chaque bordereau reçoit un identifiant unique et suit automatiquement son solde, son ancienneté et ses retards.</span>
+              <button type="submit" class="btn btn-primary">✓ Enregistrer le bordereau</button>
+            </div>
+          </form>
+
+          <form id="form-assur-regl" style="margin-bottom:18px;">
+            <div class="form-group-title">B. Enregistrer un Règlement Reçu (Paiements partiels & multi-bordereaux supportés)</div>
+            <div class="form-grid">
+              <div class="field"><label>Date règlement *</label><input type="date" id="ra_date" required></div>
+              <div class="field">
+                <label>Assurance *</label>
+                <select id="ra_org">
+                  <option value="INAM">INAM</option><option value="AMU">AMU</option><option value="SUNU">SUNU</option>
+                  <option value="GRAS SAVOYE">GRAS SAVOYE</option><option value="ARMEE">ARMEE</option><option value="AED">AED</option><option value="CDE">CDE</option>
+                </select>
+              </div>
+              <div class="field"><label>Référence bordereau *</label><input type="text" id="ra_bord" placeholder="Ex: BRD-INAM-01 (ou INIT)" required></div>
               <div class="field"><label>Montant reçu (FCFA) *</label><input type="number" id="ra_montant" min="1" step="100" required placeholder="0"></div>
-              <div class="field"><label>Rejets / Retenues (FCFA)</label><input type="number" id="ra_rejet" min="0" step="100" placeholder="0"></div>
+              <div class="field">
+                <label>Mode de règlement *</label>
+                <select id="ra_mode">
+                  <option value="Virement bancaire">Virement bancaire</option><option value="Chèque">Chèque</option>
+                  <option value="TMoney">TMoney</option><option value="Flooz">Flooz</option><option value="Espèces">Espèces</option>
+                </select>
+              </div>
               <div class="field">
                 <label>Compte crédité *</label>
                 <select id="ra_compte">
-                  <option value="Banque Principale">Banque Principale</option>
-                  <option value="Caisse Espèces">Caisse Espèces</option>
-                  <option value="Compte TMoney">Compte TMoney</option>
-                  <option value="Compte Flooz">Compte Flooz</option>
+                  <option value="Banque Principale">Banque Principale</option><option value="Caisse Espèces">Caisse Espèces</option>
+                  <option value="Compte TMoney">Compte TMoney</option><option value="Compte Flooz">Compte Flooz</option>
                 </select>
               </div>
             </div>
             <div class="live-preview">
-              <span style="font-size:12.5px;color:#475569;">Réduit la créance de l'assurance et crédite la trésorerie sans jamais re-compter le CA.</span>
-              <button type="submit" class="btn btn-primary">✓ Enregistrer le règlement assurance</button>
+              <span style="font-size:12.5px;color:#475569;">Rattache le paiement au bordereau correspondant (même ancien) et crédite la trésorerie sans re-compter le CA.</span>
+              <button type="submit" class="btn btn-primary">✓ Enregistrer le règlement</button>
+            </div>
+          </form>
+
+          <form id="form-assur-init">
+            <div class="form-group-title">C. Soldes Initiaux des Créances Assurances (à la mise en service)</div>
+            <div class="form-grid-7">
+              <div class="field"><label>INAM (Init.)</label><input type="number" id="ai_INAM" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>AMU (Init.)</label><input type="number" id="ai_AMU" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>SUNU (Init.)</label><input type="number" id="ai_SUNU" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>GRAS SAVOYE (Init.)</label><input type="number" id="ai_GRAS" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>ARMEE (Init.)</label><input type="number" id="ai_ARMEE" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>AED (Init.)</label><input type="number" id="ai_AED" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>CDE (Init.)</label><input type="number" id="ai_CDE" min="0" step="1000" placeholder="0"></div>
+            </div>
+            <div class="live-preview">
+              <span style="font-size:12.5px;color:#475569;">Intègre les créances antérieures existantes avant le démarrage du tableau de bord.</span>
+              <button type="submit" class="btn btn-primary">✓ Enregistrer les soldes initiaux</button>
             </div>
           </form>
         </div>
@@ -667,12 +707,22 @@
 
     <!-- 4. ASSURANCES (7 ORGANISMES) -->
     <section class="section-block" id="sec-assurances">
-      <div class="section-title">5. Suivi des 7 Assurances Conventionnées</div>
-      <div class="card">
-        <div class="card-head"><h3>INAM, AMU, SUNU, GRAS SAVOYE, ARMEE, AED, CDE</h3><span>CA généré, règlements reçus et soldes dus</span></div>
+      <div class="section-title">5. Gestion Complète des 7 Assurances & Créances (Balance Âgée & Bordereaux)</div>
+      <div class="kpi-grid" id="assurAgingKpis"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Tableau de Suivi par Organisme (INAM, AMU, SUNU, GRAS SAVOYE, ARMEE, AED, CDE)</h3><span>Créance initiale, nouvelles créances, facturé, réglé, ajustements, solde & ancienneté</span></div>
         <div class="tbl-wrap">
           <table id="tblAssurFull">
-            <thead><tr><th>Organisme</th><th class="num">CA Saisi</th><th class="num">Règlements Reçus</th><th class="num">Rejets</th><th class="num">Solde Restant Dû</th><th>Statut</th></tr></thead>
+            <thead><tr><th>Organisme</th><th class="num">Créance Init.</th><th class="num">Prises en Charge</th><th class="num">Facturé</th><th class="num">Règlements</th><th class="num">Rejets</th><th class="num">Ajust.</th><th class="num">Solde Restant</th><th class="num">En Retard</th><th>Ancienneté</th><th>Alerte</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Registre Détaillé des Bordereaux / Factures Assurances</h3><span>Identifiant unique, échéance, règlements rattachés & statut</span></div>
+        <div class="tbl-wrap">
+          <table id="tblAssurBords">
+            <thead><tr><th>ID Unique</th><th>Date Fact.</th><th>Assurance</th><th>N° Bordereau</th><th class="num">Facturé</th><th class="num">Réglé</th><th class="num">Rejets</th><th class="num">Ajust.</th><th class="num">Solde</th><th>Échéance</th><th>Retard</th><th>Statut</th><th>Action</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -766,12 +816,14 @@ const nVal = id => Math.max(0, parseFloat(document.getElementById(id).value) || 
 
 function emptyDB() {
   return {
-    ventes: [],          // {id, date, especes, tmoney, flooz, autres, inam, amu, sunu, gras, armee, aed, cde, logiciel}
-    achats: [],          // {id, date, fourn, num, montant, ech, obs}
-    reglFourn: [],       // {id, date, fourn, num, montant, compte, ref}
-    reglAssur: [],       // {id, date, org, bord, montant, rejet, compte}
-    charges: [],         // {id, date, cat, lib, montant, paye, compte}
-    stocks: {},          // { "1": {init, final}, ... }
+    ventes: [],
+    achats: [],
+    reglFourn: [],
+    assurInit: { INAM: 0, AMU: 0, SUNU: 0, 'GRAS SAVOYE': 0, ARMEE: 0, AED: 0, CDE: 0 },
+    assurBords: [],      // {id, uid, date, org, num, montant, ech, rejet, ajust}
+    reglAssur: [],       // {id, date, org, bord, montant, mode, compte}
+    charges: [],
+    stocks: {},
     tresoInit: { 'Caisse Espèces': 0, 'Compte TMoney': 0, 'Compte Flooz': 0, 'Banque Principale': 0, 'Autres Disponibilités': 0 }
   };
 }
@@ -817,9 +869,11 @@ document.querySelectorAll('.entry-tab').forEach(btn => {
 
 // Default dates = today
 const todayStr = new Date().toISOString().slice(0, 10);
-['v_date','a_date','rf_date','ra_date','c_date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = todayStr; });
+['v_date','a_date','rf_date','ab_date','ra_date','c_date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = todayStr; });
 const echDef = new Date(Date.now() + 30*86400000).toISOString().slice(0, 10);
+const echAssurDef = new Date(Date.now() + 60*86400000).toISOString().slice(0, 10);
 document.getElementById('a_ech').value = echDef;
+document.getElementById('ab_ech').value = echAssurDef;
 
 // Populate Month selects
 const curMonthIdx = new Date().getMonth(); // 0..11
@@ -922,7 +976,29 @@ document.getElementById('pane-regl-f').onsubmit = e => {
   showToast('✓ Règlement fournisseur enregistré !');
 };
 
-// FORM 4 : Règlement Assurance
+// FORM 4A : Bordereau Assurance
+document.getElementById('form-assur-bord').onsubmit = e => {
+  e.preventDefault();
+  const seq = (DB.assurBords.length + 1).toString().padStart(3, '0');
+  const yr = (document.getElementById('ab_date').value || todayStr).slice(0, 4);
+  DB.assurBords.push({
+    id: Date.now(),
+    uid: `BRD-${yr}-${seq}`,
+    date: document.getElementById('ab_date').value,
+    org: document.getElementById('ab_org').value,
+    num: document.getElementById('ab_num').value.trim(),
+    montant: nVal('ab_montant'),
+    ech: document.getElementById('ab_ech').value,
+    rejet: nVal('ab_rejet'),
+    ajust: parseFloat(document.getElementById('ab_ajust').value) || 0
+  });
+  saveDB(); e.target.reset();
+  document.getElementById('ab_date').value = todayStr;
+  document.getElementById('ab_ech').value = echAssurDef;
+  renderAll(); showToast('✓ Bordereau assurance enregistré !');
+};
+
+// FORM 4B : Règlement Assurance
 document.getElementById('form-assur-regl').onsubmit = e => {
   e.preventDefault();
   DB.reglAssur.push({
@@ -931,14 +1007,22 @@ document.getElementById('form-assur-regl').onsubmit = e => {
     org: document.getElementById('ra_org').value,
     bord: document.getElementById('ra_bord').value.trim(),
     montant: nVal('ra_montant'),
-    rejet: nVal('ra_rejet'),
+    mode: document.getElementById('ra_mode').value,
     compte: document.getElementById('ra_compte').value
   });
-  saveDB();
-  e.target.reset();
+  saveDB(); e.target.reset();
   document.getElementById('ra_date').value = todayStr;
-  renderAll();
-  showToast('✓ Règlement assurance enregistré !');
+  renderAll(); showToast('✓ Règlement assurance rattaché et enregistré !');
+};
+
+// FORM 4C : Soldes initiaux assurances
+document.getElementById('form-assur-init').onsubmit = e => {
+  e.preventDefault();
+  DB.assurInit = {
+    INAM: nVal('ai_INAM'), AMU: nVal('ai_AMU'), SUNU: nVal('ai_SUNU'),
+    'GRAS SAVOYE': nVal('ai_GRAS'), ARMEE: nVal('ai_ARMEE'), AED: nVal('ai_AED'), CDE: nVal('ai_CDE')
+  };
+  saveDB(); renderAll(); showToast('✓ Soldes initiaux des 7 assurances enregistrés !');
 };
 
 // FORM 5 : Charge
@@ -1068,6 +1152,7 @@ document.getElementById('inpImportExcel').onchange = e => {
 
 function delVente(id) { DB.ventes = DB.ventes.filter(x => x.id !== id); saveDB(); renderAll(); }
 function delAchat(id) { DB.achats = DB.achats.filter(x => x.id !== id); saveDB(); renderAll(); }
+function delBord(id) { DB.assurBords = DB.assurBords.filter(x => x.id !== id); saveDB(); renderAll(); }
 
 function monthOf(dt) { return dt ? parseInt(dt.split('-')[1], 10) : 0; }
 
@@ -1079,7 +1164,7 @@ function computeStats() {
   }));
 
   const assurMap = {};
-  ASSUR_LIST.forEach(a => assurMap[a] = { nom: a, ca: 0, regle: 0, rejet: 0 });
+  ASSUR_LIST.forEach(a => assurMap[a] = { nom: a, init: (DB.assurInit && DB.assurInit[a]) || 0, ca: 0, facture: 0, regle: 0, rejet: 0, ajust: 0, retard: 0, maxAge: 0 });
   const fournMap = {};
 
   const treso = {};
@@ -1118,11 +1203,35 @@ function computeStats() {
     if (treso[r.compte]) treso[r.compte].out += r.montant;
   });
 
+  const payByBord = {};
   DB.reglAssur.forEach(r => {
-    if (assurMap[r.org]) { assurMap[r.org].regle += r.montant; assurMap[r.org].rejet += (r.rejet || 0); }
+    if (r.bord) payByBord[r.bord] = (payByBord[r.bord] || 0) + r.montant;
+    if (assurMap[r.org]) { assurMap[r.org].regle += r.montant; }
     const m = monthOf(r.date);
     if (m >= 1 && m <= 12) byMonth[m-1].enc += r.montant;
     if (treso[r.compte]) treso[r.compte].in += r.montant;
+  });
+
+  const aging = { b0: 0, b31: 0, b61: 0, b90: 0 };
+  const nowMs = new Date(todayStr).getTime();
+  (DB.assurBords || []).forEach(b => {
+    const paid = payByBord[b.num] || 0;
+    const solde = Math.max(0, b.montant - paid - (b.rejet || 0) + (b.ajust || 0));
+    const ageDays = b.date ? Math.max(0, Math.floor((nowMs - new Date(b.date).getTime()) / 86400000)) : 0;
+    const retDays = (solde > 0 && b.ech && b.ech < todayStr) ? Math.floor((nowMs - new Date(b.ech).getTime()) / 86400000) : 0;
+    if (assurMap[b.org]) {
+      assurMap[b.org].facture += b.montant;
+      assurMap[b.org].rejet += (b.rejet || 0);
+      assurMap[b.org].ajust += (b.ajust || 0);
+      if (retDays > 0) assurMap[b.org].retard += solde;
+      if (solde > 0 && ageDays > assurMap[b.org].maxAge) assurMap[b.org].maxAge = ageDays;
+    }
+    if (solde > 0) {
+      if (ageDays <= 30) aging.b0 += solde;
+      else if (ageDays <= 60) aging.b31 += solde;
+      else if (ageDays <= 90) aging.b61 += solde;
+      else aging.b90 += solde;
+    }
   });
 
   DB.charges.forEach(c => {
@@ -1160,7 +1269,11 @@ function computeStats() {
   const cur = byMonth[M - 1];
   const prev = M > 1 ? byMonth[M - 2] : null;
   const totalTreso = Object.values(treso).reduce((s, c) => s + (c.init + c.in - c.out), 0);
-  const totalCreances = Object.values(assurMap).reduce((s, a) => s + Math.max(0, a.ca - a.regle - a.rejet), 0);
+  const totalCreances = Object.values(assurMap).reduce((s, a) => {
+    const base = Math.max(a.ca, a.facture);
+    return s + Math.max(0, a.init + base - a.regle - a.rejet + a.ajust);
+  }, 0);
+  const totalAssurRetard = Object.values(assurMap).reduce((s, a) => s + a.retard, 0);
   let totalDettes = 0, dettesRetard = 0;
   DB.achats.forEach(a => {
     const solde = Math.max(0, a.montant - (payByFact[a.num] || 0));
@@ -1170,7 +1283,7 @@ function computeStats() {
   const curStock = DB.stocks[String(M)] ? DB.stocks[String(M)].final : 0;
   const bfr = curStock + totalCreances - totalDettes;
 
-  return { M, cur, prev, byMonth, assurMap, fournMap, payByFact, treso, totalTreso, totalCreances, totalDettes, dettesRetard, curStock, bfr, totalEcart };
+  return { M, cur, prev, byMonth, assurMap, payByBord, aging, totalAssurRetard, fournMap, payByFact, treso, totalTreso, totalCreances, totalDettes, dettesRetard, curStock, bfr, totalEcart };
 }
 
 const ICONS = {
@@ -1337,11 +1450,34 @@ function renderAll() {
     }).join('');
   }
 
-  // Table Assurances
+  // Balance âgée + Table Assurances (7 organismes) + Registre des bordereaux
+  document.getElementById('assurAgingKpis').innerHTML = `
+    <div class="card"><div class="kpi-lbl">Ancienneté 0 - 30 jours</div><div class="kpi-val" style="font-size:19px;">${F(S.aging.b0)}</div><div class="kpi-sub">Créances récentes</div></div>
+    <div class="card"><div class="kpi-lbl">Ancienneté 31 - 60 jours</div><div class="kpi-val" style="font-size:19px;">${F(S.aging.b31)}</div><div class="kpi-sub">À suivre</div></div>
+    <div class="card"><div class="kpi-lbl">Ancienneté 61 - 90 jours</div><div class="kpi-val" style="font-size:19px;color:#D97706;">${F(S.aging.b61)}</div><div class="kpi-sub">Vigilance relance</div></div>
+    <div class="card"><div class="kpi-lbl">Ancienneté > 90 jours (Critique)</div><div class="kpi-val" style="font-size:19px;color:#DC2626;">${F(S.aging.b90)}</div><div class="kpi-sub">Retard total : ${F(S.totalAssurRetard)}</div></div>`;
+
   document.querySelector('#tblAssurFull tbody').innerHTML = aArr.map(a => {
-    const solde = Math.max(0, a.ca - a.regle - a.rejet);
-    return `<tr><td><strong>${a.nom}</strong></td><td class="num">${F(a.ca)}</td><td class="num" style="color:#059669;">${F(a.regle)}</td><td class="num">${F(a.rejet)}</td><td class="num"><strong>${F(solde)}</strong></td><td><span class="status-pill ${solde>0?'st-warn':'st-ok'}">${solde>0?'À recouvrer':'Soldé'}</span></td></tr>`;
+    const solde = Math.max(0, a.init + Math.max(a.ca, a.facture) - a.regle - a.rejet + a.ajust);
+    const al = a.retard > 0 ? 'RETARD' : (solde > 0 ? 'En cours' : 'OK');
+    const cls = a.retard > 0 ? 'st-bad' : (solde > 0 ? 'st-warn' : 'st-ok');
+    return `<tr><td><strong>${a.nom}</strong></td><td class="num">${F(a.init)}</td><td class="num">${F(a.ca)}</td><td class="num">${F(a.facture)}</td><td class="num" style="color:#059669;">${F(a.regle)}</td><td class="num">${F(a.rejet)}</td><td class="num">${F(a.ajust)}</td><td class="num"><strong>${F(solde)}</strong></td><td class="num" style="color:${a.retard>0?'#DC2626':'inherit'}">${F(a.retard)}</td><td>${a.maxAge > 0 ? a.maxAge + ' j' : '-'}</td><td><span class="status-pill ${cls}">${al}</span></td></tr>`;
   }).join('');
+
+  const bBody = document.querySelector('#tblAssurBords tbody');
+  if (!DB.assurBords || DB.assurBords.length === 0) {
+    bBody.innerHTML = `<tr><td colspan="13" class="empty-state">Aucun bordereau enregistré. Utilisez l'onglet « Bordereau / Règlement Assurance » ci-dessus.</td></tr>`;
+  } else {
+    const nowMs = new Date(todayStr).getTime();
+    bBody.innerHTML = [...DB.assurBords].reverse().map(b => {
+      const paid = S.payByBord[b.num] || 0;
+      const solde = Math.max(0, b.montant - paid - (b.rejet || 0) + (b.ajust || 0));
+      const ret = (solde > 0 && b.ech && b.ech < todayStr) ? Math.floor((nowMs - new Date(b.ech).getTime()) / 86400000) : 0;
+      const st = solde <= 0 ? 'Soldé' : (ret > 0 ? 'En retard' : (paid > 0 ? 'Partiel' : 'À échoir'));
+      const cls = st === 'Soldé' ? 'st-ok' : (st === 'En retard' ? 'st-bad' : 'st-warn');
+      return `<tr><td><strong>${b.uid}</strong></td><td>${b.date}</td><td><strong>${b.org}</strong></td><td>${b.num}</td><td class="num">${F(b.montant)}</td><td class="num" style="color:#059669;">${F(paid)}</td><td class="num">${F(b.rejet||0)}</td><td class="num">${F(b.ajust||0)}</td><td class="num"><strong>${F(solde)}</strong></td><td>${b.ech}</td><td>${ret > 0 ? ret + ' j' : '-'}</td><td><span class="status-pill ${cls}">${st}</span></td><td><button class="del-btn" onclick="delBord(${b.id})">Suppr.</button></td></tr>`;
+    }).join('');
+  }
 
   // Table Achats Fournisseurs
   const fBody = document.querySelector('#tblFournFull tbody');
