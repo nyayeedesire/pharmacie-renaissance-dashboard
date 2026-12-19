@@ -443,67 +443,56 @@
           </div>
         </form>
 
-        <!-- PANE 2 : ACHAT FOURNISSEUR -->
+        <!-- PANE 2 : ACHAT FOURNISSEUR (SECTION 7A - LISTE EXTENSIBLE + HT/TTC/REMISES/FRAIS/NET) -->
         <form class="entry-pane" id="pane-achat">
-          <div class="form-group-title">Enregistrer une Facture d'Achat Fournisseur</div>
+          <div class="form-group-title">A. Enregistrer une Facture Fournisseur (1 ligne = 1 facture • Liste extensible)</div>
           <div class="form-grid">
-            <div class="field"><label>Date facture *</label><input type="date" id="a_date" required></div>
-            <div class="field">
-              <label>Fournisseur *</label>
-              <select id="a_fourn">
-                <option value="UBIPHARM">UBIPHARM</option>
-                <option value="UNIPHART">UNIPHART</option>
-                <option value="TEDIS">TEDIS</option>
-                <option value="SOTOMED">SOTOMED</option>
-                <option value="CPA">CPA</option>
-                <option value="LABO PHARMA TOGO">LABO PHARMA TOGO</option>
-                <option value="AUTRE FOURNISSEUR">AUTRE FOURNISSEUR</option>
-              </select>
-            </div>
+            <div class="field"><label>Date de réception *</label><input type="date" id="a_date" required></div>
+            <div class="field"><label>Fournisseur *</label><select id="a_fourn"></select></div>
+            <div class="field"><label>Ou ajouter nouveau fournisseur</label><div style="display:flex;gap:6px;"><input type="text" id="a_new_fourn" placeholder="Ex: PHARMA PLUS"><button type="button" class="btn btn-ghost" id="btnAddFourn" style="padding:8px 10px;">+ Ajouter</button></div></div>
             <div class="field"><label>N° Facture *</label><input type="text" id="a_num" placeholder="Ex: FAC-UBI-001" required></div>
-            <div class="field"><label>Montant Net à Payer (FCFA) *</label><input type="number" id="a_montant" min="0" step="100" required placeholder="0"></div>
-            <div class="field"><label>Date d'échéance *</label><input type="date" id="a_ech" required></div>
+            <div class="field"><label>Montant HT (FCFA) *</label><input type="number" id="a_ht" min="0" step="100" required placeholder="0"></div>
+            <div class="field"><label>Montant TTC (FCFA) *</label><input type="number" id="a_ttc" min="0" step="100" required placeholder="0"></div>
+            <div class="field"><label>Remises (FCFA)</label><input type="number" id="a_remise" min="0" step="100" placeholder="0"></div>
+            <div class="field"><label>Frais accessoires (FCFA)</label><input type="number" id="a_frais" min="0" step="100" placeholder="0"></div>
+            <div class="field"><label>Échéance *</label><input type="date" id="a_ech" required></div>
             <div class="field"><label>Observations</label><input type="text" id="a_obs" placeholder="Approvisionnement..."></div>
           </div>
           <div class="live-preview">
-            <span style="font-size:12.5px;color:#475569;">La facture met à jour automatiquement les achats du mois, les dettes et l'échéancier 7/15/30/60j.</span>
+            <div class="live-metrics">
+              <div><span>Montant Net calculé (TTC - Remises + Frais)</span><strong id="pv_achat_net">0 FCFA</strong></div>
+            </div>
             <button type="submit" class="btn btn-primary">✓ Enregistrer la facture fournisseur</button>
           </div>
         </form>
 
-        <!-- PANE 3 : RÈGLEMENT FOURNISSEUR -->
+        <!-- PANE 3 : RÈGLEMENT FOURNISSEUR (SECTION 7B - PAIEMENTS PARTIELS + MODE PAIEMENT) -->
         <form class="entry-pane" id="pane-regl-f">
-          <div class="form-group-title">Enregistrer un Paiement Fournisseur (Total ou Partiel)</div>
+          <div class="form-group-title">B. Enregistrer un Règlement Fournisseur (Paiements partiels supportés)</div>
           <div class="form-grid">
-            <div class="field"><label>Date règlement *</label><input type="date" id="rf_date" required></div>
-            <div class="field">
-              <label>Fournisseur *</label>
-              <select id="rf_fourn">
-                <option value="UBIPHARM">UBIPHARM</option>
-                <option value="UNIPHART">UNIPHART</option>
-                <option value="TEDIS">TEDIS</option>
-                <option value="SOTOMED">SOTOMED</option>
-                <option value="CPA">CPA</option>
-                <option value="LABO PHARMA TOGO">LABO PHARMA TOGO</option>
-                <option value="AUTRE FOURNISSEUR">AUTRE FOURNISSEUR</option>
-              </select>
-            </div>
+            <div class="field"><label>Date de règlement *</label><input type="date" id="rf_date" required></div>
+            <div class="field"><label>Fournisseur *</label><select id="rf_fourn"></select></div>
             <div class="field"><label>N° Facture concernée *</label><input type="text" id="rf_num" placeholder="Ex: FAC-UBI-001" required></div>
             <div class="field"><label>Montant payé (FCFA) *</label><input type="number" id="rf_montant" min="1" step="100" required placeholder="0"></div>
             <div class="field">
+              <label>Mode de paiement *</label>
+              <select id="rf_mode">
+                <option value="Virement bancaire">Virement bancaire</option><option value="Chèque">Chèque</option>
+                <option value="Espèces">Espèces</option><option value="TMoney">TMoney</option><option value="Flooz">Flooz</option>
+              </select>
+            </div>
+            <div class="field">
               <label>Compte débité *</label>
               <select id="rf_compte">
-                <option value="Banque Principale">Banque Principale</option>
-                <option value="Caisse Espèces">Caisse Espèces</option>
-                <option value="Compte TMoney">Compte TMoney</option>
-                <option value="Compte Flooz">Compte Flooz</option>
+                <option value="Banque Principale">Banque Principale</option><option value="Caisse Espèces">Caisse Espèces</option>
+                <option value="Compte TMoney">Compte TMoney</option><option value="Compte Flooz">Compte Flooz</option>
                 <option value="Autres Disponibilités">Autres Disponibilités</option>
               </select>
             </div>
-            <div class="field"><label>Référence virement/chèque</label><input type="text" id="rf_ref" placeholder="Ex: VIR-001"></div>
+            <div class="field"><label>Référence de transaction</label><input type="text" id="rf_ref" placeholder="Ex: VIR-001"></div>
           </div>
           <div class="live-preview">
-            <span style="font-size:12.5px;color:#475569;">Déduit automatiquement la dette fournisseur et met à jour le solde du compte de trésorerie.</span>
+            <span style="font-size:12.5px;color:#475569;">Prend en charge les paiements partiels multiples, met à jour la dette et la trésorerie.</span>
             <button type="submit" class="btn btn-primary">✓ Enregistrer le règlement</button>
           </div>
         </form>
@@ -705,10 +694,14 @@
       </div>
     </section>
 
-    <!-- 4. ASSURANCES (7 ORGANISMES) -->
+    <!-- 4. ASSURANCES (7 ORGANISMES + ANALYSE STRATÉGIQUE 6D) -->
     <section class="section-block" id="sec-assurances">
-      <div class="section-title">5. Gestion Complète des 7 Assurances & Créances (Balance Âgée & Bordereaux)</div>
+      <div class="section-title">5. Gestion Complète des 7 Assurances, Balance Âgée & Analyse Stratégique</div>
       <div class="kpi-grid" id="assurAgingKpis"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Analyse Stratégique des Assurances (5 questions clés)</h3><span>Calculé automatiquement</span></div>
+        <div id="assurStratBox"></div>
+      </div>
       <div class="card" style="margin-bottom:16px;">
         <div class="card-head"><h3>Tableau de Suivi par Organisme (INAM, AMU, SUNU, GRAS SAVOYE, ARMEE, AED, CDE)</h3><span>Créance initiale, nouvelles créances, facturé, réglé, ajustements, solde & ancienneté</span></div>
         <div class="tbl-wrap">
@@ -729,14 +722,35 @@
       </div>
     </section>
 
-    <!-- 5. ACHATS & FOURNISSEURS -->
+    <!-- 5. ACHATS & FOURNISSEURS (SECTION 7 COMPLÈTE) -->
     <section class="section-block" id="sec-fournisseurs">
-      <div class="section-title">6. Achats, Dettes Fournisseurs & Factures Saisies</div>
+      <div class="section-title">6. Module Achats Fournisseurs — Classement, Échéancier 7/15/30/60j & Factures</div>
+      <div class="kpi-grid" id="fournKpis"></div>
+      <div class="dash-row" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head"><h3>Classement des Principaux Fournisseurs</h3><span>Concentration achats & dettes</span></div>
+          <div class="tbl-wrap">
+            <table id="tblFournRank">
+              <thead><tr><th>Fournisseur</th><th class="num">Achats Mois</th><th class="num">Achats Année</th><th class="num">Part %</th><th class="num">Payé</th><th class="num">Dette</th><th class="num">Retard</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Prévision des Paiements à 7 / 15 / 30 / 60 Jours</h3><span>Échéancier automatique</span></div>
+          <div class="tbl-wrap">
+            <table id="tblFournEch" style="min-width:360px;">
+              <thead><tr><th>Horizon d'échéance</th><th class="num">Montant à payer</th><th class="num">Factures</th><th>Priorité</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
       <div class="card">
-        <div class="card-head"><h3>Registre des Factures Fournisseurs</h3><span>Paiements partiels supportés</span></div>
+        <div class="card-head"><h3>Base Unique des Factures Fournisseurs (HT, TTC, Remises, Frais, Net)</h3><span>Anti-doublon & paiements partiels</span></div>
         <div class="tbl-wrap">
           <table id="tblFournFull">
-            <thead><tr><th>Date</th><th>Fournisseur</th><th>N° Facture</th><th class="num">Montant Net</th><th class="num">Payé</th><th class="num">Solde Dû</th><th>Échéance</th><th>Statut</th><th>Action</th></tr></thead>
+            <thead><tr><th>Date</th><th>Fournisseur</th><th>N° Facture</th><th class="num">HT</th><th class="num">TTC</th><th class="num">Remises</th><th class="num">Frais</th><th class="num">Net</th><th class="num">Payé</th><th class="num">Solde</th><th>Échéance</th><th>Statut</th><th>Action</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -816,12 +830,13 @@ const nVal = id => Math.max(0, parseFloat(document.getElementById(id).value) || 
 
 function emptyDB() {
   return {
+    fournisseursList: ['UBIPHARM', 'UNIPHART', 'TEDIS', 'SOTOMED', 'CPA', 'LABO PHARMA TOGO', 'DISTRI MED'],
     ventes: [],
     achats: [],
     reglFourn: [],
     assurInit: { INAM: 0, AMU: 0, SUNU: 0, 'GRAS SAVOYE': 0, ARMEE: 0, AED: 0, CDE: 0 },
-    assurBords: [],      // {id, uid, date, org, num, montant, ech, rejet, ajust}
-    reglAssur: [],       // {id, date, org, bord, montant, mode, compte}
+    assurBords: [],
+    reglAssur: [],
     charges: [],
     stocks: {},
     tresoInit: { 'Caisse Espèces': 0, 'Compte TMoney': 0, 'Compte Flooz': 0, 'Banque Principale': 0, 'Autres Disponibilités': 0 }
@@ -937,15 +952,59 @@ document.getElementById('pane-vente').onsubmit = e => {
   showToast('✓ Ventes du ' + row.date + ' enregistrées !');
 };
 
+// Liste extensible des fournisseurs (UBIPHARM, UNIPHART, TEDIS, SOTOMED, CPA + ajout dynamique)
+function populateFournSelects() {
+  if (!DB.fournisseursList || DB.fournisseursList.length === 0) {
+    DB.fournisseursList = ['UBIPHARM', 'UNIPHART', 'TEDIS', 'SOTOMED', 'CPA'];
+  }
+  ['a_fourn', 'rf_fourn'].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = DB.fournisseursList.map(f => `<option value="${f}">${f}</option>`).join('');
+    if (cur && DB.fournisseursList.includes(cur)) sel.value = cur;
+  });
+}
+populateFournSelects();
+
+document.getElementById('btnAddFourn').onclick = () => {
+  const nf = document.getElementById('a_new_fourn').value.trim().toUpperCase();
+  if (!nf) return;
+  if (!DB.fournisseursList.includes(nf)) {
+    DB.fournisseursList.push(nf);
+    saveDB(); populateFournSelects();
+  }
+  document.getElementById('a_fourn').value = nf;
+  document.getElementById('a_new_fourn').value = '';
+  showToast('✓ Fournisseur « ' + nf + ' » ajouté à la liste !');
+};
+
+// Calcul en direct du Montant Net de la facture fournisseur
+function updateAchatPreview() {
+  const ttc = nVal('a_ttc');
+  const rem = nVal('a_remise');
+  const fr = nVal('a_frais');
+  document.getElementById('pv_achat_net').textContent = F(Math.max(0, ttc - rem + fr));
+}
+document.getElementById('a_ht').oninput = () => {
+  if (!document.getElementById('a_ttc').value) document.getElementById('a_ttc').value = document.getElementById('a_ht').value;
+  updateAchatPreview();
+};
+['a_ttc','a_remise','a_frais'].forEach(id => { document.getElementById(id).oninput = updateAchatPreview; });
+
 // FORM 2 : Achat Fournisseur
 document.getElementById('pane-achat').onsubmit = e => {
   e.preventDefault();
+  const ht = nVal('a_ht');
+  const ttc = nVal('a_ttc') || ht;
+  const remise = nVal('a_remise');
+  const frais = nVal('a_frais');
+  const net = Math.max(0, ttc - remise + frais);
   DB.achats.push({
     id: Date.now(),
     date: document.getElementById('a_date').value,
     fourn: document.getElementById('a_fourn').value,
     num: document.getElementById('a_num').value.trim(),
-    montant: nVal('a_montant'),
+    ht, ttc, remise, frais, montant: net,
     ech: document.getElementById('a_ech').value,
     obs: document.getElementById('a_obs').value.trim()
   });
@@ -953,6 +1012,7 @@ document.getElementById('pane-achat').onsubmit = e => {
   e.target.reset();
   document.getElementById('a_date').value = todayStr;
   document.getElementById('a_ech').value = echDef;
+  updateAchatPreview();
   renderAll();
   showToast('✓ Facture fournisseur enregistrée !');
 };
@@ -966,6 +1026,7 @@ document.getElementById('pane-regl-f').onsubmit = e => {
     fourn: document.getElementById('rf_fourn').value,
     num: document.getElementById('rf_num').value.trim(),
     montant: nVal('rf_montant'),
+    mode: document.getElementById('rf_mode').value,
     compte: document.getElementById('rf_compte').value,
     ref: document.getElementById('rf_ref').value.trim()
   });
@@ -1479,17 +1540,75 @@ function renderAll() {
     }).join('');
   }
 
-  // Table Achats Fournisseurs
+  // Analyse Stratégique Assurances (Section 6D — 5 questions)
+  const totalCAAn = S.byMonth.reduce((s, b) => s + b.ca, 0);
+  const topCAAssur = [...aArr].sort((a, b) => b.ca - a.ca)[0];
+  const topDetteAssur = [...aArr].map(a => ({ nom: a.nom, solde: Math.max(0, a.init + Math.max(a.ca, a.facture) - a.regle - a.rejet + a.ajust) })).sort((a, b) => b.solde - a.solde)[0];
+  const orgsRetard = aArr.filter(a => a.retard > 0).map(a => a.nom);
+  document.getElementById('assurStratBox').innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:0;">
+      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">1. Assurance N°1 en CA</div><strong style="font-size:15px;color:#0F172A;">${topCAAssur && topCAAssur.ca > 0 ? topCAAssur.nom + ' (' + F(topCAAssur.ca) + ')' : 'Aucune donnée'}</strong></div>
+      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">2. Plus gros débiteur actuel</div><strong style="font-size:15px;color:#D97706;">${topDetteAssur && topDetteAssur.solde > 0 ? topDetteAssur.nom + ' (' + F(topDetteAssur.solde) + ')' : 'Aucune créance'}</strong></div>
+      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">3. Organismes en retard</div><strong style="font-size:14px;color:${orgsRetard.length?'#DC2626':'#059669'};">${orgsRetard.length ? orgsRetard.join(', ') : 'Aucun retard'}</strong></div>
+      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">4 & 5. Part CA / Impact Tréso</div><strong style="font-size:13.5px;color:#0F172A;">Créances/CA : ${totalCAAn>0?P(S.totalCreances/totalCAAn):'0%'} • Retards/Tréso : ${S.totalTreso>0?P(S.totalAssurRetard/S.totalTreso):'0%'}</strong></div>
+    </div>`;
+
+  // Table Achats Fournisseurs + Classement + Échéancier 7/15/30/60j (Section 7C)
+  const totalAchatsAn = S.byMonth.reduce((s, b) => s + b.achats, 0);
+  const nowD = new Date(todayStr).getTime();
+  const echBuckets = { ret: [0,0], d7: [0,0], d15: [0,0], d30: [0,0], d60: [0,0] };
+  const fStats = {};
+  (DB.fournisseursList || []).forEach(f => fStats[f] = { nom: f, mois: 0, an: 0, paye: 0, dette: 0, retard: 0 });
+  DB.achats.forEach(a => {
+    if (!fStats[a.fourn]) fStats[a.fourn] = { nom: a.fourn, mois: 0, an: 0, paye: 0, dette: 0, retard: 0 };
+    const paye = S.payByFact[a.num] || 0;
+    const solde = Math.max(0, a.montant - paye);
+    fStats[a.fourn].an += a.montant;
+    if (monthOf(a.date) === S.M) fStats[a.fourn].mois += a.montant;
+    fStats[a.fourn].paye += Math.min(a.montant, paye);
+    fStats[a.fourn].dette += solde;
+    if (solde > 0 && a.ech) {
+      const diff = Math.ceil((new Date(a.ech).getTime() - nowD) / 86400000);
+      if (diff < 0) { fStats[a.fourn].retard += solde; echBuckets.ret[0] += solde; echBuckets.ret[1]++; }
+      else if (diff <= 7) { echBuckets.d7[0] += solde; echBuckets.d7[1]++; }
+      else if (diff <= 15) { echBuckets.d15[0] += solde; echBuckets.d15[1]++; }
+      else if (diff <= 30) { echBuckets.d30[0] += solde; echBuckets.d30[1]++; }
+      else if (diff <= 60) { echBuckets.d60[0] += solde; echBuckets.d60[1]++; }
+    }
+  });
+
+  document.getElementById('fournKpis').innerHTML = `
+    <div class="card"><div class="kpi-lbl">Achats du Mois (${cur.name})</div><div class="kpi-val" style="font-size:19px;">${F(cur.achats)}</div><div class="kpi-sub">Ratio Achats/CA : ${cur.ca>0?P(cur.achats/cur.ca):'0%'}</div></div>
+    <div class="card"><div class="kpi-lbl">Achats Cumulés Annuels</div><div class="kpi-val" style="font-size:19px;">${F(totalAchatsAn)}</div><div class="kpi-sub">${DB.achats.length} facture(s) enregistrée(s)</div></div>
+    <div class="card"><div class="kpi-lbl">Dettes Fournisseurs</div><div class="kpi-val" style="font-size:19px;color:#D97706;">${F(S.totalDettes)}</div><div class="kpi-sub">Dont retard : ${F(S.dettesRetard)}</div></div>
+    <div class="card"><div class="kpi-lbl">À Payer ≤ 30 Jours</div><div class="kpi-val" style="font-size:19px;color:#DC2626;">${F(echBuckets.ret[0]+echBuckets.d7[0]+echBuckets.d15[0]+echBuckets.d30[0])}</div><div class="kpi-sub">Échues + 7j + 15j + 30j</div></div>`;
+
+  const rankArr = Object.values(fStats).filter(x => x.an > 0 || x.dette > 0).sort((a,b) => b.an - a.an);
+  document.querySelector('#tblFournRank tbody').innerHTML = rankArr.length === 0
+    ? `<tr><td colspan="7" class="empty-state">Aucun achat fournisseur enregistré.</td></tr>`
+    : rankArr.map(f => `<tr><td><strong>${f.nom}</strong></td><td class="num">${F(f.mois)}</td><td class="num"><strong>${F(f.an)}</strong></td><td class="num">${totalAchatsAn>0?P(f.an/totalAchatsAn):'0%'}</td><td class="num" style="color:#059669;">${F(f.paye)}</td><td class="num"><strong>${F(f.dette)}</strong></td><td class="num" style="color:${f.retard>0?'#DC2626':'inherit'}">${F(f.retard)}</td></tr>`).join('');
+
+  const echRows = [
+    ['Échues (En retard)', echBuckets.ret[0], echBuckets.ret[1], echBuckets.ret[0]>0?'ALERTE':'OK'],
+    ['Sous 7 jours', echBuckets.d7[0], echBuckets.d7[1], echBuckets.d7[0]>0?'VIGILANCE':'OK'],
+    ['Entre 8 et 15 jours', echBuckets.d15[0], echBuckets.d15[1], echBuckets.d15[0]>0?'VIGILANCE':'OK'],
+    ['Entre 16 et 30 jours', echBuckets.d30[0], echBuckets.d30[1], 'OK'],
+    ['Entre 31 et 60 jours', echBuckets.d60[0], echBuckets.d60[1], 'OK'],
+  ];
+  document.querySelector('#tblFournEch tbody').innerHTML = echRows.map(([h, mt, nb, pr]) =>
+    `<tr><td><strong>${h}</strong></td><td class="num"><strong>${F(mt)}</strong></td><td class="num">${nb}</td><td><span class="status-pill ${pr==='ALERTE'?'st-bad':(pr==='VIGILANCE'?'st-warn':'st-ok')}">${pr}</span></td></tr>`).join('');
+
   const fBody = document.querySelector('#tblFournFull tbody');
   if (DB.achats.length === 0) {
-    fBody.innerHTML = `<tr><td colspan="9" class="empty-state">Aucune facture fournisseur enregistrée.</td></tr>`;
+    fBody.innerHTML = `<tr><td colspan="13" class="empty-state">Aucune facture fournisseur enregistrée. Utilisez l'onglet « Achat Fournisseur » ci-dessus.</td></tr>`;
   } else {
     fBody.innerHTML = [...DB.achats].reverse().map(a => {
       const paye = S.payByFact[a.num] || 0;
       const solde = Math.max(0, a.montant - paye);
-      const st = solde <= 0 ? 'Soldée' : (a.ech && a.ech < todayStr ? 'En retard' : (paye > 0 ? 'Partielle' : 'À échoir'));
-      const cls = st === 'Soldée' ? 'st-ok' : (st === 'En retard' ? 'st-bad' : 'st-warn');
-      return `<tr><td>${a.date}</td><td><strong>${a.fourn}</strong></td><td>${a.num}</td><td class="num">${F(a.montant)}</td><td class="num" style="color:#059669;">${F(paye)}</td><td class="num"><strong>${F(solde)}</strong></td><td>${a.ech}</td><td><span class="status-pill ${cls}">${st}</span></td><td><button class="del-btn" onclick="delAchat(${a.id})">Suppr.</button></td></tr>`;
+      const isDup = DB.achats.filter(x => x.fourn === a.fourn && x.num === a.num).length > 1;
+      const st = isDup ? 'DOUBLON' : (solde <= 0 ? 'Soldée' : (a.ech && a.ech < todayStr ? 'En retard' : (paye > 0 ? 'Partielle' : 'À échoir')));
+      const cls = st === 'Soldée' ? 'st-ok' : ((st === 'En retard' || st === 'DOUBLON') ? 'st-bad' : 'st-warn');
+      return `<tr><td>${a.date}</td><td><strong>${a.fourn}</strong></td><td>${a.num}</td><td class="num">${F(a.ht||a.montant)}</td><td class="num">${F(a.ttc||a.montant)}</td><td class="num">${F(a.remise||0)}</td><td class="num">${F(a.frais||0)}</td><td class="num"><strong>${F(a.montant)}</strong></td><td class="num" style="color:#059669;">${F(paye)}</td><td class="num"><strong>${F(solde)}</strong></td><td>${a.ech}</td><td><span class="status-pill ${cls}">${st}</span></td><td><button class="del-btn" onclick="delAchat(${a.id})">Suppr.</button></td></tr>`;
     }).join('');
   }
 
