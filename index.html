@@ -2,243 +2,511 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>PHARMACIE RENAISSANCE — Pilotage Financier</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B3B2E'/%3E%3Cpath d='M26 16h12v10h10v12H38v10H26V38H16V26h10z' fill='%2310B981'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --sidebar: #0B3B2E;
-    --sidebar-hover: rgba(255,255,255,0.08);
-    --sidebar-active: #146C53;
-    --emerald: #0E5A44;
+    --bg: #F3F6FA;
+    --surface: #FFFFFF;
+    --surface-soft: #F8FAFC;
+    --sidebar-bg: #07221B;
+    --sidebar-border: rgba(255,255,255,0.08);
+    --emerald: #059669;
+    --emerald-deep: #064E3B;
     --emerald-bright: #10B981;
-    --navy: #0F2942;
-    --blue: #2563EB;
-    --purple: #7C3AED;
-    --amber: #F59E0B;
-    --coral: #EF4444;
-    --bg: #EEF2F6;
-    --card: #FFFFFF;
-    --text: #0F172A;
+    --emerald-soft: #ECFDF5;
+    --navy: #0F172A;
+    --slate: #475569;
     --muted: #64748B;
     --border: #E2E8F0;
-    --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-    --radius: 16px;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --purple: #7C3AED;
+    --purple-soft: #F5F3FF;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+    --red: #DC2626;
+    --red-soft: #FEF2F2;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
+    --shadow-hero: 0 18px 36px -12px rgba(6, 78, 59, 0.42);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
 
-  /* SIDEBAR GAUCHE (style SaaS / Excel moderne) */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .kpi-val, .brand-name { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+
+  /* OVERLAY MOBILE */
+  .backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px); z-index: 40; opacity: 0; transition: opacity .25s ease;
+  }
+  .backdrop.open { display: block; opacity: 1; }
+
+  /* SIDEBAR ULTRA-MODERNE */
   .sidebar {
-    width: 248px; min-width: 248px; background: linear-gradient(180deg, #092E24 0%, #0D4234 100%);
-    color: #E2E8F0; display: flex; flex-direction: column; padding: 20px 14px;
-    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    width: 262px; min-width: 262px;
+    background: radial-gradient(circle at 0% 0%, #0E4A3A 0%, #07221B 58%, #041712 100%);
+    color: #CBD5E1; display: flex; flex-direction: column; padding: 20px 14px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 50;
+    border-right: 1px solid var(--sidebar-border);
+    transition: transform .28s cubic-bezier(.4,0,.2,1);
   }
-  .brand { display: flex; align-items: center; gap: 11px; padding: 4px 10px 18px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px; }
+  .brand {
+    display: flex; align-items: center; gap: 12px; padding: 4px 10px 18px;
+    border-bottom: 1px solid var(--sidebar-border); margin-bottom: 14px;
+  }
   .brand-logo {
-    width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #10B981, #059669);
-    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 19px; color: #fff;
-    box-shadow: 0 4px 12px rgba(16,185,129,0.35);
+    width: 40px; height: 40px; min-width: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #34D399 0%, #059669 100%);
+    display: flex; align-items: center; justify-content: center; color: #022C22;
+    box-shadow: 0 8px 18px rgba(16, 185, 129, 0.35);
   }
-  .brand-name { font-size: 14px; font-weight: 800; color: #fff; letter-spacing: .3px; }
-  .brand-sub { font-size: 11px; color: #94A3B8; }
-  .nav-group { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #6EE7B7; opacity: .75; padding: 12px 12px 6px; text-transform: uppercase; }
+  .brand-name { font-size: 13.5px; font-weight: 800; color: #fff; letter-spacing: .2px; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: #6EE7B7; opacity: .85; margin-top: 2px; }
+  .close-drawer {
+    display: none; margin-left: auto; background: rgba(255,255,255,0.1); border: none; color: #fff;
+    width: 32px; height: 32px; border-radius: 9px; font-size: 18px; cursor: pointer;
+  }
+
+  .nav-group {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.1px; color: #6EE7B7; opacity: .65;
+    padding: 12px 12px 6px; text-transform: uppercase;
+  }
   .nav-item {
-    display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: 10px;
-    color: #CBD5E1; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: all .18s; margin-bottom: 3px;
-    text-decoration: none;
+    display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 11px;
+    color: #CBD5E1; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none;
+    transition: all .18s ease; margin-bottom: 2px;
   }
-  .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
-  .nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-  .nav-item .badge-cnt { margin-left: auto; background: #EF4444; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+  .nav-item svg { width: 17px; height: 17px; min-width: 17px; stroke-width: 2; opacity: .85; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(16,185,129,0.28) 0%, rgba(16,185,129,0.10) 100%);
+    color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 #34D399;
+  }
+  .nav-item.active svg { opacity: 1; color: #34D399; }
+  .badge-cnt {
+    margin-left: auto; background: #EF4444; color: #fff; font-size: 10px; font-weight: 800;
+    padding: 2px 7px; border-radius: 99px;
+  }
+
   .sidebar-cta {
-    margin-top: auto; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 14px; padding: 14px; text-align: left;
+    margin-top: auto; padding-top: 14px;
   }
-  .sidebar-cta h4 { font-size: 13px; color: #fff; margin-bottom: 4px; }
-  .sidebar-cta p { font-size: 11px; color: #94A3B8; margin-bottom: 11px; line-height: 1.4; }
-  .sidebar-cta a {
-    display: block; text-align: center; background: #10B981; color: #052E16; font-weight: 800;
-    font-size: 12px; padding: 9px; border-radius: 9px; text-decoration: none; transition: .15s;
+  .sidebar-cta-box {
+    background: linear-gradient(145deg, rgba(16,185,129,0.16), rgba(255,255,255,0.04));
+    border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 15px; padding: 14px;
   }
-  .sidebar-cta a:hover { background: #34D399; }
+  .sidebar-cta-box h4 { font-size: 12.5px; color: #fff; margin-bottom: 4px; }
+  .sidebar-cta-box p { font-size: 11px; color: #94A3B8; margin-bottom: 12px; line-height: 1.45; }
+  .sidebar-cta-box a {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: linear-gradient(135deg, #34D399, #10B981); color: #022C22; font-weight: 800;
+    font-size: 12px; padding: 9px 12px; border-radius: 10px; text-decoration: none; transition: .15s;
+  }
+  .sidebar-cta-box a:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+  /* MAIN WRAPPER */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; width: 100%; }
+
+  /* STICKY GLASS TOPBAR */
+  .topbar {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 13px 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    position: sticky; top: 0; z-index: 30; flex-wrap: wrap;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .menu-btn {
+    display: none; align-items: center; justify-content: center;
+    width: 40px; height: 40px; min-width: 40px; border-radius: 11px;
+    border: 1px solid var(--border); background: #fff; color: var(--navy); cursor: pointer;
+  }
+  .page-title h1 { font-size: 19px; font-weight: 800; color: var(--navy); letter-spacing: -.3px; }
+  .page-title p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-select {
+    display: inline-flex; align-items: center; gap: 7px; background: var(--surface-soft);
+    border: 1px solid var(--border); padding: 7px 12px; border-radius: 11px;
+    font-size: 12.5px; font-weight: 600; color: var(--navy);
+  }
+  .pill-select select {
+    border: none; background: transparent; font-weight: 700; color: var(--emerald-deep);
+    font-size: 12.5px; outline: none; cursor: pointer; font-family: inherit;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: all .18s;
+    white-space: nowrap;
+  }
+  .btn svg { width: 15px; height: 15px; }
+  .btn-primary { background: linear-gradient(135deg, #059669, #047857); color: #fff; box-shadow: 0 4px 12px rgba(5,150,105,0.22); }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .btn-pdf { background: linear-gradient(135deg, #EF4444, #DC2626); color: #fff; box-shadow: 0 4px 12px rgba(220,38,38,0.2); }
+  .btn-pdf:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .btn-ghost { background: #fff; color: var(--navy); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--surface-soft); border-color: #CBD5E1; }
+
+  /* BARRE DE NAVIGATION RAPIDE MOBILE (chips horizontaux) */
+  .mobile-chips {
+    display: none; overflow-x: auto; gap: 8px; padding: 10px 14px;
+    background: #fff; border-bottom: 1px solid var(--border);
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .mobile-chips::-webkit-scrollbar { display: none; }
+  .m-chip {
+    flex: 0 0 auto; padding: 6px 13px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    background: var(--surface-soft); color: var(--slate); border: 1px solid var(--border);
+    text-decoration: none; white-space: nowrap;
+  }
+  .m-chip.active { background: var(--emerald-deep); color: #fff; border-color: var(--emerald-deep); }
 
   /* CONTENU PRINCIPAL */
-  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .topbar {
-    background: #fff; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid var(--border); gap: 16px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20;
-  }
-  .page-title h1 { font-size: 20px; font-weight: 800; color: var(--navy); }
-  .page-title p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .pill-select {
-    display: flex; align-items: center; gap: 8px; background: #F8FAFC; border: 1px solid var(--border);
-    padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--navy);
-  }
-  .pill-select select { border: none; background: transparent; font-weight: 700; color: var(--navy); font-size: 13px; outline: none; cursor: pointer; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 10px;
-    font-size: 12.5px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; transition: .15s;
-  }
-  .btn-primary { background: var(--emerald); color: #fff; }
-  .btn-primary:hover { background: #094534; }
-  .btn-pdf { background: #DC2626; color: #fff; }
-  .btn-pdf:hover { background: #B91C1C; }
-  .btn-ghost { background: #F8FAFC; color: var(--navy); border: 1px solid var(--border); }
-  .btn-ghost:hover { background: #E2E8F0; }
-
-  .content { padding: 22px 28px 56px; max-width: 1460px; width: 100%; margin: 0 auto; }
-  .section-block { scroll-margin-top: 84px; margin-bottom: 26px; }
+  .content { padding: 24px 26px 64px; max-width: 1460px; width: 100%; margin: 0 auto; }
+  .section-block { scroll-margin-top: 86px; margin-bottom: 28px; }
   .section-title {
-    font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px;
-    color: var(--emerald); margin: 0 0 12px; display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--emerald-deep); margin: 0 0 14px; display: flex; align-items: center; gap: 10px;
   }
-  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .section-title::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--emerald-bright);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+  }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
 
-  /* GRILLES & CARTES FLOTTANTES */
-  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
-  .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
-  .dash-row { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-bottom: 18px; }
-  .dash-row-3 { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
-  .dash-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
-  @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .dash-row, .dash-row-3, .dash-row-2 { grid-template-columns: 1fr; } }
+  /* GRILLES RESPONSIVES */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .dash-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .dash-row-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
 
+  /* CARTES FLOTTANTES MODERNES */
   .card {
-    background: var(--card); border-radius: var(--radius); padding: 18px 20px;
-    box-shadow: var(--shadow); border: 1px solid rgba(226,232,240,0.8); position: relative;
+    background: var(--surface); border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); border: 1px solid rgba(226, 232, 240, 0.85);
+    position: relative; transition: transform .2s ease, box-shadow .2s ease; min-width: 0;
   }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.12); }
+
   .card-hero {
-    background: linear-gradient(135deg, #0A4D3C 0%, #116D54 65%, #168768 100%);
-    color: #fff; border: none; box-shadow: 0 10px 24px rgba(10, 77, 60, 0.28);
-    overflow: hidden;
+    background: radial-gradient(circle at 85% 15%, #10B981 0%, #059669 38%, #064E3B 100%);
+    color: #fff; border: none; box-shadow: var(--shadow-hero); overflow: hidden;
+  }
+  .card-hero::before {
+    content: ""; position: absolute; right: -30px; bottom: -30px; width: 130px; height: 130px;
+    border-radius: 50%; background: rgba(255,255,255,0.09); pointer-events: none;
   }
   .card-hero::after {
-    content: ""; position: absolute; right: -24px; bottom: -24px; width: 110px; height: 110px;
-    border-radius: 50%; background: rgba(255,255,255,0.08);
+    content: ""; position: absolute; right: 32px; top: -26px; width: 78px; height: 78px;
+    border-radius: 50%; background: rgba(255,255,255,0.06); pointer-events: none;
   }
-  .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .icon-circle {
-    width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px;
-  }
-  .ic-white { background: rgba(255,255,255,0.18); color: #fff; }
-  .ic-green { background: #DCFCE7; color: #15803D; }
-  .ic-blue { background: #DBEAFE; color: #1D4ED8; }
-  .ic-purple { background: #EDE9FE; color: #6D28D9; }
-  .ic-amber { background: #FEF3C7; color: #B45309; }
-  .ic-red { background: #FEE2E2; color: #B91C1C; }
 
-  .delta-pill { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  .icon-box {
+    width: 42px; height: 42px; min-width: 42px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-box svg { width: 20px; height: 20px; stroke-width: 2.1; }
+  .ic-hero { background: rgba(255,255,255,0.18); color: #fff; backdrop-filter: blur(6px); }
+  .ic-green { background: var(--emerald-soft); color: var(--emerald); }
+  .ic-blue { background: var(--blue-soft); color: var(--blue); }
+  .ic-purple { background: var(--purple-soft); color: var(--purple); }
+  .ic-amber { background: var(--amber-soft); color: var(--amber); }
+  .ic-red { background: var(--red-soft); color: var(--red); }
+
+  .delta-pill {
+    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
   .delta-up { background: #DCFCE7; color: #15803D; }
-  .delta-up-hero { background: #4ADE80; color: #052E16; }
+  .delta-up-hero { background: rgba(255,255,255,0.22); color: #fff; backdrop-filter: blur(6px); }
   .delta-down { background: #FEE2E2; color: #B91C1C; }
   .delta-warn { background: #FEF3C7; color: #B45309; }
 
   .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .card-hero .kpi-lbl { color: #A7F3D0; }
-  .kpi-val { font-size: 24px; font-weight: 800; color: var(--navy); margin: 4px 0 4px; letter-spacing: -0.4px; }
-  .card-hero .kpi-val { color: #fff; font-size: 26px; }
-  .kpi-sub { font-size: 11.5px; color: var(--muted); }
-  .card-hero .kpi-sub { color: #D1FAE5; }
+  .card-hero .kpi-lbl { color: #D1FAE5; }
+  .kpi-val {
+    font-size: 23px; font-weight: 800; color: var(--navy); margin: 5px 0 6px;
+    letter-spacing: -.5px; font-variant-numeric: tabular-nums; line-height: 1.15;
+    word-break: break-word;
+  }
+  .card-hero .kpi-val { color: #fff; font-size: 25px; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .card-hero .kpi-sub { color: #A7F3D0; }
 
-  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    margin-bottom: 16px; flex-wrap: wrap;
+  }
   .card-head h3 { font-size: 15px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 8px; }
-  .card-head span { font-size: 11.5px; color: var(--muted); }
+  .card-head h3 svg { width: 18px; height: 18px; color: var(--emerald); }
+  .card-head span { font-size: 11.5px; color: var(--muted); font-weight: 500; }
 
-  /* LEADERBOARD PROGRESS BARS */
-  .lb-item { margin-bottom: 12px; }
-  .lb-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+  /* LEADERBOARD */
+  .lb-item { margin-bottom: 13px; }
+  .lb-item:last-child { margin-bottom: 0; }
+  .lb-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; margin-bottom: 6px; }
   .lb-name { font-weight: 700; color: var(--navy); }
-  .lb-val { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lb-val { font-weight: 700; color: var(--slate); font-variant-numeric: tabular-nums; }
   .lb-track { height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
-  .lb-fill { height: 100%; border-radius: 99px; transition: width .35s ease; }
+  .lb-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
 
-  /* INSIGHTS LIST (comme Image 1) */
-  .insight-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #F1F5F9; }
-  .insight-item:last-child { border-bottom: none; }
-  .insight-dot { width: 32px; height: 32px; min-width: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
-  .insight-txt { font-size: 12.5px; line-height: 1.45; color: #334155; }
-  .insight-txt strong { color: var(--navy); display: block; margin-bottom: 2px; }
+  /* INSIGHTS */
+  .insight-item { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid #F1F5F9; }
+  .insight-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .insight-dot {
+    width: 30px; height: 30px; min-width: 30px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+  }
+  .insight-txt { font-size: 12.5px; line-height: 1.5; color: var(--slate); }
+  .insight-txt strong { color: var(--navy); display: block; margin-bottom: 2px; font-size: 12.5px; }
 
-  /* TABLEAUX MODERNES */
-  .tbl-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th { text-align: left; padding: 10px 12px; background: #F8FAFC; color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); }
-  td { padding: 10px 12px; border-bottom: 1px solid #F1F5F9; color: var(--text); }
+  /* SYNTHÈSE BANNER */
+  .synth-box {
+    font-size: 13.5px; line-height: 1.7; color: #1E293B;
+    background: linear-gradient(135deg, #F0FDF4 0%, #F8FAFC 100%);
+    padding: 16px 18px; border-radius: 14px; border: 1px solid #D1FAE5;
+    border-left: 4px solid var(--emerald);
+  }
+
+  /* TABLEAUX MODERNES + SCROLL FLUIDE MOBILE */
+  .tbl-wrap {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    border-radius: 12px; border: 1px solid #F1F5F9;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+  th {
+    text-align: left; padding: 11px 13px; background: #F8FAFC; color: var(--muted);
+    font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 11px 13px; border-bottom: 1px solid #F1F5F9; color: var(--navy); white-space: nowrap; }
+  td.wrap-cell { white-space: normal; min-width: 240px; line-height: 1.45; }
+  tr:last-child td { border-bottom: none; }
   tr:hover td { background: #F8FAFC; }
   .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .status-pill { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-block; }
+
+  .status-pill {
+    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .st-ok { background: #DCFCE7; color: #15803D; }
   .st-warn { background: #FEF3C7; color: #B45309; }
   .st-bad { background: #FEE2E2; color: #B91C1C; }
 
-  /* DONUT + LEGEND */
+  /* DONUT + LÉGENDE */
   .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
-  .legend-list { flex: 1; min-width: 170px; }
-  .legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 4px 0; }
+  .legend-list { flex: 1; min-width: 165px; }
+  .legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px dashed #F1F5F9; }
+  .legend-row:last-child { border-bottom: none; }
   .legend-left { display: flex; align-items: center; gap: 8px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
-  /* SIMULATEUR SLIDERS */
-  .slider-row { margin-bottom: 16px; }
-  .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--navy); }
-  input[type=range] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
-  .sim-highlight { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 14px; text-align: center; }
+  /* SIMULATEUR */
+  .slider-row { margin-bottom: 18px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--navy); gap: 8px; }
+  .slider-val { background: var(--emerald-soft); color: var(--emerald-deep); padding: 2px 10px; border-radius: 99px; font-size: 12px; }
+  input[type=range] {
+    width: 100%; height: 6px; accent-color: var(--emerald); cursor: pointer;
+  }
+  .sim-highlight {
+    background: linear-gradient(145deg, #F0FDF4, #FFFFFF); border: 1px solid #BBF7D0;
+    border-radius: 14px; padding: 14px; text-align: center;
+  }
+
+  /* TOOLTIP FLOTTANT SVG */
+  .svg-box { position: relative; width: 100%; }
+  .chart-tip {
+    position: fixed; pointer-events: none; z-index: 99; display: none;
+    background: #0F172A; color: #fff; padding: 7px 12px; border-radius: 9px;
+    font-size: 12px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  }
+
+  /* =========================================================
+     RESPONSIVE TABLETTE (≤ 1140px) & MOBILE (≤ 768px)
+     ========================================================= */
+  @media (max-width: 1180px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-row, .dash-row-3 { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 960px) {
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh;
+      transform: translateX(-105%); box-shadow: 12px 0 36px rgba(0,0,0,0.3);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .menu-btn { display: inline-flex; }
+    .close-drawer { display: inline-flex; align-items: center; justify-content: center; }
+    .mobile-chips { display: flex; }
+  }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 11px 14px; gap: 10px; }
+    .page-title h1 { font-size: 16px; }
+    .page-title p { font-size: 11px; }
+    .top-controls { width: 100%; justify-content: space-between; }
+    .pill-select { flex: 1; justify-content: space-between; }
+    .btn-hide-xs { display: none; }
+    .content { padding: 16px 12px 54px; }
+    .kpi-grid, .kpi-grid-3 { grid-template-columns: 1fr; gap: 12px; }
+    .card { padding: 16px; border-radius: 15px; }
+    .kpi-val, .card-hero .kpi-val { font-size: 22px; }
+    .section-block { margin-bottom: 22px; scroll-margin-top: 124px; }
+  }
 </style>
 </head>
 <body>
 
-<aside class="sidebar">
+<div class="backdrop" id="backdrop"></div>
+<div class="chart-tip" id="chartTip"></div>
+
+<aside class="sidebar" id="sidebar">
   <div class="brand">
-    <div class="brand-logo">✚</div>
+    <div class="brand-logo">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
     <div>
       <div class="brand-name">PHARMACIE RENAISSANCE</div>
       <div class="brand-sub">Pilotage Financier • Togo</div>
     </div>
+    <button class="close-drawer" id="closeDrawer" aria-label="Fermer le menu">✕</button>
   </div>
 
-  <div class="nav-group">Navigation Rapide</div>
-  <a class="nav-item active" href="#sec-kpis">🏠 Vue Globale & KPIs</a>
-  <a class="nav-item" href="#sec-charts">📈 Tendances & Objectifs</a>
-  <a class="nav-item" href="#sec-assurances">🏥 Assurances (7)</a>
-  <a class="nav-item" href="#sec-fournisseurs">📦 Fournisseurs & Échéances</a>
-  <a class="nav-item" href="#sec-ventes">🧾 Dernières Ventes</a>
-  <a class="nav-item" href="#sec-exploitation">📊 Compte d'Exploitation</a>
-  <a class="nav-item" href="#sec-tresorerie">🏦 Trésorerie & Stocks</a>
-  <a class="nav-item" href="#sec-simulateur">🎛️ Simulateur What-If</a>
-  <a class="nav-item" href="#sec-alertes">⚠️ Alertes & Contrôles <span class="badge-cnt" id="alertBadge">0</span></a>
+  <div class="nav-group">Pilotage</div>
+  <a class="nav-item active" href="#sec-kpis">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+    Vue Globale & KPIs
+  </a>
+  <a class="nav-item" href="#sec-charts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+    Tendances & Objectifs
+  </a>
+  <a class="nav-item" href="#sec-assurances">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Assurances (7)
+  </a>
+  <a class="nav-item" href="#sec-fournisseurs">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+    Fournisseurs & Échéances
+  </a>
+  <a class="nav-item" href="#sec-ventes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    Dernières Ventes
+  </a>
 
-  <div class="nav-group">Exports</div>
-  <a class="nav-item" href="./files/RAPPORT_MENSUEL_EXEMPLE_JUIN_2026.pdf" target="_blank">📑 Bilan Mensuel PDF</a>
+  <div class="nav-group">Finances</div>
+  <a class="nav-item" href="#sec-exploitation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+    Compte d'Exploitation
+  </a>
+  <a class="nav-item" href="#sec-tresorerie">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 6l7-3 7 3M4 10v8M10 10v8M14 10v8M20 10v8M2 18h20"/></svg>
+    Trésorerie & Stocks
+  </a>
+  <a class="nav-item" href="#sec-simulateur">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+    Simulateur What-If
+  </a>
+  <a class="nav-item" href="#sec-alertes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    Alertes & Contrôles
+    <span class="badge-cnt" id="alertBadge">0</span>
+  </a>
+
+  <div class="nav-group">Téléchargements</div>
+  <a class="nav-item" href="./files/RAPPORT_MENSUEL_EXEMPLE_JUIN_2026.pdf" target="_blank">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+    Bilan Mensuel PDF (7p)
+  </a>
+  <a class="nav-item" href="./files/PHARMACIE_RENAISSANCE_MODELE_VIERGE.xlsx">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+    Modèle Vierge (.xlsx)
+  </a>
+  <a class="nav-item" href="./files/VBA_PHARMACIE_RENAISSANCE.bas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+    Module VBA (.bas)
+  </a>
 
   <div class="sidebar-cta">
-    <h4>Classeur Excel Complet</h4>
-    <p>17 onglets interconnectés, 0 erreur de formule, prêt pour l'exploitation quotidienne.</p>
-    <a href="./files/PHARMACIE_RENAISSANCE_PILOTAGE_FINANCIER.xlsx">⬇ Télécharger (.xlsx)</a>
+    <div class="sidebar-cta-box">
+      <h4>Classeur Excel Complet</h4>
+      <p>17 onglets interconnectés, 0 erreur de formule, prêt pour le pilotage quotidien.</p>
+      <a href="./files/PHARMACIE_RENAISSANCE_PILOTAGE_FINANCIER.xlsx">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Télécharger (.xlsx)
+      </a>
+    </div>
   </div>
 </aside>
 
 <div class="main">
   <header class="topbar">
-    <div class="page-title">
-      <h1 id="viewHeading">Tableau de bord de Direction</h1>
-      <p id="viewSub">Vue globale en temps réel — SYSCOHADA Révisé • Devise : FCFA</p>
+    <div class="topbar-left">
+      <button class="menu-btn" id="openDrawer" aria-label="Ouvrir le menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="page-title">
+        <h1>Tableau de bord de Direction</h1>
+        <p>PHARMACIE RENAISSANCE • SYSCOHADA Révisé • FCFA</p>
+      </div>
     </div>
+
     <div class="top-controls">
       <div class="pill-select">
-        <span>📅 Période :</span>
-        <select id="monthSelect"></select>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#059669" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <select id="monthSelect" aria-label="Sélectionner le mois"></select>
       </div>
-      <a class="btn btn-pdf" href="./files/RAPPORT_MENSUEL_EXEMPLE_JUIN_2026.pdf" target="_blank">📑 Générer / Voir PDF</a>
-      <a class="btn btn-primary" href="./files/PHARMACIE_RENAISSANCE_PILOTAGE_FINANCIER.xlsx">📥 Excel Principal</a>
-      <a class="btn btn-ghost" href="./files/PHARMACIE_RENAISSANCE_MODELE_VIERGE.xlsx">Modèle Vierge</a>
-      <a class="btn btn-ghost" href="./files/VBA_PHARMACIE_RENAISSANCE.bas">Code VBA</a>
+      <a class="btn btn-pdf" href="./files/RAPPORT_MENSUEL_EXEMPLE_JUIN_2026.pdf" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Bilan PDF
+      </a>
+      <a class="btn btn-primary" href="./files/PHARMACIE_RENAISSANCE_PILOTAGE_FINANCIER.xlsx">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Excel (.xlsx)
+      </a>
+      <a class="btn btn-ghost btn-hide-xs" href="./files/PHARMACIE_RENAISSANCE_MODELE_VIERGE.xlsx">Modèle Vierge</a>
+      <a class="btn btn-ghost btn-hide-xs" href="./files/VBA_PHARMACIE_RENAISSANCE.bas">Code VBA</a>
     </div>
   </header>
 
+  <nav class="mobile-chips" aria-label="Accès rapide mobile">
+    <a class="m-chip active" href="#sec-kpis">KPIs</a>
+    <a class="m-chip" href="#sec-charts">Graphiques</a>
+    <a class="m-chip" href="#sec-assurances">Assurances</a>
+    <a class="m-chip" href="#sec-fournisseurs">Fournisseurs</a>
+    <a class="m-chip" href="#sec-ventes">Ventes</a>
+    <a class="m-chip" href="#sec-exploitation">Résultat</a>
+    <a class="m-chip" href="#sec-tresorerie">Trésorerie</a>
+    <a class="m-chip" href="#sec-simulateur">Simulateur</a>
+    <a class="m-chip" href="#sec-alertes">Alertes</a>
+  </nav>
+
   <div class="content">
-    <!-- 1. VUE GLOBALE & 16 KPIS COMPLETS -->
+    <!-- 1. VUE GLOBALE & KPIS -->
     <section class="section-block" id="sec-kpis">
-      <div class="section-title">1. Activité Commerciale & Rentabilité (Mois sélectionné)</div>
+      <div class="section-title">1. Activité Commerciale & Rentabilité</div>
       <div class="kpi-grid" id="heroKpis"></div>
       <div class="section-title">2. Santé Financière, Trésorerie, Créances & BFR</div>
       <div class="kpi-grid" id="secondKpis"></div>
@@ -246,18 +514,24 @@
 
     <!-- 2. GRAPHIQUES & OBJECTIFS -->
     <section class="section-block" id="sec-charts">
-      <div class="section-title">3. Tendances Financières, Objectif Annuel & Flux de Trésorerie</div>
+      <div class="section-title">3. Tendances Financières, Objectif Budgétaire & Flux</div>
       <div class="dash-row">
         <div class="card">
           <div class="card-head">
-            <h3>📈 Évolution du Chiffre d'Affaires & Marge Brute</h3>
-            <span>S1 2026 (en millions FCFA)</span>
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+              Évolution du Chiffre d'Affaires & Marge Brute
+            </h3>
+            <span>S1 2026 (M FCFA)</span>
           </div>
-          <div id="svgTrend"></div>
+          <div class="svg-box" id="svgTrend"></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h3>🎯 Avancement Objectif Annuel</h3>
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              Avancement Objectif Annuel
+            </h3>
             <span>Budget vs Réalisé cumulé</span>
           </div>
           <div id="svgGauge"></div>
@@ -267,22 +541,31 @@
       <div class="dash-row-3">
         <div class="card">
           <div class="card-head">
-            <h3>🏥 Répartition CA Assurances</h3>
-            <span>7 organismes conventionnés</span>
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+              Répartition CA Assurances
+            </h3>
+            <span>7 organismes</span>
           </div>
           <div id="svgDonutAssur"></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h3>🏆 Top Fournisseurs</h3>
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              Top Fournisseurs
+            </h3>
             <span>Achats cumulés 2026</span>
           </div>
           <div id="topFournList"></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h3>💡 Diagnostic & 3 Décisions Prioritaires</h3>
-            <span>Généré automatiquement</span>
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+              3 Décisions Prioritaires
+            </h3>
+            <span>Diagnostic auto</span>
           </div>
           <div id="quickInsights"></div>
         </div>
@@ -291,27 +574,36 @@
       <div class="dash-row">
         <div class="card">
           <div class="card-head">
-            <h3>💧 Encaissements vs Décaissements</h3>
-            <span>Flux mensuels de trésorerie (M FCFA)</span>
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+              Encaissements vs Décaissements
+            </h3>
+            <span>Flux mensuels réels (M FCFA)</span>
           </div>
-          <div id="svgCashBars"></div>
+          <div class="svg-box" id="svgCashBars"></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h3>📝 Synthèse Exécutive du Mois</h3>
-            <span>Extrait automatique du Rapport Mensuel</span>
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+              Synthèse Exécutive du Mois
+            </h3>
+            <span>Extrait automatique du Bilan</span>
           </div>
-          <p id="syntheseExec" style="font-size:13.5px;line-height:1.65;color:#1E293B;background:#F8FAFC;padding:14px 16px;border-radius:12px;border-left:4px solid #0E5A44;"></p>
+          <div class="synth-box" id="syntheseExec"></div>
         </div>
       </div>
     </section>
 
-    <!-- 3. ASSURANCES (7 ORGANISMES) -->
+    <!-- 3. ASSURANCES -->
     <section class="section-block" id="sec-assurances">
       <div class="section-title">4. Suivi Complet des 7 Assurances Conventionnées</div>
       <div class="kpi-grid-3" id="assurKpis"></div>
       <div class="card">
-        <div class="card-head"><h3>🏥 Détail par Organisme (INAM, AMU, SUNU, GRAS SAVOYE, ARMEE, AED, CDE)</h3><span>Créances initiales, facturées, réglées, soldes et retards</span></div>
+        <div class="card-head">
+          <h3>Détail par Organisme (INAM, AMU, SUNU, GRAS SAVOYE, ARMEE, AED, CDE)</h3>
+          <span>Glisser horizontalement sur mobile →</span>
+        </div>
         <div class="tbl-wrap">
           <table id="tblAssurFull">
             <thead><tr><th>Organisme</th><th class="num">Créance Init.</th><th class="num">CA Annuel</th><th class="num">Facturé</th><th class="num">Réglé</th><th class="num">Solde Dû</th><th class="num">En Retard</th><th>Délai</th><th>Statut</th></tr></thead>
@@ -326,7 +618,7 @@
       <div class="section-title">5. Achats, Dettes Fournisseurs & Échéancier 7 / 15 / 30 / 60 Jours</div>
       <div class="dash-row">
         <div class="card">
-          <div class="card-head"><h3>📦 Classement des Principaux Fournisseurs</h3><span>Achats, règlements et dettes</span></div>
+          <div class="card-head"><h3>Classement des Principaux Fournisseurs</h3><span>Achats, règlements et dettes</span></div>
           <div class="tbl-wrap">
             <table id="tblFournFull">
               <thead><tr><th>Fournisseur</th><th class="num">Achats Mois</th><th class="num">Achats Année</th><th class="num">Part</th><th class="num">Règlements</th><th class="num">Dette</th><th class="num">Retard</th><th>Statut</th></tr></thead>
@@ -335,10 +627,10 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h3>📆 Échéancier des Paiements Fournisseurs</h3><span>Prévision 7 / 15 / 30 / 60 jours</span></div>
+          <div class="card-head"><h3>Échéancier des Paiements</h3><span>Prévision 7 / 15 / 30 / 60j</span></div>
           <div class="tbl-wrap">
-            <table id="tblEcheancier">
-              <thead><tr><th>Horizon</th><th class="num">Montant à payer</th><th class="num">Factures</th><th>Priorité</th></tr></thead>
+            <table id="tblEcheancier" style="min-width:380px;">
+              <thead><tr><th>Horizon</th><th class="num">Montant à payer</th><th class="num">Fact.</th><th>Priorité</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -346,11 +638,11 @@
       </div>
     </section>
 
-    <!-- 5. DERNIÈRES VENTES JOURNALIÈRES -->
+    <!-- 5. DERNIÈRES VENTES -->
     <section class="section-block" id="sec-ventes">
-      <div class="section-title">6. Dernières Journées de Ventes Saisies & Rapprochement Logiciel</div>
+      <div class="section-title">6. Dernières Journées de Ventes & Rapprochement Logiciel</div>
       <div class="card">
-        <div class="card-head"><h3>🧾 Journal Récent des Encaissements & Assurances</h3><span>Espèces, TMoney, Flooz, 7 Assurances et contrôle logiciel métier</span></div>
+        <div class="card-head"><h3>Journal Récent des Encaissements & Assurances</h3><span>Contrôle quotidien vs logiciel pharmacie</span></div>
         <div class="tbl-wrap">
           <table id="tblVentesFull">
             <thead><tr><th>Date</th><th class="num">Espèces</th><th class="num">TMoney + Flooz</th><th class="num">Total Comptant</th><th class="num">Assurances</th><th class="num">CA Total</th><th class="num">Écart Logiciel</th></tr></thead>
@@ -360,11 +652,11 @@
       </div>
     </section>
 
-    <!-- 6. COMPTE D'EXPLOITATION -->
+    <!-- 6. COMPTE EXPLOITATION -->
     <section class="section-block" id="sec-exploitation">
       <div class="section-title">7. Compte d'Exploitation Mensuel & Cumulé (SYSCOHADA Révisé)</div>
       <div class="card">
-        <div class="card-head"><h3>📊 Compte de Résultat Analytique (Janvier à Juin 2026)</h3><span>En FCFA</span></div>
+        <div class="card-head"><h3>Compte de Résultat Analytique (Janvier à Juin 2026)</h3><span>En FCFA</span></div>
         <div class="tbl-wrap">
           <table id="tblCompteExpl">
             <thead><tr><th>Indicateur</th><th class="num">Janvier</th><th class="num">Février</th><th class="num">Mars</th><th class="num">Avril</th><th class="num">Mai</th><th class="num">Juin</th><th class="num">Cumul S1</th></tr></thead>
@@ -379,7 +671,7 @@
       <div class="section-title">8. Trésorerie Multi-Comptes & Valorisation des Stocks</div>
       <div class="kpi-grid" id="tresoKpis"></div>
       <div class="card">
-        <div class="card-head"><h3>🏦 Soldes par Compte de Trésorerie</h3><span>Transferts internes neutralisés</span></div>
+        <div class="card-head"><h3>Soldes par Compte de Trésorerie</h3><span>Transferts internes neutralisés</span></div>
         <div class="tbl-wrap">
           <table id="tblComptesTreso">
             <thead><tr><th>Compte</th><th class="num">Solde Initial</th><th class="num">Total Entrées</th><th class="num">Total Sorties</th><th class="num">Solde Théorique</th><th>Statut</th></tr></thead>
@@ -389,41 +681,41 @@
       </div>
     </section>
 
-    <!-- 8. SIMULATEUR WHAT-IF -->
+    <!-- 8. SIMULATEUR -->
     <section class="section-block" id="sec-simulateur">
-      <div class="section-title">9. Simulateur Financier What-If (Interactif en Temps Réel)</div>
+      <div class="section-title">9. Simulateur Financier What-If (Temps Réel)</div>
       <div class="dash-row">
         <div class="card">
-          <div class="card-head"><h3>🎛️ Hypothèses de Simulation</h3><span>Ne modifie jamais vos données réelles</span></div>
+          <div class="card-head"><h3>Hypothèses de Simulation</h3><span>Ne modifie jamais vos données réelles</span></div>
           <div class="slider-row">
-            <div class="slider-head"><span>Variation du Chiffre d'affaires</span><span id="lblSimCA">+10%</span></div>
+            <div class="slider-head"><span>Variation du Chiffre d'affaires</span><span class="slider-val" id="lblSimCA">+10%</span></div>
             <input type="range" id="simCA" min="-30" max="50" value="10">
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span>Variation des Charges d'exploitation</span><span id="lblSimChg">-5%</span></div>
+            <div class="slider-head"><span>Variation des Charges d'exploitation</span><span class="slider-val" id="lblSimChg">-5%</span></div>
             <input type="range" id="simChg" min="-30" max="30" value="-5">
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span>Amélioration du Taux de Marge Brute</span><span id="lblSimMarge">+1,5 pts</span></div>
+            <div class="slider-head"><span>Amélioration du Taux de Marge Brute</span><span class="slider-val" id="lblSimMarge">+1,5 pts</span></div>
             <input type="range" id="simMarge" min="-5" max="8" step="0.5" value="1.5">
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span>Réduction délai règlement assurances (DSO)</span><span id="lblSimDSO">-15 jours</span></div>
+            <div class="slider-head"><span>Réduction délai règlement assurances (DSO)</span><span class="slider-val" id="lblSimDSO">-15 jours</span></div>
             <input type="range" id="simDSO" min="-45" max="30" value="-15">
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h3>🚀 Impact Prévisionnel Recalculé</h3><span>Base mensuelle sélectionnée</span></div>
+          <div class="card-head"><h3>Impact Prévisionnel Recalculé</h3><span>Base mensuelle active</span></div>
           <div id="simResults"></div>
         </div>
       </div>
     </section>
 
-    <!-- 9. ALERTES & CONTRÔLES -->
+    <!-- 9. ALERTES -->
     <section class="section-block" id="sec-alertes">
-      <div class="section-title">10. Centre d'Alertes & Contrôles Automatiques de Fiabilité (11 vérifications)</div>
+      <div class="section-title">10. Centre d'Alertes & Contrôles Automatiques (11 vérifications)</div>
       <div class="card">
-        <div class="card-head"><h3>⚠️ Tableau des Alertes & Mesures Correctives</h3><span>Mis à jour automatiquement</span></div>
+        <div class="card-head"><h3>Tableau des Alertes & Mesures Correctives</h3><span>Vérification continue</span></div>
         <div class="tbl-wrap">
           <table id="tblAlertesFull">
             <thead><tr><th>#</th><th>Contrôle de fiabilité</th><th>Statut</th><th>Module</th><th>Diagnostic & Mesure corrective</th></tr></thead>
@@ -442,23 +734,34 @@ const P = v => (v * 100).toFixed(1).replace('.', ',') + '%';
 let DATA = null;
 let CUR_M = 5;
 
-const VIEW_TITLES = {
-  dashboard: ["Tableau de bord de Direction", "Vue globale en temps réel — SYSCOHADA Révisé • FCFA"],
-  ventes: ["Activité Commerciale & Saisie Journalière", "Suivi des encaissements directs et prises en charge assurances"],
-  assurances: ["Gestion des Assurances & Créances", "Suivi individuel d'INAM, AMU, SUNU, GRAS SAVOYE, ARMEE, AED, CDE"],
-  fournisseurs: ["Achats & Dettes Fournisseurs", "UBIPHARM, UNIPHART, TEDIS, SOTOMED, CPA et échéancier 7/15/30/60j"],
-  exploitation: ["Compte d'Exploitation (SYSCOHADA)", "Marge brute, charges, EBE et résultat net mensuel"],
-  tresorerie: ["Trésorerie & Valorisation des Stocks", "Disponibilités multi-comptes, flux nets et BFR"],
-  simulateur: ["Simulateur Financier What-If", "Testez vos décisions stratégiques sans altérer les données réelles"],
-  alertes: ["Centre d'Alertes & Contrôle Qualité", "11 vérifications automatiques de cohérence comptable"],
-};
+// Mobile drawer toggle
+const sidebar = document.getElementById('sidebar');
+const backdrop = document.getElementById('backdrop');
+function openMenu() { sidebar.classList.add('open'); backdrop.classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeMenu() { sidebar.classList.remove('open'); backdrop.classList.remove('open'); document.body.style.overflow = ''; }
+document.getElementById('openDrawer').onclick = openMenu;
+document.getElementById('closeDrawer').onclick = closeMenu;
+backdrop.onclick = closeMenu;
 
-document.querySelectorAll('.nav-item[href^="#"]').forEach(el => {
+document.querySelectorAll('.nav-item[href^="#"], .m-chip').forEach(el => {
   el.onclick = () => {
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.nav-item, .m-chip').forEach(n => n.classList.remove('active'));
     el.classList.add('active');
+    closeMenu();
   };
 });
+
+// Interactive floating tooltip for SVG charts
+const tip = document.getElementById('chartTip');
+function bindTips(root) {
+  root.querySelectorAll('[data-tip]').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.onmouseenter = e => { tip.textContent = el.dataset.tip; tip.style.display = 'block'; };
+    el.onmousemove = e => { tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 38) + 'px'; };
+    el.onmouseleave = () => { tip.style.display = 'none'; };
+    el.onclick = e => { tip.textContent = el.dataset.tip; tip.style.display = 'block'; tip.style.left = Math.min(window.innerWidth - 220, Math.max(12, e.clientX - 80)) + 'px'; tip.style.top = (e.clientY - 42) + 'px'; setTimeout(() => tip.style.display = 'none', 2200); };
+  });
+}
 
 function pillCls(s) {
   if (!s) return 'st-ok';
@@ -470,8 +773,8 @@ function pillCls(s) {
 
 function buildTrendSVG(months) {
   const active = months.slice(0, 6);
-  const W = 560, H = 215, padL = 46, padR = 18, padT = 20, padB = 30;
-  const maxV = Math.max(...active.map(m => m.ca), 1) * 1.12;
+  const W = 560, H = 220, padL = 44, padR = 20, padT = 24, padB = 30;
+  const maxV = Math.max(...active.map(m => m.ca), 1) * 1.14;
   const xs = i => padL + i * ((W - padL - padR) / (active.length - 1));
   const ys = v => padT + (H - padT - padB) * (1 - v / maxV);
   const ptsCA = active.map((m, i) => `${xs(i)},${ys(m.ca)}`).join(' ');
@@ -482,26 +785,26 @@ function buildTrendSVG(months) {
   for (let k = 0; k <= 4; k++) {
     const val = (maxV / 4) * k;
     const y = ys(val);
-    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3,3"/>`;
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3,4"/>`;
     grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748B">${(val/1e6).toFixed(0)}M</text>`;
   }
   let dots = '';
   active.forEach((m, i) => {
-    dots += `<circle cx="${xs(i)}" cy="${ys(m.ca)}" r="5" fill="#10B981" stroke="#fff" stroke-width="2"><title>${m.name}: CA ${F(m.ca)}</title></circle>`;
-    dots += `<text x="${xs(i)}" y="${ys(m.ca) - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="#0F2942">${FM(m.ca)}</text>`;
-    dots += `<circle cx="${xs(i)}" cy="${ys(m.marge)}" r="4" fill="#2563EB" stroke="#fff" stroke-width="2"><title>${m.name}: Marge ${F(m.marge)}</title></circle>`;
-    dots += `<text x="${xs(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#475569">${m.name.slice(0,3)}</text>`;
+    dots += `<circle cx="${xs(i)}" cy="${ys(m.ca)}" r="5.5" fill="#10B981" stroke="#fff" stroke-width="2.5" data-tip="${m.name} • CA : ${F(m.ca)}"/>`;
+    dots += `<text x="${xs(i)}" y="${ys(m.ca) - 11}" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">${FM(m.ca)}</text>`;
+    dots += `<circle cx="${xs(i)}" cy="${ys(m.marge)}" r="4.5" fill="#2563EB" stroke="#fff" stroke-width="2" data-tip="${m.name} • Marge Brute : ${F(m.marge)} (${P(m.taux_marge)})"/>`;
+    dots += `<text x="${xs(i)}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${m.name.slice(0,3)}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="220">
-    <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/><stop offset="100%" stop-color="#10B981" stop-opacity="0.01"/></linearGradient></defs>
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:240px;">
+    <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10B981" stop-opacity="0.30"/><stop offset="100%" stop-color="#10B981" stop-opacity="0.01"/></linearGradient></defs>
     ${grid}
     <polygon points="${areaCA}" fill="url(#gArea)"/>
     <polyline points="${ptsCA}" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <polyline points="${ptsMB}" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round"/>
     ${dots}
-    <g transform="translate(${W - 210}, 6)">
+    <g transform="translate(${W - 215}, 8)">
       <circle cx="0" cy="4" r="4" fill="#10B981"/><text x="9" y="8" font-size="10.5" fill="#334155" font-weight="600">Chiffre d'Affaires</text>
-      <circle cx="115" cy="4" r="4" fill="#2563EB"/><text x="124" y="8" font-size="10.5" fill="#334155" font-weight="600">Marge Brute</text>
+      <circle cx="118" cy="4" r="4" fill="#2563EB"/><text x="127" y="8" font-size="10.5" fill="#334155" font-weight="600">Marge Brute</text>
     </g>
   </svg>`;
 }
@@ -513,37 +816,38 @@ function buildGaugeSVG(achieved, target) {
   const dash = arcLen * ratio;
   const remain = Math.max(0, target - achieved);
   return `
-  <div style="display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:12px;">
-    <svg viewBox="0 0 220 120" width="215" height="120">
+  <div style="display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:14px;padding-top:6px;">
+    <svg viewBox="0 0 220 122" width="215" style="max-width:100%;">
       <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#E2E8F0" stroke-width="16" stroke-linecap="round"/>
-      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#10B981" stroke-width="16" stroke-linecap="round" stroke-dasharray="${dash} ${arcLen}"/>
-      <text x="${cx}" y="${cy - 18}" text-anchor="middle" font-size="24" font-weight="800" fill="#0F2942">${(ratio*100).toFixed(0)}%</text>
-      <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="10.5" fill="#64748B">de l'objectif annuel</text>
+      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="url(#gGauge)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${dash} ${arcLen}"/>
+      <defs><linearGradient id="gGauge" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#34D399"/></linearGradient></defs>
+      <text x="${cx}" y="${cy - 18}" text-anchor="middle" font-size="25" font-weight="800" fill="#0F172A">${(ratio*100).toFixed(0)}%</text>
+      <text x="${cx}" y="${cy - 1}" text-anchor="middle" font-size="10.5" fill="#64748B">de l'objectif annuel</text>
     </svg>
-    <div style="font-size:12.5px;line-height:1.9;">
-      <div><span style="color:#64748B;">Budget Annuel :</span> <strong style="color:#0F2942;">${F(target)}</strong></div>
-      <div><span style="color:#64748B;">Réalisé Cumulé :</span> <strong style="color:#15803D;">${F(achieved)}</strong></div>
+    <div style="font-size:12.5px;line-height:2;">
+      <div><span style="color:#64748B;">Budget Annuel :</span> <strong style="color:#0F172A;">${F(target)}</strong></div>
+      <div><span style="color:#64748B;">Réalisé Cumulé :</span> <strong style="color:#059669;">${F(achieved)}</strong></div>
       <div><span style="color:#64748B;">Reste à réaliser :</span> <strong style="color:#DC2626;">${F(remain)}</strong></div>
     </div>
   </div>`;
 }
 
 function buildDonutSVG(assurances) {
-  const colors = ['#0E5A44', '#2563EB', '#10B981', '#7C3AED', '#F59E0B', '#EC4899', '#64748B'];
+  const colors = ['#064E3B', '#10B981', '#2563EB', '#7C3AED', '#F59E0B', '#EC4899', '#64748B'];
   const total = assurances.reduce((s, a) => s + a.ca_an, 0) || 1;
   const r = 56, C = 2 * Math.PI * r;
   let offset = 0, segs = '', leg = '';
   assurances.forEach((a, i) => {
     const frac = a.ca_an / total;
     const len = frac * C;
-    segs += `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 75 75)"><title>${a.nom}: ${F(a.ca_an)} (${P(frac)})</title></circle>`;
+    segs += `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 75 75)" data-tip="${a.nom} : ${F(a.ca_an)} (${P(frac)})"/>`;
     offset += len;
-    leg += `<div class="legend-row"><span class="legend-left"><span class="dot" style="background:${colors[i]}"></span><strong>${a.nom}</strong></span><span>${P(frac)}</span></div>`;
+    leg += `<div class="legend-row"><span class="legend-left"><span class="dot" style="background:${colors[i]}"></span><strong>${a.nom}</strong></span><span style="font-weight:700;color:#475569;">${P(frac)}</span></div>`;
   });
   return `<div class="donut-wrap">
     <svg viewBox="0 0 150 150" width="146" height="146">
       ${segs}
-      <text x="75" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="#0F2942">${FM(total)}</text>
+      <text x="75" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">${FM(total)}</text>
       <text x="75" y="87" text-anchor="middle" font-size="9.5" fill="#64748B">Total Assur.</text>
     </svg>
     <div class="legend-list">${leg}</div>
@@ -552,23 +856,23 @@ function buildDonutSVG(assurances) {
 
 function buildCashBarsSVG(months) {
   const active = months.slice(0, 6);
-  const W = 440, H = 200, padL = 40, padB = 28, padT = 18;
-  const maxV = Math.max(...active.flatMap(m => [m.encaissements, m.decaissements]), 1) * 1.12;
-  const grpW = (W - padL - 10) / active.length;
+  const W = 460, H = 205, padL = 36, padB = 28, padT = 22;
+  const maxV = Math.max(...active.flatMap(m => [m.encaissements, m.decaissements]), 1) * 1.14;
+  const grpW = (W - padL - 12) / active.length;
   let bars = '';
   active.forEach((m, i) => {
     const x = padL + i * grpW + 10;
     const h1 = (m.encaissements / maxV) * (H - padT - padB);
     const h2 = (m.decaissements / maxV) * (H - padT - padB);
-    bars += `<rect x="${x}" y="${H - padB - h1}" width="16" height="${h1}" rx="6" fill="#10B981"><title>${m.name} Encaissements: ${F(m.encaissements)}</title></rect>`;
-    bars += `<rect x="${x + 20}" y="${H - padB - h2}" width="16" height="${h2}" rx="6" fill="#CBD5E1"><title>${m.name} Décaissements: ${F(m.decaissements)}</title></rect>`;
-    bars += `<text x="${x + 18}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#475569">${m.name.slice(0,3)}</text>`;
+    bars += `<rect x="${x}" y="${H - padB - h1}" width="17" height="${h1}" rx="7" fill="#10B981" data-tip="${m.name} • Encaissements : ${F(m.encaissements)}"/>`;
+    bars += `<rect x="${x + 21}" y="${H - padB - h2}" width="17" height="${h2}" rx="7" fill="#CBD5E1" data-tip="${m.name} • Décaissements : ${F(m.decaissements)}"/>`;
+    bars += `<text x="${x + 19}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${m.name.slice(0,3)}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="205">
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:220px;">
     ${bars}
-    <g transform="translate(46, 8)">
+    <g transform="translate(42, 8)">
       <rect x="0" y="-4" width="10" height="10" rx="3" fill="#10B981"/><text x="15" y="5" font-size="10.5" fill="#334155" font-weight="600">Encaissements</text>
-      <rect x="115" y="-4" width="10" height="10" rx="3" fill="#CBD5E1"/><text x="130" y="5" font-size="10.5" fill="#334155" font-weight="600">Décaissements</text>
+      <rect x="118" y="-4" width="10" height="10" rx="3" fill="#CBD5E1"/><text x="133" y="5" font-size="10.5" fill="#334155" font-weight="600">Décaissements</text>
     </g>
   </svg>`;
 }
@@ -597,15 +901,26 @@ function updateSimulator() {
 
   document.getElementById('simResults').innerHTML = `
     <div class="kpi-grid-3" style="margin-bottom:14px;">
-      <div class="sim-highlight"><div class="kpi-lbl">CA Simulé</div><div class="kpi-val" style="font-size:18px;">${F(newCA)}</div><div class="kpi-sub">Écart : ${F(newCA - m.ca)}</div></div>
-      <div class="sim-highlight"><div class="kpi-lbl">Résultat Net Simulé</div><div class="kpi-val" style="font-size:18px;color:#15803D;">${F(newRN)}</div><div class="kpi-sub">Gain : ${F(newRN - m.resultat_net)}</div></div>
-      <div class="sim-highlight"><div class="kpi-lbl">Trésorerie Projetée</div><div class="kpi-val" style="font-size:18px;color:#1D4ED8;">${F(newTreso)}</div><div class="kpi-sub">Impact DSO : ${F(cashDSO)}</div></div>
+      <div class="sim-highlight"><div class="kpi-lbl">CA Simulé</div><div class="kpi-val" style="font-size:17px;">${F(newCA)}</div><div class="kpi-sub">Écart : ${F(newCA - m.ca)}</div></div>
+      <div class="sim-highlight"><div class="kpi-lbl">Résultat Net Simulé</div><div class="kpi-val" style="font-size:17px;color:#059669;">${F(newRN)}</div><div class="kpi-sub">Gain : ${F(newRN - m.resultat_net)}</div></div>
+      <div class="sim-highlight"><div class="kpi-lbl">Trésorerie Projetée</div><div class="kpi-val" style="font-size:17px;color:#2563EB;">${F(newTreso)}</div><div class="kpi-sub">Impact DSO : ${F(cashDSO)}</div></div>
     </div>
-    <p style="font-size:12.5px;color:#475569;line-height:1.5;">
-      Sur une base annualisée (12 mois), ce scénario génère un bénéfice net prévisionnel de <strong>${F(newRN * 12)}</strong>
-      (soit un gain annuel de <strong>${F((newRN - m.resultat_net) * 12)}</strong> par rapport à la situation actuelle).
+    <p style="font-size:12.5px;color:#475569;line-height:1.6;">
+      Sur une base annualisée (12 mois), ce scénario génère un bénéfice net prévisionnel de <strong style="color:#0F172A;">${F(newRN * 12)}</strong>
+      (soit un gain annuel de <strong style="color:#059669;">${F((newRN - m.resultat_net) * 12)}</strong> par rapport à la situation actuelle).
     </p>`;
 }
+
+const ICONS = {
+  cash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+  trend: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>`,
+  trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+  bank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 6l7-3 7 3M4 10v8M10 10v8M14 10v8M20 10v8M2 18h20"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>`,
+  pill: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>`,
+  scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18M5 7h14M5 7l-2 7h4l-2-7ZM19 7l-2 7h4l-2-7Z"/></svg>`,
+};
 
 function renderMonth(idx) {
   CUR_M = idx;
@@ -617,25 +932,25 @@ function renderMonth(idx) {
 
   document.getElementById('heroKpis').innerHTML = `
     <div class="card card-hero">
-      <div class="kpi-top"><div class="icon-circle ic-white">💰</div><span class="delta-pill delta-up-hero">${prog>=0?'↑ +':'↓ '}${P(prog)}</span></div>
+      <div class="kpi-top"><div class="icon-box ic-hero">${ICONS.cash}</div><span class="delta-pill delta-up-hero">${prog>=0?'↑ +':'↓ '}${P(prog)}</span></div>
       <div class="kpi-lbl">Chiffre d'Affaires (${m.name})</div>
       <div class="kpi-val">${F(m.ca)}</div>
       <div class="kpi-sub">Comptant ${m.ca?P(m.ca_comptant/m.ca):'0%'} • Assurances ${m.ca?P(m.ca_assur/m.ca):'0%'}</div>
     </div>
     <div class="card">
-      <div class="kpi-top"><div class="icon-circle ic-green">📈</div><span class="delta-pill delta-up">${P(m.taux_marge)}</span></div>
+      <div class="kpi-top"><div class="icon-box ic-green">${ICONS.trend}</div><span class="delta-pill delta-up">${P(m.taux_marge)}</span></div>
       <div class="kpi-lbl">Marge Commerciale Brute</div>
       <div class="kpi-val">${F(m.marge)}</div>
       <div class="kpi-sub">Achats nets : ${F(m.achats)}</div>
     </div>
     <div class="card">
-      <div class="kpi-top"><div class="icon-circle ic-blue">🏆</div><span class="delta-pill delta-up">${P(m.rentabilite)}</span></div>
+      <div class="kpi-top"><div class="icon-box ic-blue">${ICONS.trophy}</div><span class="delta-pill delta-up">${P(m.rentabilite)}</span></div>
       <div class="kpi-lbl">Résultat Net Mensuel</div>
       <div class="kpi-val">${F(m.resultat_net)}</div>
       <div class="kpi-sub">Charges expl. : ${F(m.charges)}</div>
     </div>
     <div class="card">
-      <div class="kpi-top"><div class="icon-circle ic-purple">🏦</div><span class="delta-pill delta-up">Sécurisée</span></div>
+      <div class="kpi-top"><div class="icon-box ic-purple">${ICONS.bank}</div><span class="delta-pill delta-up">Sécurisée</span></div>
       <div class="kpi-lbl">Trésorerie Disponible</div>
       <div class="kpi-val">${F(g.treso_dispo)}</div>
       <div class="kpi-sub">Prévision 30j : ${F(g.treso_prev_30j)}</div>
@@ -643,25 +958,25 @@ function renderMonth(idx) {
 
   document.getElementById('secondKpis').innerHTML = `
     <div class="card">
-      <div class="kpi-top"><div class="icon-circle ic-amber">🏥</div><span class="delta-pill delta-down">Retard ${FM(g.creances_retard)}</span></div>
+      <div class="kpi-top"><div class="icon-box ic-amber">${ICONS.shield}</div><span class="delta-pill delta-down">Retard ${FM(g.creances_retard)}</span></div>
       <div class="kpi-lbl">Créances Assurances (7 org.)</div>
       <div class="kpi-val">${F(g.creances_assur)}</div>
       <div class="kpi-sub">DSO moyen : ${DATA.ratios.dso.toFixed(1).replace('.',',')} jours</div>
     </div>
     <div class="card">
-      <div class="kpi-top"><div class="icon-circle ic-red">📦</div><span class="delta-pill delta-warn">30j : ${FM(g.echeances_30j)}</span></div>
+      <div class="kpi-top"><div class="icon-box ic-red">${ICONS.box}</div><span class="delta-pill delta-warn">30j : ${FM(g.echeances_30j)}</span></div>
       <div class="kpi-lbl">Dettes Fournisseurs</div>
       <div class="kpi-val">${F(g.dettes_fourn)}</div>
       <div class="kpi-sub">DPO moyen : ${DATA.ratios.dpo.toFixed(1).replace('.',',')} jours</div>
     </div>
     <div class="card">
-      <div class="kpi-top"><div class="icon-circle ic-blue">💊</div><span class="delta-pill delta-up">${DATA.ratios.rotation.toFixed(1).replace('.',',')}x / an</span></div>
+      <div class="kpi-top"><div class="icon-box ic-blue">${ICONS.pill}</div><span class="delta-pill delta-up">${DATA.ratios.rotation.toFixed(1).replace('.',',')}x / an</span></div>
       <div class="kpi-lbl">Valeur du Stock Final</div>
       <div class="kpi-val">${F(g.stock_final)}</div>
       <div class="kpi-sub">Durée stockage : ${DATA.ratios.dio.toFixed(0)} jours</div>
     </div>
     <div class="card">
-      <div class="kpi-top"><div class="icon-circle ic-green">⚖️</div><span class="delta-pill delta-up">${m.statut}</span></div>
+      <div class="kpi-top"><div class="icon-box ic-green">${ICONS.scale}</div><span class="delta-pill delta-up">${m.statut}</span></div>
       <div class="kpi-lbl">Besoin en Fonds de Roulement</div>
       <div class="kpi-val">${F(bfr)}</div>
       <div class="kpi-sub">Seuil rentabilité : ${FM(DATA.ratios.seuil_rentab)}</div>
@@ -683,13 +998,16 @@ fetch('./data.json').then(r => r.json()).then(d => {
   sel.onchange = () => renderMonth(parseInt(sel.value));
   renderMonth(5);
 
-  document.getElementById('svgTrend').innerHTML = buildTrendSVG(d.months);
+  const trendEl = document.getElementById('svgTrend');
+  trendEl.innerHTML = buildTrendSVG(d.months); bindTips(trendEl);
   document.getElementById('svgGauge').innerHTML = buildGaugeSVG(d.global.ca_cumul_an, d.global.budget_ca_an);
-  document.getElementById('svgDonutAssur').innerHTML = buildDonutSVG(d.assurances);
-  document.getElementById('svgCashBars').innerHTML = buildCashBarsSVG(d.months);
+  const donutEl = document.getElementById('svgDonutAssur');
+  donutEl.innerHTML = buildDonutSVG(d.assurances); bindTips(donutEl);
+  const cashEl = document.getElementById('svgCashBars');
+  cashEl.innerHTML = buildCashBarsSVG(d.months); bindTips(cashEl);
 
   const maxF = Math.max(...d.fournisseurs.map(x => x.achats_an), 1);
-  const fColors = ['#0E5A44', '#10B981', '#2563EB', '#7C3AED', '#F59E0B', '#64748B'];
+  const fColors = ['#064E3B', '#10B981', '#2563EB', '#7C3AED', '#F59E0B', '#64748B'];
   document.getElementById('topFournList').innerHTML = d.fournisseurs.map((f, i) => `
     <div class="lb-item">
       <div class="lb-top"><span class="lb-name">${f.nom}</span><span class="lb-val">${FM(f.achats_an)} (${P(f.part)})</span></div>
@@ -745,12 +1063,12 @@ fetch('./data.json').then(r => r.json()).then(d => {
     <div class="card"><div class="kpi-lbl">Couverture Échéances 30j</div><div class="kpi-val">${d.ratios.couverture.toFixed(2).replace('.',',')}x</div><div class="kpi-sub">Tréso / Dettes ≤ 30j</div></div>`;
 
   document.querySelector('#tblComptesTreso tbody').innerHTML = d.comptes_treso.map(c => `
-    <tr><td><strong>${c.nom}</strong></td><td class="num">${F(c.init)}</td><td class="num" style="color:#15803D;">${F(c.entrees)}</td><td class="num">${F(c.sorties)}</td><td class="num"><strong>${F(c.solde)}</strong></td><td><span class="status-pill ${pillCls(c.statut)}">${c.statut}</span></td></tr>`).join('');
+    <tr><td><strong>${c.nom}</strong></td><td class="num">${F(c.init)}</td><td class="num" style="color:#059669;">${F(c.entrees)}</td><td class="num">${F(c.sorties)}</td><td class="num"><strong>${F(c.solde)}</strong></td><td><span class="status-pill ${pillCls(c.statut)}">${c.statut}</span></td></tr>`).join('');
 
   const nbAlerts = d.alertes.filter(a => a.statut !== 'OK').length;
   document.getElementById('alertBadge').textContent = nbAlerts;
   document.querySelector('#tblAlertesFull tbody').innerHTML = d.alertes.map(a => `
-    <tr><td>${a.num}</td><td><strong>${a.titre}</strong></td><td><span class="status-pill ${pillCls(a.statut)}">${a.statut}</span></td><td>${a.module}</td><td>${a.message}</td></tr>`).join('');
+    <tr><td>${a.num}</td><td><strong>${a.titre}</strong></td><td><span class="status-pill ${pillCls(a.statut)}">${a.statut}</span></td><td>${a.module}</td><td class="wrap-cell">${a.message}</td></tr>`).join('');
 
   ['simCA', 'simChg', 'simMarge', 'simDSO'].forEach(id => {
     document.getElementById(id).oninput = updateSimulator;
