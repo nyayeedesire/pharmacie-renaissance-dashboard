@@ -331,6 +331,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 6l7-3 7 3M4 10v8M10 10v8M14 10v8M20 10v8M2 18h20"/></svg>
     Trésorerie & Stocks
   </a>
+  <a class="nav-item" href="#sec-analyse">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+    Analyse Financière (17)
+  </a>
   <a class="nav-item" href="#sec-simulateur">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
     Simulateur What-If
@@ -914,6 +918,26 @@
         <div class="tbl-wrap">
           <table id="tblTresoDaily" style="min-width:460px;">
             <thead><tr><th>Date</th><th class="num">Encaissements Jour</th><th class="num">Décaissements Jour</th><th class="num">Flux Net Jour</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8B. ANALYSE FINANCIÈRE — 17 RATIOS (SECTION 13) -->
+    <section class="section-block" id="sec-analyse">
+      <div class="section-title">10. Module Analyse Financière — 17 Ratios & Indicateurs de Gestion</div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Performance Commerciale, Rentabilité, Gestion & Santé Financière</h3>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#064E3B;">
+            <label for="partFixeInput">Part fixe charges (Seuil rentab.) :</label>
+            <input type="number" id="partFixeInput" value="75" min="10" max="100" step="5" style="width:64px;padding:4px 7px;border:1.5px solid #10B981;border-radius:8px;font-weight:700;text-align:center;"> %
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="tblAnalyseRatios">
+            <thead><tr><th>Catégorie</th><th>Indicateur / Ratio</th><th class="num">Mois Actif</th><th class="num">Cumul Annuel</th><th>Définition</th><th>Formule vérifiable</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -2053,10 +2077,61 @@ function renderAll() {
   document.querySelector('#tblAlertesFull tbody').innerHTML = alerts.map(a => `
     <tr><td>${a[0]}</td><td><strong>${a[1]}</strong></td><td><span class="status-pill ${a[2]==='OK'?'st-ok':(a[2]==='ALERTE'?'st-bad':'st-warn')}">${a[2]}</span></td><td>${a[3]}</td><td class="wrap-cell">${a[4]}</td></tr>`).join('');
 
+  // Module 13 : Analyse Financière (17 ratios exacts avec définition & formule vérifiable, sans seuils arbitraires)
+  const partFixe = (parseFloat(document.getElementById('partFixeInput').value) || 75) / 100;
+  const joursMois = DB.ventes.filter(v => monthOf(v.date) === S.M).length;
+  const joursAn = DB.ventes.length;
+  const caJourM = joursMois > 0 ? cur.ca / joursMois : 0;
+  const caJourAn = joursAn > 0 ? yr.ca / joursAn : 0;
+  const nbMoisActifs = Math.max(1, S.byMonth.filter(b => b.ca > 0 || b.achats > 0).length);
+  const stockMoyM = (cur.stInit !== null && cur.stFinal !== null) ? (cur.stInit + cur.stFinal) / 2 : S.curStock;
+  const rotM = (cur.cmv !== null && stockMoyM > 0) ? (cur.cmv * 12) / stockMoyM : null;
+  const rotAn = (hasDefYear && stockMoyM > 0) ? (yr.cmv * (12 / nbMoisActifs)) / stockMoyM : null;
+  const dioM = (rotM && rotM > 0) ? 365 / rotM : null;
+  const dioAn = (rotAn && rotAn > 0) ? 365 / rotAn : null;
+  const caAssurMoyM = (S.byMonth.reduce((s,b)=>s+b.assur,0)) / nbMoisActifs;
+  const achatsMoyM = (yr.achats) / nbMoisActifs;
+  const dso = caAssurMoyM > 0 ? (S.totalCreances / caAssurMoyM) * 30 : null;
+  const dpo = achatsMoyM > 0 ? (S.totalDettes / achatsMoyM) * 30 : null;
+  const chgTotM = cur.chgExpl + cur.amort + cur.chgFin;
+  const chgTotAn = (yr.chgPers + yr.chgAutresExpl) + yr.amort + Math.abs(yr.resFin);
+  const seuilM = (cur.tauxMarge !== null && cur.tauxMarge > 0) ? (chgTotM * partFixe) / cur.tauxMarge : null;
+  const tauxMAn = (hasDefYear && yr.ca > 0) ? yr.marge / yr.ca : null;
+  const seuilAn = (tauxMAn !== null && tauxMAn > 0) ? (chgTotAn * partFixe) / tauxMAn : null;
+  const fluxNetM = cur.enc - cur.dec;
+  const fluxNetAn = S.byMonth.reduce((s,b)=>s+(b.enc-b.dec),0);
+  const couvEch = dettes30 > 0 ? S.totalTreso / dettes30 : null;
+  const initCreances = Object.values(DB.assurInit || {}).reduce((s,v)=>s+(v||0),0);
+  const evolCreances = S.totalCreances - initCreances;
+  const evolDettes = S.totalDettes;
+
+  const ratios17 = [
+    ['Commercial', 'Croissance du chiffre d\'affaires', (S.prev && S.prev.ca > 0) ? P(prog) : '—', '—', 'Évolution relative du CA entre le mois actif et le mois précédent.', '(CA M - CA M-1) / CA M-1'],
+    ['Commercial', 'CA moyen journalier', F(caJourM), F(caJourAn), 'Ventes moyennes réalisées par journée enregistrée.', 'CA de la période / Nb jours saisis'],
+    ['Commercial', 'Part du comptant', cur.ca > 0 ? P(cur.comptant / cur.ca) : '0,0%', yr.ca > 0 ? P(S.byMonth.reduce((s,b)=>s+b.comptant,0) / yr.ca) : '0,0%', 'Proportion du CA encaissée immédiatement.', 'CA Comptant / CA Total'],
+    ['Commercial', 'Part des assurances', cur.ca > 0 ? P(cur.assur / cur.ca) : '0,0%', yr.ca > 0 ? P(S.byMonth.reduce((s,b)=>s+b.assur,0) / yr.ca) : '0,0%', 'Proportion du CA réalisée en tiers payant (7 organismes).', 'CA Assurances / CA Total'],
+    ['Rentabilité', 'Taux de marge brute', FpctOpt(cur.tauxMarge), FpctOpt(tauxMAn), 'Part du CA restant après coût des marchandises vendues.', '(CA net - CMV) / CA net'],
+    ['Rentabilité', 'Taux de charges d\'exploitation', cur.ca > 0 ? P(cur.chgExpl / cur.ca) : '0,0%', yr.ca > 0 ? P((yr.chgPers + yr.chgAutresExpl) / yr.ca) : '0,0%', 'Poids des charges d\'exploitation dans le chiffre d\'affaires.', 'Charges d\'exploitation / CA net'],
+    ['Rentabilité', 'Taux de rentabilité nette', FpctOpt(cur.rentab), (hasDefYear && yr.ca > 0) ? P(yr.rn / yr.ca) : '—', 'Résultat net dégagé par franc de chiffre d\'affaires.', 'Résultat net / CA net'],
+    ['Rentabilité', 'Seuil de rentabilité (Point mort)', Fopt(seuilM), Fopt(seuilAn), 'CA minimum pour couvrir les charges fixes (hypothèse paramétrée).', '(Charges × Part fixe %) / Taux de marge brute'],
+    ['Gestion', 'Rotation des stocks (annualisée)', rotM !== null ? rotM.toFixed(1).replace('.',',') + 'x / an' : '—', rotAn !== null ? rotAn.toFixed(1).replace('.',',') + 'x / an' : '—', 'Nombre de renouvellements du stock moyen par an.', 'CMV annualisé / Stock moyen'],
+    ['Gestion', 'Durée moyenne de stockage (DIO)', dioM !== null ? dioM.toFixed(1).replace('.',',') + ' j' : '—', dioAn !== null ? dioAn.toFixed(1).replace('.',',') + ' j' : '—', 'Nombre moyen de jours d\'écoulement du stock.', '365 / Rotation des stocks'],
+    ['Gestion', 'Délai moyen règlement assurances (DSO)', dso !== null ? dso.toFixed(1).replace('.',',') + ' j' : '—', dso !== null ? dso.toFixed(1).replace('.',',') + ' j' : '—', 'Nombre moyen de jours de CA assurances en attente d\'encaissement.', '(Créances Assurances / CA Assurances mens. moy.) × 30'],
+    ['Gestion', 'Délai moyen paiement fournisseurs (DPO)', dpo !== null ? dpo.toFixed(1).replace('.',',') + ' j' : '—', dpo !== null ? dpo.toFixed(1).replace('.',',') + ' j' : '—', 'Nombre moyen de jours d\'achats restant dus aux fournisseurs.', '(Dettes Fournisseurs / Achats mens. moy.) × 30'],
+    ['Gestion', 'Besoin en fonds de roulement (BFR)', F(S.bfr), F(S.bfr), 'Trésorerie immobilisée par le cycle d\'exploitation.', 'Stock final + Créances assurances - Dettes fournisseurs'],
+    ['Financier', 'Flux net de trésorerie', F(fluxNetM), F(fluxNetAn), 'Solde entre encaissements réels et décaissements réels.', 'Total Encaissements - Total Décaissements'],
+    ['Financier', 'Couverture des échéances (30j)', couvEch !== null ? couvEch.toFixed(2).replace('.',',') + 'x' : '—', couvEch !== null ? couvEch.toFixed(2).replace('.',',') + 'x' : '—', 'Capacité de la trésorerie actuelle à couvrir les dettes ≤ 30 jours.', 'Trésorerie disponible / Échéances fournisseurs ≤ 30j'],
+    ['Financier', 'Évolution des dettes fournisseurs', F(evolDettes), F(evolDettes), 'Encours actuel des factures fournisseurs non encore soldées.', 'Dettes fournisseurs actuelles - Solde initial'],
+    ['Financier', 'Évolution des créances assurances', F(evolCreances), F(evolCreances), 'Variation de l\'encours créances assurances depuis la mise en service.', 'Créances assurances actuelles - Solde initial'],
+  ];
+  document.querySelector('#tblAnalyseRatios tbody').innerHTML = ratios17.map(([cat, nom, vm, va, def, form]) =>
+    `<tr><td><span class="status-pill st-ok">${cat}</span></td><td><strong>${nom}</strong></td><td class="num"><strong>${vm}</strong></td><td class="num">${va}</td><td class="wrap-cell">${def}</td><td class="wrap-cell" style="font-size:11.5px;color:#475569;">${form}</td></tr>`).join('');
+
   updateSimulator();
 }
 
 monthSelect.onchange = renderAll;
+document.getElementById('partFixeInput').oninput = renderAll;
 ['simCA','simChg','simMarge'].forEach(id => { document.getElementById(id).oninput = updateSimulator; });
 renderAll();
 </script>
