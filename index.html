@@ -624,17 +624,21 @@
           </div>
         </form>
 
-        <!-- PANE 6 : STOCKS & TRÉSORERIE -->
+        <!-- PANE 6 : STOCKS (SECTION 9 COMPLÈTE) & TRÉSORERIE -->
         <div class="entry-pane" id="pane-stock-treso">
           <form id="form-stock" style="margin-bottom:18px;">
-            <div class="form-group-title">A. Valorisation Mensuelle des Stocks (depuis votre logiciel pharmacie)</div>
-            <div class="form-grid-3">
-              <div class="field"><label>Mois concerné</label><select id="st_mois"></select></div>
-              <div class="field"><label>Stock Initial valorisé (FCFA)</label><input type="number" id="st_init" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>Stock Final valorisé (FCFA)</label><input type="number" id="st_final" min="0" step="1000" placeholder="0"></div>
+            <div class="form-group-title">A. Valorisation Mensuelle des Stocks & CMV (depuis votre logiciel de pharmacie)</div>
+            <div class="form-grid">
+              <div class="field"><label>Mois concerné *</label><select id="st_mois"></select></div>
+              <div class="field"><label>Stock initial valorisé (FCFA)</label><input type="number" id="st_init" min="0" step="1000" placeholder="Vide si absent"></div>
+              <div class="field"><label>Stock final valorisé (FCFA)</label><input type="number" id="st_final" min="0" step="1000" placeholder="Vide si absent"></div>
+              <div class="field"><label>Frais incorporables (FCFA)</label><input type="number" id="st_frais" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>Ajustements d'inventaire (+/-)</label><input type="number" id="st_ajust" step="1000" placeholder="0"></div>
+              <div class="field"><label>Dépréciations éventuelles</label><input type="number" id="st_deprec" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>CMV Direct Logiciel (optionnel)</label><input type="number" id="st_cmv_direct" min="0" step="1000" placeholder="Prioritaire si saisi"></div>
             </div>
             <div class="live-preview">
-              <span style="font-size:12.5px;color:#475569;">Permet le calcul exact du CMV, de la Marge Brute et passe le mois en statut DÉFINITIF.</span>
+              <span style="font-size:12.5px;color:#475569;">CMV = Stock Initial + Achats Nets + Frais - Stock Final + Ajustements (ou CMV Direct Logiciel). Sans valorisation, le mois reste en « Résultat provisoire ».</span>
               <button type="submit" class="btn btn-primary">✓ Enregistrer les stocks du mois</button>
             </div>
           </form>
@@ -807,9 +811,20 @@
       </div>
     </section>
 
-    <!-- 7. TRÉSORERIE & STOCKS -->
+    <!-- 7. STOCKS, MARGE COMMERCIALE & TRÉSORERIE (SECTION 9 & 10) -->
     <section class="section-block" id="sec-tresorerie">
-      <div class="section-title">8. Soldes par Compte de Trésorerie</div>
+      <div class="section-title">8. Module Stocks & Marge Commerciale (12 Mois)</div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-head"><h3>Valorisation Mensuelle des Stocks, CMV & Marge Brute</h3><span>Mention « Résultat provisoire » si les valorisations de stocks sont absentes</span></div>
+        <div class="tbl-wrap">
+          <table id="tblStocksFull">
+            <thead><tr><th>Mois</th><th class="num">Stock Initial</th><th class="num">Achats Nets</th><th class="num">Frais Incorp.</th><th class="num">Stock Final</th><th class="num">Ajust.</th><th class="num">Dépréc.</th><th class="num">Var. Stock</th><th class="num">CMV Retenu</th><th class="num">CA Net</th><th class="num">Marge Brute</th><th class="num">Taux Marge</th><th>Statut</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title">9. Soldes par Compte de Trésorerie</div>
       <div class="card">
         <div class="card-head"><h3>Disponibilités Multi-Comptes</h3><span>Solde Initial + Entrées - Sorties</span></div>
         <div class="tbl-wrap">
@@ -1171,14 +1186,22 @@ document.getElementById('pane-charge').onsubmit = e => {
   showToast('✓ Charge d\'exploitation enregistrée !');
 };
 
-// FORM 6A : Stocks
+// FORM 6A : Stocks (Section 9 complète)
 document.getElementById('form-stock').onsubmit = e => {
   e.preventDefault();
   const m = document.getElementById('st_mois').value;
-  DB.stocks[m] = { init: nVal('st_init'), final: nVal('st_final') };
+  const optNum = id => document.getElementById(id).value === '' ? null : parseFloat(document.getElementById(id).value);
+  DB.stocks[m] = {
+    init: optNum('st_init'),
+    final: optNum('st_final'),
+    frais: nVal('st_frais'),
+    ajust: parseFloat(document.getElementById('st_ajust').value) || 0,
+    deprec: nVal('st_deprec'),
+    cmvDirect: optNum('st_cmv_direct')
+  };
   saveDB();
   renderAll();
-  showToast('✓ Stocks de ' + MOIS_FR[m-1] + ' enregistrés !');
+  showToast('✓ Valorisation des stocks de ' + MOIS_FR[m-1] + ' enregistrée !');
 };
 
 // FORM 6B : Soldes initiaux trésorerie
@@ -1374,24 +1397,35 @@ function computeStats() {
     if (c.paye > 0 && treso[c.compte]) treso[c.compte].out += c.paye;
   });
 
-  // CMV, Marge, Résultat Net par mois
+  // CMV, Marge, Résultat Net par mois (Section 9 : ne JAMAIS calculer une marge définitive sans valorisation)
   byMonth.forEach(b => {
-    const st = DB.stocks[String(b.m)];
-    if (st && (st.init > 0 || st.final > 0)) {
-      b.cmv = st.init + b.achats - st.final;
+    const st = DB.stocks[String(b.m)] || null;
+    b.stInit = st ? st.init : null;
+    b.stFinal = st ? st.final : null;
+    b.stFrais = st ? (st.frais || 0) : 0;
+    b.stAjust = st ? (st.ajust || 0) : 0;
+    b.stDeprec = st ? (st.deprec || 0) : 0;
+    b.varStock = (b.stInit !== null && b.stFinal !== null) ? (b.stFinal - b.stInit) : null;
+
+    if (st && st.cmvDirect !== null && st.cmvDirect !== undefined) {
+      b.cmv = st.cmvDirect;
       b.marge = b.ca - b.cmv;
       b.statut = 'DÉFINITIF';
-    } else if (b.ca > 0 || b.achats > 0) {
-      b.cmv = b.achats;
-      b.marge = b.ca - b.achats;
-      b.statut = 'PROVISOIRE';
+    } else if (b.stInit !== null && b.stFinal !== null) {
+      b.cmv = b.stInit + b.achats + b.stFrais - b.stFinal + b.stAjust;
+      b.marge = b.ca - b.cmv;
+      b.statut = 'DÉFINITIF';
+    } else if (b.ca > 0 || b.achats > 0 || b.chgExpl > 0) {
+      b.cmv = null;
+      b.marge = null;
+      b.statut = 'Résultat provisoire';
     } else {
-      b.cmv = 0; b.marge = 0; b.statut = 'Vierge';
+      b.cmv = null; b.marge = null; b.statut = 'Vierge';
     }
-    b.tauxMarge = b.ca > 0 ? b.marge / b.ca : 0;
-    b.ebe = b.marge - b.chgExpl;
-    b.rn = b.ebe - b.amort - b.chgFin - b.impot;
-    b.rentab = b.ca > 0 ? b.rn / b.ca : 0;
+    b.tauxMarge = (b.marge !== null && b.ca > 0) ? b.marge / b.ca : null;
+    b.ebe = b.marge !== null ? (b.marge - b.chgExpl) : null;
+    b.rn = b.ebe !== null ? (b.ebe - b.amort - b.chgFin - b.impot) : null;
+    b.rentab = (b.rn !== null && b.ca > 0) ? b.rn / b.ca : null;
   });
 
   const cur = byMonth[M - 1];
@@ -1408,7 +1442,7 @@ function computeStats() {
     totalDettes += solde;
     if (solde > 0 && a.ech && a.ech < todayStr) dettesRetard += solde;
   });
-  const curStock = DB.stocks[String(M)] ? DB.stocks[String(M)].final : 0;
+  const curStock = (DB.stocks[String(M)] && DB.stocks[String(M)].final !== null && DB.stocks[String(M)].final !== undefined) ? DB.stocks[String(M)].final : 0;
   const bfr = curStock + totalCreances - totalDettes;
 
   return { M, cur, prev, byMonth, assurMap, payByBord, aging, totalAssurRetard, fournMap, payByFact, treso, totalTreso, totalCreances, totalDettes, dettesRetard, curStock, bfr, totalEcart };
@@ -1437,7 +1471,7 @@ function updateSimulator() {
   document.getElementById('lblSimChg').textContent = (dChg>=0?'+':'') + (dChg*100).toFixed(0) + '%';
   document.getElementById('lblSimMarge').textContent = (dM>=0?'+':'') + (dM*100).toFixed(1).replace('.',',') + ' pts';
   const nCA = cur.ca * (1 + dCA);
-  const nMarge = nCA * (cur.tauxMarge + dM);
+  const nMarge = nCA * ((cur.tauxMarge || 0) + dM);
   const nChg = cur.chgExpl * (1 + dChg);
   const nRN = nMarge - nChg - cur.amort - cur.chgFin - cur.impot;
   document.getElementById('simResults').innerHTML = `
@@ -1463,15 +1497,15 @@ function renderAll() {
       <div class="kpi-sub">Comptant ${F(cur.comptant)} • Assurances ${F(cur.assur)}</div>
     </div>
     <div class="card">
-      <div class="kpi-top"><div class="icon-box ic-green">${ICONS.trend}</div><span class="delta-pill delta-up">${P(cur.tauxMarge)}</span></div>
+      <div class="kpi-top"><div class="icon-box ic-green">${ICONS.trend}</div><span class="delta-pill ${cur.marge!==null?'delta-up':'delta-warn'}">${cur.tauxMarge!==null?P(cur.tauxMarge):'Provisoire'}</span></div>
       <div class="kpi-lbl">Marge Commerciale Brute</div>
-      <div class="kpi-val">${F(cur.marge)}</div>
+      <div class="kpi-val">${cur.marge!==null?F(cur.marge):'— (Provisoire)'}</div>
       <div class="kpi-sub">Achats du mois : ${F(cur.achats)}</div>
     </div>
     <div class="card">
-      <div class="kpi-top"><div class="icon-box ic-blue">${ICONS.trophy}</div><span class="delta-pill delta-up">${P(cur.rentab)}</span></div>
+      <div class="kpi-top"><div class="icon-box ic-blue">${ICONS.trophy}</div><span class="delta-pill ${cur.rn!==null?'delta-up':'delta-warn'}">${cur.rentab!==null?P(cur.rentab):'Provisoire'}</span></div>
       <div class="kpi-lbl">Résultat Net (${cur.name})</div>
-      <div class="kpi-val">${F(cur.rn)}</div>
+      <div class="kpi-val">${cur.rn!==null?F(cur.rn):'— (Provisoire)'}</div>
       <div class="kpi-sub">Charges expl. : ${F(cur.chgExpl)}</div>
     </div>
     <div class="card">
@@ -1707,16 +1741,24 @@ function renderAll() {
     }).join('');
   }
 
+  // Tableau mensuel Stocks & Marge Commerciale (Section 9)
+  const Fopt = v => (v === null || v === undefined) ? '—' : F(v);
+  document.querySelector('#tblStocksFull tbody').innerHTML = S.byMonth.map(b => {
+    const cls = b.statut === 'DÉFINITIF' ? 'st-ok' : (b.statut === 'Vierge' ? 'st-ok' : 'st-warn');
+    return `<tr><td><strong>${b.name}</strong></td><td class="num">${Fopt(b.stInit)}</td><td class="num">${F(b.achats)}</td><td class="num">${F(b.stFrais)}</td><td class="num">${Fopt(b.stFinal)}</td><td class="num">${F(b.stAjust)}</td><td class="num">${F(b.stDeprec)}</td><td class="num">${Fopt(b.varStock)}</td><td class="num"><strong>${Fopt(b.cmv)}</strong></td><td class="num">${F(b.ca)}</td><td class="num"><strong>${Fopt(b.marge)}</strong></td><td class="num">${b.tauxMarge!==null?P(b.tauxMarge):'—'}</td><td><span class="status-pill ${cls}">${b.statut}</span></td></tr>`;
+  }).join('');
+
   // Compte d'Exploitation
   const yr = S.byMonth.reduce((acc, b) => {
-    acc.ca += b.ca; acc.achats += b.achats; acc.cmv += b.cmv; acc.marge += b.marge;
-    acc.chgExpl += b.chgExpl; acc.ebe += b.ebe; acc.amort += b.amort; acc.chgFin += b.chgFin; acc.impot += b.impot; acc.rn += b.rn;
+    acc.ca += b.ca; acc.achats += b.achats; acc.cmv += (b.cmv || 0); acc.marge += (b.marge || 0);
+    acc.chgExpl += b.chgExpl; acc.ebe += (b.ebe || 0); acc.amort += b.amort; acc.chgFin += b.chgFin; acc.impot += b.impot; acc.rn += (b.rn || 0);
     return acc;
   }, { ca:0, achats:0, cmv:0, marge:0, chgExpl:0, ebe:0, amort:0, chgFin:0, impot:0, rn:0 });
 
   const ceRows = [
     ["Chiffre d'affaires net", cur.ca, yr.ca, true],
     ["Achats nets de marchandises", cur.achats, yr.achats, false],
+    ["Variation de stock (SF - SI)", cur.varStock, S.byMonth.reduce((s,b)=>s+(b.varStock||0),0), false],
     ["Coût des marchandises vendues (CMV)", cur.cmv, yr.cmv, false],
     ["MARGE COMMERCIALE BRUTE", cur.marge, yr.marge, true],
     ["Charges d'exploitation", cur.chgExpl, yr.chgExpl, false],
@@ -1727,7 +1769,7 @@ function renderAll() {
     ["RÉSULTAT NET", cur.rn, yr.rn, true],
   ];
   document.querySelector('#tblCompteExpl tbody').innerHTML = ceRows.map(([l, m, y, b]) => `
-    <tr style="${b?'background:#F0FDF4;font-weight:700;':''}"><td>${l}</td><td class="num">${F(m)}</td><td class="num">${F(y)}</td><td class="num">${yr.ca>0?P(y/yr.ca):'0,0%'}</td></tr>`).join('');
+    <tr style="${b?'background:#F0FDF4;font-weight:700;':''}"><td>${l}</td><td class="num">${Fopt(m)}</td><td class="num">${F(y)}</td><td class="num">${yr.ca>0?P(y/yr.ca):'0,0%'}</td></tr>`).join('');
 
   // Trésorerie
   document.querySelector('#tblComptesTreso tbody').innerHTML = Object.values(S.treso).map(c => {
@@ -1740,7 +1782,7 @@ function renderAll() {
     [1, 'Écarts CA vs Logiciel métier', S.totalEcart > 0 ? 'VIGILANCE' : 'OK', 'SAISIE JOURNALIÈRE', S.totalEcart > 0 ? 'Écart cumulé de ' + F(S.totalEcart) + ' à vérifier.' : 'Aucun écart détecté.'],
     [2, 'Factures fournisseurs échues', S.dettesRetard > 0 ? 'ALERTE' : 'OK', 'FOURNISSEURS', S.dettesRetard > 0 ? F(S.dettesRetard) + ' de factures en retard à régler.' : 'Aucune facture fournisseur en retard.'],
     [3, 'Créances assurances à recouvrer', S.totalCreances > 0 ? 'VIGILANCE' : 'OK', 'ASSURANCES', S.totalCreances > 0 ? F(S.totalCreances) + ' en attente de règlement.' : 'Aucune créance en attente.'],
-    [4, 'Valorisation des stocks du mois', (cur.ca > 0 && cur.statut === 'PROVISOIRE') ? 'VIGILANCE' : 'OK', 'STOCKS', cur.statut === 'PROVISOIRE' ? 'Saisir le stock final pour calculer la marge définitive.' : 'Stocks à jour ou mois vierge.'],
+    [4, 'Valorisation des stocks du mois', (cur.statut === 'Résultat provisoire') ? 'VIGILANCE' : 'OK', 'STOCKS', cur.statut === 'Résultat provisoire' ? 'Résultat provisoire : saisir le stock initial & final (ou CMV direct logiciel) pour calculer la marge définitive.' : 'Stocks à jour ou mois vierge.'],
     [5, 'Trésorerie disponible', S.totalTreso < 0 ? 'ALERTE' : 'OK', 'TRÉSORERIE', S.totalTreso < 0 ? 'Trésorerie négative (' + F(S.totalTreso) + ').' : 'Solde de trésorerie sain (' + F(S.totalTreso) + ').'],
   ];
   document.getElementById('alertBadge').textContent = alerts.filter(a => a[2] !== 'OK').length;
