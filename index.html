@@ -643,17 +643,64 @@
             </div>
           </form>
 
-          <form id="form-init-treso">
-            <div class="form-group-title">B. Soldes Initiaux des Comptes de Trésorerie (à la mise en service)</div>
+          <form id="form-init-treso" style="margin-bottom:18px;">
+            <div class="form-group-title">B. Soldes Initiaux & Seuil d'Alerte Trésorerie</div>
             <div class="form-grid">
               <div class="field"><label>Caisse Espèces (Initial)</label><input type="number" id="ti_caisse" min="0" step="1000" placeholder="0"></div>
               <div class="field"><label>Compte TMoney (Initial)</label><input type="number" id="ti_tmoney" min="0" step="1000" placeholder="0"></div>
               <div class="field"><label>Compte Flooz (Initial)</label><input type="number" id="ti_flooz" min="0" step="1000" placeholder="0"></div>
               <div class="field"><label>Banque Principale (Initial)</label><input type="number" id="ti_banque" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>Autres Disponibilités (Initial)</label><input type="number" id="ti_autres" min="0" step="1000" placeholder="0"></div>
+              <div class="field"><label>Seuil alerte trésorerie min.</label><input type="number" id="ti_seuil" min="0" step="100000" value="3000000"></div>
             </div>
             <div class="live-preview">
-              <span style="font-size:12.5px;color:#475569;">Définit vos soldes de départ avant les encaissements et décaissements saisis.</span>
-              <button type="submit" class="btn btn-primary">✓ Mettre à jour les soldes initiaux</button>
+              <span style="font-size:12.5px;color:#475569;">Définit vos soldes d'ouverture et le seuil d'alerte de trésorerie insuffisante.</span>
+              <button type="submit" class="btn btn-primary">✓ Enregistrer soldes & seuil</button>
+            </div>
+          </form>
+
+          <form id="form-treso-mvt">
+            <div class="form-group-title">C. Transfert Interne entre Comptes & Opérations Diverses (Apports, Emprunts, Investissements, Prélèvements)</div>
+            <div class="form-grid">
+              <div class="field"><label>Date *</label><input type="date" id="tm_date" required></div>
+              <div class="field">
+                <label>Type d'opération *</label>
+                <select id="tm_type">
+                  <option value="Transfert interne">Transfert interne (Caisse → Banque, etc.)</option>
+                  <option value="Autres créances recouvrées">Encaissement : Autres créances recouvrées</option>
+                  <option value="Apports">Encaissement : Apports</option>
+                  <option value="Emprunts reçus">Encaissement : Emprunts reçus</option>
+                  <option value="Autres recettes">Encaissement : Autres recettes</option>
+                  <option value="Remboursement emprunt (capital)">Décaissement : Remboursement emprunt (capital)</option>
+                  <option value="Investissements">Décaissement : Investissements</option>
+                  <option value="Prélèvements">Décaissement : Prélèvements éventuels</option>
+                  <option value="Autres sorties">Décaissement : Autres sorties</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Compte Sortant (si sortie / transfert)</label>
+                <select id="tm_out">
+                  <option value="">— Aucun —</option>
+                  <option value="Caisse Espèces">Caisse Espèces</option><option value="Compte TMoney">Compte TMoney</option>
+                  <option value="Compte Flooz">Compte Flooz</option><option value="Banque Principale">Banque Principale</option>
+                  <option value="Autres Disponibilités">Autres Disponibilités</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Compte Entrant (si entrée / transfert)</label>
+                <select id="tm_in">
+                  <option value="">— Aucun —</option>
+                  <option value="Banque Principale">Banque Principale</option><option value="Caisse Espèces">Caisse Espèces</option>
+                  <option value="Compte TMoney">Compte TMoney</option><option value="Compte Flooz">Compte Flooz</option>
+                  <option value="Autres Disponibilités">Autres Disponibilités</option>
+                </select>
+              </div>
+              <div class="field"><label>Montant (FCFA) *</label><input type="number" id="tm_montant" min="1" step="100" required placeholder="0"></div>
+              <div class="field"><label>Libellé / Justification</label><input type="text" id="tm_lib" placeholder="Ex: Versement espèces en banque"></div>
+            </div>
+            <div class="live-preview">
+              <span style="font-size:12.5px;color:#475569;">Les transferts internes déplacent l'argent entre vos comptes sans jamais les comptabiliser comme de nouvelles recettes.</span>
+              <button type="submit" class="btn btn-primary">✓ Enregistrer l'opération de trésorerie</button>
             </div>
           </form>
         </div>
@@ -824,12 +871,38 @@
         </div>
       </div>
 
-      <div class="section-title">9. Soldes par Compte de Trésorerie</div>
-      <div class="card">
-        <div class="card-head"><h3>Disponibilités Multi-Comptes</h3><span>Solde Initial + Entrées - Sorties</span></div>
+      <div class="section-title">9. Module Trésorerie — Soldes, Rapprochement, Prévision 30j & Synthèses</div>
+      <div class="dash-row" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head"><h3>Tableau des Soldes & Rapprochement (Théorique vs Réel Constaté)</h3><span>Saisissez le solde réel pour calculer l'écart</span></div>
+          <div class="tbl-wrap">
+            <table id="tblComptesTreso">
+              <thead><tr><th>Compte</th><th class="num">Initial</th><th class="num">Entrées</th><th class="num">Sorties</th><th class="num">Théorique</th><th class="num">Réel Constaté</th><th class="num">Écart</th><th>Statut</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Prévision de Trésorerie à 30 Jours</h3><span>Couverture des échéances</span></div>
+          <div id="tresoForecastBox"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Synthèse Mensuelle des Flux de Trésorerie (12 Mois — Transferts Neutralisés)</h3><span>Encaissements, Décaissements, Flux Net & Solde Cumulé</span></div>
         <div class="tbl-wrap">
-          <table id="tblComptesTreso">
-            <thead><tr><th>Compte</th><th class="num">Solde Initial</th><th class="num">Entrées</th><th class="num">Sorties</th><th class="num">Solde Actuel</th><th>Statut</th></tr></thead>
+          <table id="tblTresoMonthly">
+            <thead><tr><th>Mois</th><th class="num">Ventes Comptant</th><th class="num">Règl. Assurances</th><th class="num">Autres Recettes</th><th class="num">Total Encaiss.</th><th class="num">Règl. Fourn.</th><th class="num">Charges Payées</th><th class="num">Emprunts/Invest.</th><th class="num">Total Décaiss.</th><th class="num">Flux Net</th><th class="num">Solde Cumulé</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Synthèse Journalière des Flux de Trésorerie</h3><span>Par date d'opération (hors transferts internes)</span></div>
+        <div class="tbl-wrap">
+          <table id="tblTresoDaily" style="min-width:460px;">
+            <thead><tr><th>Date</th><th class="num">Encaissements Jour</th><th class="num">Décaissements Jour</th><th class="num">Flux Net Jour</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -890,7 +963,10 @@ function emptyDB() {
     reglAssur: [],
     charges: [],
     stocks: {},
-    tresoInit: { 'Caisse Espèces': 0, 'Compte TMoney': 0, 'Compte Flooz': 0, 'Banque Principale': 0, 'Autres Disponibilités': 0 }
+    tresoInit: { 'Caisse Espèces': 0, 'Compte TMoney': 0, 'Compte Flooz': 0, 'Banque Principale': 0, 'Autres Disponibilités': 0 },
+    tresoReel: {},
+    tresoSeuil: 3000000,
+    tresoMvts: []        // {id, date, type, outCompte, inCompte, montant, lib}
   };
 }
 
@@ -935,7 +1011,7 @@ document.querySelectorAll('.entry-tab').forEach(btn => {
 
 // Default dates = today
 const todayStr = new Date().toISOString().slice(0, 10);
-['v_date','a_date','rf_date','ab_date','ra_date','c_date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = todayStr; });
+['v_date','a_date','rf_date','ab_date','ra_date','c_date','tm_date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = todayStr; });
 const echDef = new Date(Date.now() + 30*86400000).toISOString().slice(0, 10);
 const echAssurDef = new Date(Date.now() + 60*86400000).toISOString().slice(0, 10);
 document.getElementById('a_ech').value = echDef;
@@ -1204,17 +1280,47 @@ document.getElementById('form-stock').onsubmit = e => {
   showToast('✓ Valorisation des stocks de ' + MOIS_FR[m-1] + ' enregistrée !');
 };
 
-// FORM 6B : Soldes initiaux trésorerie
+// FORM 6B : Soldes initiaux & seuil trésorerie
 document.getElementById('form-init-treso').onsubmit = e => {
   e.preventDefault();
   DB.tresoInit['Caisse Espèces'] = nVal('ti_caisse');
   DB.tresoInit['Compte TMoney'] = nVal('ti_tmoney');
   DB.tresoInit['Compte Flooz'] = nVal('ti_flooz');
   DB.tresoInit['Banque Principale'] = nVal('ti_banque');
+  DB.tresoInit['Autres Disponibilités'] = nVal('ti_autres');
+  DB.tresoSeuil = nVal('ti_seuil');
   saveDB();
   renderAll();
-  showToast('✓ Soldes initiaux de trésorerie mis à jour !');
+  showToast('✓ Soldes initiaux et seuil de trésorerie mis à jour !');
 };
+
+// FORM 6C : Transferts internes & mouvements divers trésorerie
+document.getElementById('form-treso-mvt').onsubmit = e => {
+  e.preventDefault();
+  const type = document.getElementById('tm_type').value;
+  const outC = document.getElementById('tm_out').value;
+  const inC = document.getElementById('tm_in').value;
+  if (type === 'Transfert interne' && (!outC || !inC || outC === inC)) {
+    showToast('Pour un transfert interne, choisissez deux comptes différents (Sortant et Entrant).'); return;
+  }
+  DB.tresoMvts = DB.tresoMvts || [];
+  DB.tresoMvts.push({
+    id: Date.now(),
+    date: document.getElementById('tm_date').value,
+    type, outCompte: outC, inCompte: inC,
+    montant: nVal('tm_montant'),
+    lib: document.getElementById('tm_lib').value.trim()
+  });
+  saveDB(); e.target.reset();
+  document.getElementById('tm_date').value = todayStr;
+  renderAll(); showToast('✓ Opération de trésorerie enregistrée !');
+};
+
+function setTresoReel(compte, val) {
+  DB.tresoReel = DB.tresoReel || {};
+  DB.tresoReel[compte] = val === '' ? null : parseFloat(val);
+  saveDB(); renderAll();
+}
 
 // Export / Import / Reset
 document.getElementById('btnExportJson').onclick = () => {
@@ -1310,8 +1416,11 @@ function computeStats() {
   const M = parseInt(monthSelect.value, 10);
   const byMonth = Array.from({ length: 12 }, (_, i) => ({
     m: i + 1, name: MOIS_FR[i], ca: 0, comptant: 0, assur: 0, achats: 0,
-    chgExpl: 0, amort: 0, chgFin: 0, impot: 0, enc: 0, dec: 0
+    chgExpl: 0, amort: 0, chgFin: 0, impot: 0,
+    enc: 0, dec: 0, encAssur: 0, encAutre: 0, decFourn: 0, decChg: 0, decAutre: 0
   }));
+  const dailyCash = {}; // { "YYYY-MM-DD": { in: 0, out: 0 } }
+  const addDaily = (dt, iVal, oVal) => { if (!dt) return; if (!dailyCash[dt]) dailyCash[dt] = { in: 0, out: 0 }; dailyCash[dt].in += iVal; dailyCash[dt].out += oVal; };
 
   const assurMap = {};
   ASSUR_LIST.forEach(a => assurMap[a] = { nom: a, init: (DB.assurInit && DB.assurInit[a]) || 0, ca: 0, facture: 0, regle: 0, rejet: 0, ajust: 0, retard: 0, maxAge: 0 });
@@ -1329,6 +1438,7 @@ function computeStats() {
     if (m >= 1 && m <= 12) {
       byMonth[m-1].ca += tot; byMonth[m-1].comptant += comp; byMonth[m-1].assur += ass; byMonth[m-1].enc += comp;
     }
+    addDaily(v.date, comp, 0);
     treso['Caisse Espèces'].in += v.especes;
     treso['Compte TMoney'].in += v.tmoney;
     treso['Compte Flooz'].in += v.flooz;
@@ -1349,7 +1459,8 @@ function computeStats() {
   DB.reglFourn.forEach(r => {
     payByFact[r.num] = (payByFact[r.num] || 0) + r.montant;
     const m = monthOf(r.date);
-    if (m >= 1 && m <= 12) byMonth[m-1].dec += r.montant;
+    if (m >= 1 && m <= 12) { byMonth[m-1].dec += r.montant; byMonth[m-1].decFourn += r.montant; }
+    addDaily(r.date, 0, r.montant);
     if (treso[r.compte]) treso[r.compte].out += r.montant;
   });
 
@@ -1358,7 +1469,8 @@ function computeStats() {
     if (r.bord) payByBord[r.bord] = (payByBord[r.bord] || 0) + r.montant;
     if (assurMap[r.org]) { assurMap[r.org].regle += r.montant; }
     const m = monthOf(r.date);
-    if (m >= 1 && m <= 12) byMonth[m-1].enc += r.montant;
+    if (m >= 1 && m <= 12) { byMonth[m-1].enc += r.montant; byMonth[m-1].encAssur += r.montant; }
+    addDaily(r.date, r.montant, 0);
     if (treso[r.compte]) treso[r.compte].in += r.montant;
   });
 
@@ -1393,8 +1505,25 @@ function computeStats() {
       else byMonth[m-1].chgExpl += c.montant;
     }
     const mPay = monthOf(c.date);
-    if (mPay >= 1 && mPay <= 12) byMonth[mPay-1].dec += (c.paye || 0);
+    if (mPay >= 1 && mPay <= 12) { byMonth[mPay-1].dec += (c.paye || 0); byMonth[mPay-1].decChg += (c.paye || 0); }
+    addDaily(c.date, 0, c.paye || 0);
     if (c.paye > 0 && treso[c.compte]) treso[c.compte].out += c.paye;
+  });
+
+  // Mouvements divers & transferts internes de trésorerie (transferts neutralisés en synthèse globale)
+  (DB.tresoMvts || []).forEach(mv => {
+    if (mv.outCompte && treso[mv.outCompte]) treso[mv.outCompte].out += mv.montant;
+    if (mv.inCompte && treso[mv.inCompte]) treso[mv.inCompte].in += mv.montant;
+    if (mv.type !== 'Transfert interne') {
+      const mm = monthOf(mv.date);
+      if (mv.inCompte && !mv.outCompte) {
+        if (mm >= 1 && mm <= 12) { byMonth[mm-1].enc += mv.montant; byMonth[mm-1].encAutre += mv.montant; }
+        addDaily(mv.date, mv.montant, 0);
+      } else if (mv.outCompte && !mv.inCompte) {
+        if (mm >= 1 && mm <= 12) { byMonth[mm-1].dec += mv.montant; byMonth[mm-1].decAutre += mv.montant; }
+        addDaily(mv.date, 0, mv.montant);
+      }
+    }
   });
 
   // CMV, Marge, Résultat Net par mois (Section 9 : ne JAMAIS calculer une marge définitive sans valorisation)
@@ -1445,7 +1574,7 @@ function computeStats() {
   const curStock = (DB.stocks[String(M)] && DB.stocks[String(M)].final !== null && DB.stocks[String(M)].final !== undefined) ? DB.stocks[String(M)].final : 0;
   const bfr = curStock + totalCreances - totalDettes;
 
-  return { M, cur, prev, byMonth, assurMap, payByBord, aging, totalAssurRetard, fournMap, payByFact, treso, totalTreso, totalCreances, totalDettes, dettesRetard, curStock, bfr, totalEcart };
+  return { M, cur, prev, byMonth, dailyCash, assurMap, payByBord, aging, totalAssurRetard, fournMap, payByFact, treso, totalTreso, totalCreances, totalDettes, dettesRetard, curStock, bfr, totalEcart };
 }
 
 const ICONS = {
@@ -1771,19 +1900,54 @@ function renderAll() {
   document.querySelector('#tblCompteExpl tbody').innerHTML = ceRows.map(([l, m, y, b]) => `
     <tr style="${b?'background:#F0FDF4;font-weight:700;':''}"><td>${l}</td><td class="num">${Fopt(m)}</td><td class="num">${F(y)}</td><td class="num">${yr.ca>0?P(y/yr.ca):'0,0%'}</td></tr>`).join('');
 
-  // Trésorerie
+  // Trésorerie : 5 comptes + Rapprochement théorique/réel + Prévision 30j + Synthèse mensuelle & journalière (Section 10)
+  const seuilTreso = DB.tresoSeuil || 3000000;
+  let hasTresoEcart = false;
   document.querySelector('#tblComptesTreso tbody').innerHTML = Object.values(S.treso).map(c => {
     const sol = c.init + c.in - c.out;
-    return `<tr><td><strong>${c.nom}</strong></td><td class="num">${F(c.init)}</td><td class="num" style="color:#059669;">${F(c.in)}</td><td class="num">${F(c.out)}</td><td class="num"><strong>${F(sol)}</strong></td><td><span class="status-pill ${sol>=0?'st-ok':'st-bad'}">${sol>=0?'OK':'ALERTE'}</span></td></tr>`;
+    const reel = (DB.tresoReel && DB.tresoReel[c.nom] !== undefined && DB.tresoReel[c.nom] !== null) ? DB.tresoReel[c.nom] : null;
+    const ec = reel === null ? null : (reel - sol);
+    if (ec !== null && Math.abs(ec) > 0) hasTresoEcart = true;
+    const st = sol < 0 ? 'ALERTE' : (ec !== null && Math.abs(ec) > 0 ? 'ÉCART' : 'OK');
+    const cls = st === 'OK' ? 'st-ok' : (st === 'ÉCART' ? 'st-warn' : 'st-bad');
+    return `<tr><td><strong>${c.nom}</strong></td><td class="num">${F(c.init)}</td><td class="num" style="color:#059669;">${F(c.in)}</td><td class="num">${F(c.out)}</td><td class="num"><strong>${F(sol)}</strong></td><td class="num"><input type="number" value="${reel!==null?reel:''}" placeholder="Saisir réel" onchange="setTresoReel('${c.nom}', this.value)" style="width:115px;padding:4px 7px;border:1px solid #CBD5E1;border-radius:7px;text-align:right;font-weight:600;"></td><td class="num" style="color:${ec&&ec!==0?'#DC2626':'inherit'}">${ec!==null?F(ec):'—'}</td><td><span class="status-pill ${cls}">${st}</span></td></tr>`;
   }).join('');
+
+  const dettes30 = echBuckets.ret[0] + echBuckets.d7[0] + echBuckets.d15[0] + echBuckets.d30[0];
+  const prev30 = S.totalTreso + S.totalAssurRetard - dettes30 - cur.chgExpl;
+  document.getElementById('tresoForecastBox').innerHTML = `
+    <div style="font-size:13px;line-height:2.1;">
+      <div style="display:flex;justify-content:space-between;"><span>Trésorerie actuelle disponible</span><strong>${F(S.totalTreso)}</strong></div>
+      <div style="display:flex;justify-content:space-between;color:#059669;"><span>(+) Créances assurances échues attendues</span><strong>+ ${F(S.totalAssurRetard)}</strong></div>
+      <div style="display:flex;justify-content:space-between;color:#D97706;"><span>(-) Dettes fournisseurs ≤ 30 jours</span><strong>- ${F(dettes30)}</strong></div>
+      <div style="display:flex;justify-content:space-between;color:#D97706;"><span>(-) Charges mensuelles estimées</span><strong>- ${F(cur.chgExpl)}</strong></div>
+      <div style="display:flex;justify-content:space-between;border-top:2px solid #E2E8F0;padding-top:8px;margin-top:6px;font-size:14.5px;"><span><strong>(=) Trésorerie prévisionnelle 30j</strong></span><strong style="color:${prev30<seuilTreso?'#DC2626':'#059669'};">${F(prev30)}</strong></div>
+      <div style="margin-top:8px;"><span class="status-pill ${prev30<seuilTreso?'st-bad':'st-ok'}">${prev30<seuilTreso?'ALERTE : sous le seuil de '+F(seuilTreso):'Couverture échéances OK (seuil '+F(seuilTreso)+')'}</span></div>
+    </div>`;
+
+  let cumSolde = Object.values(S.treso).reduce((s, c) => s + c.init, 0);
+  document.querySelector('#tblTresoMonthly tbody').innerHTML = S.byMonth.map(b => {
+    const fn = b.enc - b.dec;
+    cumSolde += fn;
+    return `<tr><td><strong>${b.name}</strong></td><td class="num">${F(b.comptant)}</td><td class="num">${F(b.encAssur)}</td><td class="num">${F(b.encAutre)}</td><td class="num" style="color:#059669;"><strong>${F(b.enc)}</strong></td><td class="num">${F(b.decFourn)}</td><td class="num">${F(b.decChg)}</td><td class="num">${F(b.decAutre)}</td><td class="num"><strong>${F(b.dec)}</strong></td><td class="num" style="color:${fn>=0?'#059669':'#DC2626'}"><strong>${F(fn)}</strong></td><td class="num"><strong>${F(cumSolde)}</strong></td></tr>`;
+  }).join('');
+
+  const dDates = Object.keys(S.dailyCash).sort().reverse().slice(0, 15);
+  document.querySelector('#tblTresoDaily tbody').innerHTML = dDates.length === 0
+    ? `<tr><td colspan="4" class="empty-state">Aucun flux journalier enregistré.</td></tr>`
+    : dDates.map(dt => {
+      const row = S.dailyCash[dt], fn = row.in - row.out;
+      return `<tr><td><strong>${dt}</strong></td><td class="num" style="color:#059669;">${F(row.in)}</td><td class="num">${F(row.out)}</td><td class="num" style="color:${fn>=0?'#059669':'#DC2626'}"><strong>${F(fn)}</strong></td></tr>`;
+    }).join('');
 
   // Alertes
   const alerts = [
     [1, 'Écarts CA vs Logiciel métier', S.totalEcart > 0 ? 'VIGILANCE' : 'OK', 'SAISIE JOURNALIÈRE', S.totalEcart > 0 ? 'Écart cumulé de ' + F(S.totalEcart) + ' à vérifier.' : 'Aucun écart détecté.'],
     [2, 'Factures fournisseurs échues', S.dettesRetard > 0 ? 'ALERTE' : 'OK', 'FOURNISSEURS', S.dettesRetard > 0 ? F(S.dettesRetard) + ' de factures en retard à régler.' : 'Aucune facture fournisseur en retard.'],
-    [3, 'Créances assurances à recouvrer', S.totalCreances > 0 ? 'VIGILANCE' : 'OK', 'ASSURANCES', S.totalCreances > 0 ? F(S.totalCreances) + ' en attente de règlement.' : 'Aucune créance en attente.'],
+    [3, 'Créances assurances à recouvrer', S.totalAssurRetard > 0 ? 'ALERTE' : (S.totalCreances > 0 ? 'VIGILANCE' : 'OK'), 'ASSURANCES', S.totalAssurRetard > 0 ? F(S.totalAssurRetard) + ' en retard de paiement.' : (S.totalCreances > 0 ? F(S.totalCreances) + ' en attente de règlement.' : 'Aucune créance en attente.')],
     [4, 'Valorisation des stocks du mois', (cur.statut === 'Résultat provisoire') ? 'VIGILANCE' : 'OK', 'STOCKS', cur.statut === 'Résultat provisoire' ? 'Résultat provisoire : saisir le stock initial & final (ou CMV direct logiciel) pour calculer la marge définitive.' : 'Stocks à jour ou mois vierge.'],
-    [5, 'Trésorerie disponible', S.totalTreso < 0 ? 'ALERTE' : 'OK', 'TRÉSORERIE', S.totalTreso < 0 ? 'Trésorerie négative (' + F(S.totalTreso) + ').' : 'Solde de trésorerie sain (' + F(S.totalTreso) + ').'],
+    [5, 'Seuil de trésorerie insuffisante', (S.totalTreso > 0 && S.totalTreso < seuilTreso) || S.totalTreso < 0 ? 'ALERTE' : 'OK', 'TRÉSORERIE', S.totalTreso < seuilTreso && (DB.ventes.length > 0 || S.totalTreso < 0) ? 'Trésorerie (' + F(S.totalTreso) + ') inférieure au seuil de sécurité (' + F(seuilTreso) + ').' : 'Solde de trésorerie : ' + F(S.totalTreso) + '.'],
+    [6, 'Rapprochement de trésorerie', hasTresoEcart ? 'VIGILANCE' : 'OK', 'TRÉSORERIE', hasTresoEcart ? 'Écart constaté entre le solde théorique et le solde réel sur au moins un compte.' : 'Aucun écart de rapprochement signalé.'],
   ];
   document.getElementById('alertBadge').textContent = alerts.filter(a => a[2] !== 'OK').length;
   document.querySelector('#tblAlertesFull tbody').innerHTML = alerts.map(a => `
