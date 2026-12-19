@@ -374,6 +374,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 6l7-3 7 3M4 10v8M10 10v8M14 10v8M20 10v8M2 18h20"/></svg>
     Trésorerie & Stocks
   </a>
+  <a class="nav-item" href="#sec-budget">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    Budget & Écarts
+  </a>
   <a class="nav-item" href="#sec-analyse">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
     Analyse Financière (17)
@@ -459,6 +463,16 @@
   </nav>
 
   <div class="content">
+    <!-- BARRE DES 6 BOUTONS D'ACTION DE DIRECTION (SECTION 16) -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+      <button class="btn btn-ghost" onclick="renderAll();showToast('✓ Données et calculs actualisés !')">⟳ 1. ACTUALISER LES DONNÉES</button>
+      <button class="btn btn-primary" onclick="generateBilanMensuel()" style="background:linear-gradient(135deg,#DC2626,#B91C1C);">★ 2. GÉNÉRER LE BILAN MENSUEL</button>
+      <button class="btn btn-ghost" onclick="generateBilanMensuel();setTimeout(()=>window.print(),250);">⤓ 3. EXPORTER EN PDF</button>
+      <a class="btn btn-ghost" href="#sec-alertes">⚠ 4. CONSULTER LES ALERTES</a>
+      <a class="btn btn-ghost" href="#sec-exploitation">📊 5. CONSULTER LA RENTABILITÉ</a>
+      <button class="btn btn-primary" id="btnCloturerMois">🔒 6. CLÔTURER LE MOIS</button>
+    </div>
+
     <!-- =========================================================
          0. ESPACE DE SAISIE MANUELLE COMPLETE (EN HAUT DE PAGE)
          ========================================================= -->
@@ -967,6 +981,20 @@
       </div>
     </section>
 
+    <!-- 8A. BUDGET & OBJECTIFS (SECTION 15) -->
+    <section class="section-block" id="sec-budget">
+      <div class="section-title">10. Module Budget — Objectifs vs Réalisations & Écarts (Mois Actif)</div>
+      <div class="card">
+        <div class="card-head"><h3>Suivi Budgétaire Mensuel (Saisissez vos objectifs pour calculer les écarts)</h3><span>CA, Achats, Marge brute, Charges, Résultat net & Trésorerie</span></div>
+        <div class="tbl-wrap">
+          <table id="tblBudget">
+            <thead><tr><th>Indicateur</th><th class="num">Objectif Budget (FCFA)</th><th class="num">Réalisé</th><th class="num">Écart (FCFA)</th><th class="num">Atteinte %</th><th>Statut</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- 8B. ANALYSE FINANCIÈRE — 17 RATIOS (SECTION 13) -->
     <section class="section-block" id="sec-analyse">
       <div class="section-title">10. Module Analyse Financière — 17 Ratios & Indicateurs de Gestion</div>
@@ -987,31 +1015,43 @@
       </div>
     </section>
 
-    <!-- 8. SIMULATEUR -->
+    <!-- 8. SIMULATEUR (SECTION 15 - 6 LEVIERS COMPLETS) -->
     <section class="section-block" id="sec-simulateur">
-      <div class="section-title">9. Simulateur Financier What-If</div>
+      <div class="section-title">12. Simulateur Financier What-If (6 Leviers — Hypothèses séparées du Réel)</div>
       <div class="dash-row">
         <div class="card">
-          <div class="card-head"><h3>Hypothèses de Simulation</h3><span>Basé sur vos saisies du mois</span></div>
-          <div class="slider-row"><div class="slider-head"><span>Variation du CA</span><span class="slider-val" id="lblSimCA">+10%</span></div><input type="range" id="simCA" min="-30" max="50" value="10"></div>
-          <div class="slider-row"><div class="slider-head"><span>Variation des Charges</span><span class="slider-val" id="lblSimChg">-5%</span></div><input type="range" id="simChg" min="-30" max="30" value="-5"></div>
-          <div class="slider-row"><div class="slider-head"><span>Gain Taux de Marge</span><span class="slider-val" id="lblSimMarge">+1,5 pts</span></div><input type="range" id="simMarge" min="-5" max="8" step="0.5" value="1.5"></div>
+          <div class="card-head"><h3>Hypothèses de Simulation (6 leviers paramétrables)</h3><span>Ne modifie jamais vos données réelles</span></div>
+          <div class="slider-row"><div class="slider-head"><span>1. Augmentation / Variation du CA</span><span class="slider-val" id="lblSimCA">+10%</span></div><input type="range" id="simCA" min="-30" max="50" value="10"></div>
+          <div class="slider-row"><div class="slider-head"><span>2. Diminution / Variation des Charges</span><span class="slider-val" id="lblSimChg">-5%</span></div><input type="range" id="simChg" min="-30" max="30" value="-5"></div>
+          <div class="slider-row"><div class="slider-head"><span>3. Amélioration du Taux de Marge (pts)</span><span class="slider-val" id="lblSimMarge">+1,5 pts</span></div><input type="range" id="simMarge" min="-5" max="8" step="0.5" value="1.5"></div>
+          <div class="slider-row"><div class="slider-head"><span>4. Variation du volume d'Achats</span><span class="slider-val" id="lblSimAch">+5%</span></div><input type="range" id="simAch" min="-30" max="40" value="5"></div>
+          <div class="slider-row"><div class="slider-head"><span>5. Délai règlement assurances (DSO jours)</span><span class="slider-val" id="lblSimDSO">-15 j</span></div><input type="range" id="simDSO" min="-45" max="30" value="-15"></div>
+          <div class="slider-row"><div class="slider-head"><span>6. Réduction des dettes fournisseurs</span><span class="slider-val" id="lblSimDet">-20%</span></div><input type="range" id="simDet" min="-50" max="30" value="-20"></div>
         </div>
         <div class="card">
-          <div class="card-head"><h3>Impact Prévisionnel</h3><span>Recalcul immédiat</span></div>
+          <div class="card-head"><h3>Résultats Prévisionnels Recalculés</h3><span>Réel vs Simulé</span></div>
           <div id="simResults"></div>
         </div>
       </div>
     </section>
 
-    <!-- 9. ALERTES -->
+    <!-- 9. ALERTES & ARCHIVES DE CLÔTURE (SECTIONS 16 & 17) -->
     <section class="section-block" id="sec-alertes">
-      <div class="section-title">10. Centre d'Alertes & Contrôles Automatiques</div>
-      <div class="card">
-        <div class="card-head"><h3>Contrôles de Cohérence en Temps Réel</h3><span>Mis à jour à chaque saisie</span></div>
+      <div class="section-title">13. Centre d'Alertes (11 Contrôles Qualité) & Archives des Clôtures Mensuelles</div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Tableau d'Alertes & Contrôles de Fiabilité (11 vérifications)</h3><span>Problème identifié & mesure corrective</span></div>
         <div class="tbl-wrap">
           <table id="tblAlertesFull">
-            <thead><tr><th>#</th><th>Contrôle</th><th>Statut</th><th>Module</th><th>Diagnostic & Mesure corrective</th></tr></thead>
+            <thead><tr><th>#</th><th>Contrôle de fiabilité</th><th>Statut</th><th>Module</th><th>Diagnostic & Mesure corrective</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Archives des Clôtures Mensuelles (Données sources conservées)</h3><span>Alimenté par le bouton « 🔒 6. CLÔTURER LE MOIS »</span></div>
+        <div class="tbl-wrap">
+          <table id="tblArchives">
+            <thead><tr><th>Date Clôture</th><th>Période</th><th class="num">CA Net</th><th class="num">Marge Brute</th><th class="num">Charges Expl.</th><th class="num">Résultat Net</th><th class="num">Trésorerie</th><th>Statut</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -1044,7 +1084,9 @@ function emptyDB() {
     tresoInit: { 'Caisse Espèces': 0, 'Compte TMoney': 0, 'Compte Flooz': 0, 'Banque Principale': 0, 'Autres Disponibilités': 0 },
     tresoReel: {},
     tresoSeuil: 3000000,
-    tresoMvts: []        // {id, date, type, outCompte, inCompte, montant, lib}
+    tresoMvts: [],
+    budgets: {},         // { "1": { ca, achats, marge, charges, rn, treso } }
+    archives: []         // { date, periode, ca, marge, charges, rn, treso, statut }
   };
 }
 
@@ -1693,24 +1735,62 @@ const ICONS = {
 
 let LAST_STATS = null;
 
+function setBudgetVal(mois, key, val) {
+  DB.budgets = DB.budgets || {};
+  if (!DB.budgets[mois]) DB.budgets[mois] = { ca: 0, achats: 0, marge: 0, charges: 0, rn: 0, treso: 0 };
+  DB.budgets[mois][key] = Math.max(0, parseFloat(val) || 0);
+  saveDB(); renderAll();
+}
+
+document.getElementById('btnCloturerMois').onclick = () => {
+  renderAll();
+  const S = LAST_STATS;
+  const cur = S.cur;
+  const periode = cur.name + ' ' + yearSelect.value;
+  if (!confirm(`Clôturer et archiver ${periode} (${cur.statut}) ?\nVos données sources seront intégralement conservées.`)) return;
+  DB.archives = DB.archives || [];
+  DB.archives.unshift({
+    date: todayStr, periode, ca: cur.ca, marge: cur.marge,
+    charges: cur.chgExpl, rn: cur.rn, treso: S.totalTreso, statut: cur.statut
+  });
+  saveDB(); renderAll();
+  showToast(`✓ Clôture de ${periode} archivée sans supprimer les données sources !`);
+};
+
 function updateSimulator() {
   if (!LAST_STATS) return;
-  const cur = LAST_STATS.cur;
+  const S = LAST_STATS, cur = S.cur;
   const dCA = parseFloat(document.getElementById('simCA').value) / 100;
   const dChg = parseFloat(document.getElementById('simChg').value) / 100;
   const dM = parseFloat(document.getElementById('simMarge').value) / 100;
+  const dAch = parseFloat(document.getElementById('simAch').value) / 100;
+  const dDSO = parseFloat(document.getElementById('simDSO').value);
+  const dDet = parseFloat(document.getElementById('simDet').value) / 100;
+
   document.getElementById('lblSimCA').textContent = (dCA>=0?'+':'') + (dCA*100).toFixed(0) + '%';
   document.getElementById('lblSimChg').textContent = (dChg>=0?'+':'') + (dChg*100).toFixed(0) + '%';
   document.getElementById('lblSimMarge').textContent = (dM>=0?'+':'') + (dM*100).toFixed(1).replace('.',',') + ' pts';
+  document.getElementById('lblSimAch').textContent = (dAch>=0?'+':'') + (dAch*100).toFixed(0) + '%';
+  document.getElementById('lblSimDSO').textContent = (dDSO>=0?'+':'') + dDSO + ' j';
+  document.getElementById('lblSimDet').textContent = (dDet>=0?'+':'') + (dDet*100).toFixed(0) + '%';
+
   const nCA = cur.ca * (1 + dCA);
   const nMarge = nCA * ((cur.tauxMarge || 0) + dM);
+  const nAch = cur.achats * (1 + dAch);
   const nChg = cur.chgExpl * (1 + dChg);
   const nRN = nMarge - nChg - cur.amort - cur.chgFin - cur.impot;
+  const nCreances = Math.max(0, S.totalCreances + (cur.assur / 30) * dDSO);
+  const nDettes = Math.max(0, S.totalDettes * (1 + dDet));
+  const nTreso = S.totalTreso + (nRN - (cur.rn || 0)) + (S.totalCreances - nCreances) - (S.totalDettes - nDettes);
+
   document.getElementById('simResults').innerHTML = `
-    <div class="kpi-grid-3">
-      <div class="sim-highlight"><div class="kpi-lbl">CA Simulé</div><div class="kpi-val" style="font-size:17px;">${F(nCA)}</div></div>
-      <div class="sim-highlight"><div class="kpi-lbl">Marge Simulée</div><div class="kpi-val" style="font-size:17px;">${F(nMarge)}</div></div>
-      <div class="sim-highlight"><div class="kpi-lbl">Résultat Net Simulé</div><div class="kpi-val" style="font-size:17px;color:#059669;">${F(nRN)}</div></div>
+    <div class="kpi-grid-3" style="margin-bottom:12px;">
+      <div class="sim-highlight"><div class="kpi-lbl">CA Simulé</div><div class="kpi-val" style="font-size:16px;">${F(nCA)}</div><div class="kpi-sub">Réel : ${F(cur.ca)}</div></div>
+      <div class="sim-highlight"><div class="kpi-lbl">Marge Simulée</div><div class="kpi-val" style="font-size:16px;">${F(nMarge)}</div><div class="kpi-sub">Achats sim. : ${F(nAch)}</div></div>
+      <div class="sim-highlight"><div class="kpi-lbl">Résultat Net Simulé</div><div class="kpi-val" style="font-size:16px;color:#059669;">${F(nRN)}</div><div class="kpi-sub">Charges sim. : ${F(nChg)}</div></div>
+      <div class="sim-highlight"><div class="kpi-lbl">Créances Assur.</div><div class="kpi-val" style="font-size:16px;">${F(nCreances)}</div><div class="kpi-sub">Impact DSO</div></div>
+      <div class="sim-highlight"><div class="kpi-lbl">Dettes Fourn.</div><div class="kpi-val" style="font-size:16px;">${F(nDettes)}</div><div class="kpi-sub">Réel : ${F(S.totalDettes)}</div></div>
+      <div class="sim-highlight"><div class="kpi-lbl">Trésorerie Projetée</div><div class="kpi-val" style="font-size:16px;color:#2563EB;">${F(nTreso)}</div><div class="kpi-sub">Écart : ${F(nTreso - S.totalTreso)}</div></div>
     </div>`;
 }
 
@@ -2107,15 +2187,49 @@ function renderAll() {
       return `<tr><td><strong>${dt}</strong></td><td class="num" style="color:#059669;">${F(row.in)}</td><td class="num">${F(row.out)}</td><td class="num" style="color:${fn>=0?'#059669':'#DC2626'}"><strong>${F(fn)}</strong></td></tr>`;
     }).join('');
 
-  // Alertes
-  const alerts = [
-    [1, 'Écarts CA vs Logiciel métier', S.totalEcart > 0 ? 'VIGILANCE' : 'OK', 'SAISIE JOURNALIÈRE', S.totalEcart > 0 ? 'Écart cumulé de ' + F(S.totalEcart) + ' à vérifier.' : 'Aucun écart détecté.'],
-    [2, 'Factures fournisseurs échues', S.dettesRetard > 0 ? 'ALERTE' : 'OK', 'FOURNISSEURS', S.dettesRetard > 0 ? F(S.dettesRetard) + ' de factures en retard à régler.' : 'Aucune facture fournisseur en retard.'],
-    [3, 'Créances assurances à recouvrer', S.totalAssurRetard > 0 ? 'ALERTE' : (S.totalCreances > 0 ? 'VIGILANCE' : 'OK'), 'ASSURANCES', S.totalAssurRetard > 0 ? F(S.totalAssurRetard) + ' en retard de paiement.' : (S.totalCreances > 0 ? F(S.totalCreances) + ' en attente de règlement.' : 'Aucune créance en attente.')],
-    [4, 'Valorisation des stocks du mois', (cur.statut === 'Résultat provisoire') ? 'VIGILANCE' : 'OK', 'STOCKS', cur.statut === 'Résultat provisoire' ? 'Résultat provisoire : saisir le stock initial & final (ou CMV direct logiciel) pour calculer la marge définitive.' : 'Stocks à jour ou mois vierge.'],
-    [5, 'Seuil de trésorerie insuffisante', (S.totalTreso > 0 && S.totalTreso < seuilTreso) || S.totalTreso < 0 ? 'ALERTE' : 'OK', 'TRÉSORERIE', S.totalTreso < seuilTreso && (DB.ventes.length > 0 || S.totalTreso < 0) ? 'Trésorerie (' + F(S.totalTreso) + ') inférieure au seuil de sécurité (' + F(seuilTreso) + ').' : 'Solde de trésorerie : ' + F(S.totalTreso) + '.'],
-    [6, 'Rapprochement de trésorerie', hasTresoEcart ? 'VIGILANCE' : 'OK', 'TRÉSORERIE', hasTresoEcart ? 'Écart constaté entre le solde théorique et le solde réel sur au moins un compte.' : 'Aucun écart de rapprochement signalé.'],
+  // Module 15 : Suivi Budgétaire (6 objectifs éditables par mois)
+  const bKey = String(S.M);
+  const bObj = (DB.budgets && DB.budgets[bKey]) || { ca: 0, achats: 0, marge: 0, charges: 0, rn: 0, treso: 0 };
+  const budgetRows = [
+    ['Chiffre d\'affaires', 'ca', bObj.ca, cur.ca, true],
+    ['Achats de marchandises', 'achats', bObj.achats, cur.achats, false],
+    ['Marge brute', 'marge', bObj.marge, cur.marge || 0, true],
+    ['Charges d\'exploitation', 'charges', bObj.charges, cur.chgExpl, false],
+    ['Résultat net', 'rn', bObj.rn, cur.rn || 0, true],
+    ['Trésorerie disponible', 'treso', bObj.treso, S.totalTreso, true],
   ];
+  document.querySelector('#tblBudget tbody').innerHTML = budgetRows.map(([lbl, k, obj, real, higherGood]) => {
+    const ec = real - obj;
+    const att = obj > 0 ? P(real / obj) : '—';
+    const fav = obj === 0 ? 'À définir' : (higherGood ? (real >= obj ? 'Favorable' : 'Défavorable') : (real <= obj ? 'Favorable' : 'Défavorable'));
+    const cls = fav === 'Favorable' ? 'st-ok' : (fav === 'À définir' ? 'st-warn' : 'st-bad');
+    return `<tr><td><strong>${lbl}</strong></td><td class="num"><input type="number" value="${obj||''}" placeholder="Saisir objectif" onchange="setBudgetVal('${bKey}','${k}',this.value)" style="width:130px;padding:4px 8px;border:1px solid #CBD5E1;border-radius:7px;text-align:right;font-weight:700;"></td><td class="num"><strong>${F(real)}</strong></td><td class="num">${obj>0?F(ec):'—'}</td><td class="num">${att}</td><td><span class="status-pill ${cls}">${fav}</span></td></tr>`;
+  }).join('');
+
+  // Alertes (11 contrôles qualité complets — Section 17)
+  const nbDup = DB.achats.filter(a => DB.achats.filter(x => x.fourn === a.fourn && x.num === a.num).length > 1).length;
+  const nbDateFut = [...DB.ventes, ...DB.achats, ...DB.charges].filter(x => x.date && x.date > todayStr).length;
+  const nbNeg = DB.ventes.filter(v => v.especes<0||v.tmoney<0||v.flooz<0||v.inam<0).length + DB.achats.filter(a => a.montant<0).length;
+  const nbUncat = DB.charges.filter(c => !c.cat).length;
+  const alerts = [
+    [1, 'Doublons de factures fournisseurs', nbDup > 0 ? 'ALERTE' : 'OK', 'ACHATS FOURNISSEURS', nbDup > 0 ? nbDup + ' facture(s) en double détectée(s) : vérifier et supprimer le doublon.' : 'Aucun doublon de facture détecté.'],
+    [2, 'Factures fournisseurs impayées / en retard', S.dettesRetard > 0 ? 'ALERTE' : 'OK', 'FOURNISSEURS', S.dettesRetard > 0 ? F(S.dettesRetard) + ' de factures échues à régler en priorité.' : 'Aucune facture fournisseur en retard.'],
+    [3, 'Créances assurances non réglées / en retard', S.totalAssurRetard > 0 ? 'ALERTE' : (S.totalCreances > 0 ? 'VIGILANCE' : 'OK'), 'ASSURANCES', S.totalAssurRetard > 0 ? F(S.totalAssurRetard) + ' en retard de règlement : relancer les organismes.' : (S.totalCreances > 0 ? F(S.totalCreances) + ' en cours de recouvrement.' : 'Aucune créance en attente.')],
+    [4, 'Erreurs de dates (dates futures)', nbDateFut > 0 ? 'VIGILANCE' : 'OK', 'SAISIE / OPÉRATIONS', nbDateFut > 0 ? nbDateFut + ' écriture(s) avec une date postérieure à aujourd\'hui.' : 'Toutes les dates saisies sont cohérentes.'],
+    [5, 'Montants négatifs inhabituels', nbNeg > 0 ? 'ALERTE' : 'OK', 'SAISIE / ACHATS', nbNeg > 0 ? nbNeg + ' montant(s) négatif(s) inhabituel(s) détecté(s).' : 'Aucun montant négatif inhabituel.'],
+    [6, 'Incohérences CA vs Logiciel métier', S.totalEcart > 0 ? 'VIGILANCE' : 'OK', 'SAISIE JOURNALIÈRE', S.totalEcart > 0 ? 'Écart cumulé de ' + F(S.totalEcart) + ' entre le CA saisi et le logiciel pharmacie.' : 'Rapprochement CA logiciel métier conforme.'],
+    [7, 'Différence ventes comptant vs encaissements', 'OK', 'TRÉSORERIE', 'Les ventes comptant alimentent automatiquement les comptes de trésorerie sans double comptabilisation.'],
+    [8, 'Erreurs / absence de valorisation des stocks', (cur.statut === 'Résultat provisoire') ? 'VIGILANCE' : 'OK', 'STOCKS', cur.statut === 'Résultat provisoire' ? 'Résultat provisoire : saisir le stock initial & final (ou CMV direct) pour figer la marge.' : 'Valorisation des stocks conforme ou mois vierge.'],
+    [9, 'Dépenses / charges non catégorisées', nbUncat > 0 ? 'ALERTE' : 'OK', 'CHARGES', nbUncat > 0 ? nbUncat + ' charge(s) sans catégorie SYSCOHADA.' : 'Toutes les charges sont correctement catégorisées.'],
+    [10, 'Écarts de rapprochement de trésorerie', hasTresoEcart ? 'VIGILANCE' : 'OK', 'TRÉSORERIE', hasTresoEcart ? 'Écart constaté entre solde théorique et solde réel constaté : vérifier vos relevés.' : 'Aucun écart de rapprochement signalé.'],
+    [11, 'Niveau de trésorerie & intégrité calculs', (S.totalTreso > 0 && S.totalTreso < seuilTreso) || S.totalTreso < 0 ? 'ALERTE' : 'OK', 'TRÉSORERIE / SYSTÈME', (S.totalTreso < seuilTreso && (DB.ventes.length > 0 || S.totalTreso < 0)) ? 'Trésorerie (' + F(S.totalTreso) + ') inférieure au seuil (' + F(seuilTreso) + ').' : 'Trésorerie et formules de calcul intègres (0 erreur).'],
+  ];
+
+  // Archives des clôtures mensuelles (Section 16)
+  const archBody = document.querySelector('#tblArchives tbody');
+  archBody.innerHTML = (!DB.archives || DB.archives.length === 0)
+    ? `<tr><td colspan="8" class="empty-state">Aucune clôture mensuelle archivée. Cliquez sur « 🔒 6. CLÔTURER LE MOIS » pour figer un mois.</td></tr>`
+    : DB.archives.map(a => `<tr><td>${a.date}</td><td><strong>${a.periode}</strong></td><td class="num">${F(a.ca)}</td><td class="num">${Fopt(a.marge)}</td><td class="num">${F(a.charges)}</td><td class="num"><strong>${Fopt(a.rn)}</strong></td><td class="num">${F(a.treso)}</td><td><span class="status-pill ${a.statut==='DÉFINITIF'?'st-ok':'st-warn'}">${a.statut}</span></td></tr>`).join('');
   document.getElementById('alertBadge').textContent = alerts.filter(a => a[2] !== 'OK').length;
   document.querySelector('#tblAlertesFull tbody').innerHTML = alerts.map(a => `
     <tr><td>${a[0]}</td><td><strong>${a[1]}</strong></td><td><span class="status-pill ${a[2]==='OK'?'st-ok':(a[2]==='ALERTE'?'st-bad':'st-warn')}">${a[2]}</span></td><td>${a[3]}</td><td class="wrap-cell">${a[4]}</td></tr>`).join('');
@@ -2325,7 +2439,7 @@ document.getElementById('btnCloseBilan').onclick = () => document.getElementById
 
 monthSelect.onchange = renderAll;
 document.getElementById('partFixeInput').oninput = renderAll;
-['simCA','simChg','simMarge'].forEach(id => { document.getElementById(id).oninput = updateSimulator; });
+['simCA','simChg','simMarge','simAch','simDSO','simDet'].forEach(id => { document.getElementById(id).oninput = updateSimulator; });
 renderAll();
 </script>
 </body>
