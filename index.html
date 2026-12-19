@@ -317,6 +317,10 @@
   </a>
 
   <div class="nav-group">Finances</div>
+  <a class="nav-item" href="#sec-charges">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+    Charges d'Exploitation
+  </a>
   <a class="nav-item" href="#sec-exploitation">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
     Compte d'Exploitation
@@ -575,38 +579,47 @@
           </form>
         </div>
 
-        <!-- PANE 5 : CHARGE D'EXPLOITATION -->
+        <!-- PANE 5 : CHARGE D'EXPLOITATION (SECTION 8 COMPLÈTE) -->
         <form class="entry-pane" id="pane-charge">
-          <div class="form-group-title">Enregistrer une Charge / Dépense d'Exploitation</div>
+          <div class="form-group-title">Enregistrer une Charge d'Exploitation (SYSCOHADA — Hors remboursement capital d'emprunt)</div>
           <div class="form-grid">
-            <div class="field"><label>Date *</label><input type="date" id="c_date" required></div>
+            <div class="field"><label>Date pièce *</label><input type="date" id="c_date" required></div>
+            <div class="field"><label>Période comptable (Mois) *</label><select id="c_periode"></select></div>
             <div class="field">
-              <label>Catégorie SYSCOHADA *</label>
+              <label>Catégorie *</label>
               <select id="c_cat">
-                <option value="Charges de personnel">Charges de personnel (Salaires, CNSS)</option>
-                <option value="Charges immobilières">Charges immobilières (Loyer, Entretien)</option>
-                <option value="Charges courantes">Charges courantes (CEET, Eau, Internet...)</option>
-                <option value="Charges financières">Charges financières (Frais bancaires, Intérêts)</option>
-                <option value="Obligations fiscales">Obligations fiscales (Patente, Taxes)</option>
+                <option value="Charges de personnel">Charges de personnel</option>
+                <option value="Charges immobilières">Charges immobilières</option>
+                <option value="Charges courantes">Charges courantes</option>
+                <option value="Charges financières">Charges financières</option>
+                <option value="Obligations fiscales">Obligations fiscales</option>
                 <option value="Dotations aux amortissements">Dotations aux amortissements</option>
-                <option value="Impôt sur le résultat">Impôt sur le résultat (IS / IMF)</option>
+                <option value="Impôt sur le résultat">Impôt sur le résultat</option>
               </select>
             </div>
-            <div class="field"><label>Libellé *</label><input type="text" id="c_lib" placeholder="Ex: Loyer local officine" required></div>
+            <div class="field"><label>Sous-catégorie *</label><select id="c_sub"></select></div>
+            <div class="field"><label>Libellé *</label><input type="text" id="c_lib" placeholder="Ex: Loyer mensuel officine" required></div>
             <div class="field"><label>Montant Charge (FCFA) *</label><input type="number" id="c_montant" min="1" step="100" required placeholder="0"></div>
-            <div class="field"><label>Montant Payé (FCFA)</label><input type="number" id="c_paye" min="0" step="100" placeholder="Laisser vide = payé en totalité"></div>
+            <div class="field"><label>Échéance</label><input type="date" id="c_ech"></div>
+            <div class="field"><label>Montant Payé (FCFA)</label><input type="number" id="c_paye" min="0" step="100" placeholder="Vide = payé en totalité"></div>
+            <div class="field">
+              <label>Mode de paiement</label>
+              <select id="c_mode">
+                <option value="Virement bancaire">Virement bancaire</option><option value="Espèces">Espèces</option>
+                <option value="TMoney">TMoney</option><option value="Flooz">Flooz</option><option value="Chèque">Chèque</option>
+              </select>
+            </div>
             <div class="field">
               <label>Compte débité</label>
               <select id="c_compte">
-                <option value="Banque Principale">Banque Principale</option>
-                <option value="Caisse Espèces">Caisse Espèces</option>
-                <option value="Compte TMoney">Compte TMoney</option>
-                <option value="Compte Flooz">Compte Flooz</option>
+                <option value="Banque Principale">Banque Principale</option><option value="Caisse Espèces">Caisse Espèces</option>
+                <option value="Compte TMoney">Compte TMoney</option><option value="Compte Flooz">Compte Flooz</option>
               </select>
             </div>
+            <div class="field"><label>Observation</label><input type="text" id="c_obs" placeholder="Note éventuelle..."></div>
           </div>
           <div class="live-preview">
-            <span style="font-size:12.5px;color:#475569;">Met à jour le Compte d'Exploitation et la Trésorerie (les dotations aux amortissements ne sont pas décaissées).</span>
+            <span style="font-size:12.5px;color:#475569;">Distinction stricte entre comptabilisation en charge (Période) et paiement effectif (Trésorerie). Le capital d'emprunt ne passe pas ici.</span>
             <button type="submit" class="btn btn-primary">✓ Enregistrer la charge</button>
           </div>
         </form>
@@ -757,6 +770,29 @@
       </div>
     </section>
 
+    <!-- 5B. CHARGES D'EXPLOITATION (SECTION 8) -->
+    <section class="section-block" id="sec-charges">
+      <div class="section-title">7. Module Charges d'Exploitation — Catégories SYSCOHADA & Registre</div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Synthèse par Catégorie de Charges</h3><span>Comptabilisé (Mois & Année) vs Payé</span></div>
+        <div class="tbl-wrap">
+          <table id="tblChargesCat">
+            <thead><tr><th>Catégorie</th><th class="num">Mois Actif</th><th class="num">Cumul Année</th><th class="num">Part %</th><th class="num">Payé</th><th class="num">Reste à payer</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Registre Détaillé des Charges Saisies</h3><span>Date, Catégorie, Sous-catégorie, Période, Échéance, Statut & Mode</span></div>
+        <div class="tbl-wrap">
+          <table id="tblChargesFull">
+            <thead><tr><th>Date</th><th>Période</th><th>Catégorie</th><th>Sous-catégorie</th><th>Libellé</th><th class="num">Montant</th><th>Échéance</th><th class="num">Payé</th><th>Statut</th><th>Mode</th><th>Obs.</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- 6. COMPTE D'EXPLOITATION -->
     <section class="section-block" id="sec-exploitation">
       <div class="section-title">7. Compte d'Exploitation Mensuel (SYSCOHADA Révisé)</div>
@@ -894,8 +930,9 @@ document.getElementById('ab_ech').value = echAssurDef;
 const curMonthIdx = new Date().getMonth(); // 0..11
 const monthSelect = document.getElementById('monthSelect');
 const stMois = document.getElementById('st_mois');
+const cPeriode = document.getElementById('c_periode');
 MOIS_FR.forEach((m, i) => {
-  [monthSelect, stMois].forEach(sel => {
+  [monthSelect, stMois, cPeriode].forEach(sel => {
     const o = document.createElement('option');
     o.value = i + 1;
     o.textContent = m + ' ' + new Date().getFullYear();
@@ -903,6 +940,25 @@ MOIS_FR.forEach((m, i) => {
     sel.appendChild(o);
   });
 });
+
+// Sous-catégories dynamiques conformes Section 8
+const SUB_CATS = {
+  'Charges de personnel': ['Salaires', 'Primes', 'Charges sociales', 'Indemnités'],
+  'Charges immobilières': ['Loyer', 'Entretien des locaux', 'Réparations'],
+  'Charges courantes': ['Électricité', 'Eau', 'Internet', 'Téléphone', 'Carburant', 'Fournitures de bureau', 'Fournitures d\'entretien', 'Emballages', 'Transport', 'Maintenance', 'Assurances', 'Honoraires', 'Publicité', 'Formation'],
+  'Charges financières': ['Intérêts d\'emprunts', 'Frais bancaires', 'Autres frais financiers'],
+  'Obligations fiscales': ['Impôts', 'Taxes', 'Autres contributions'],
+  'Dotations aux amortissements': ['Amortissements matériel & aménagements'],
+  'Impôt sur le résultat': ['Acompte IS / IMF'],
+};
+function updateSubCats() {
+  const cat = document.getElementById('c_cat').value;
+  const list = SUB_CATS[cat] || ['Autre'];
+  document.getElementById('c_sub').innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
+}
+document.getElementById('c_cat').onchange = updateSubCats;
+updateSubCats();
+document.getElementById('c_ech').value = todayStr;
 
 // Live preview on daily sales form
 function updateSalesPreview() {
@@ -1086,24 +1142,33 @@ document.getElementById('form-assur-init').onsubmit = e => {
   saveDB(); renderAll(); showToast('✓ Soldes initiaux des 7 assurances enregistrés !');
 };
 
-// FORM 5 : Charge
+// FORM 5 : Charge (Section 8 complète)
 document.getElementById('pane-charge').onsubmit = e => {
   e.preventDefault();
   const cat = document.getElementById('c_cat').value;
+  const sub = document.getElementById('c_sub').value;
   const mt = nVal('c_montant');
   const pRaw = document.getElementById('c_paye').value;
   const paye = cat === 'Dotations aux amortissements' ? 0 : (pRaw === '' ? mt : nVal('c_paye'));
   DB.charges.push({
     id: Date.now(),
     date: document.getElementById('c_date').value,
-    cat, lib: document.getElementById('c_lib').value.trim(),
-    montant: mt, paye, compte: document.getElementById('c_compte').value
+    periode: parseInt(document.getElementById('c_periode').value, 10),
+    cat, sub, lib: document.getElementById('c_lib').value.trim(),
+    montant: mt,
+    ech: document.getElementById('c_ech').value,
+    paye,
+    mode: document.getElementById('c_mode').value,
+    compte: document.getElementById('c_compte').value,
+    obs: document.getElementById('c_obs').value.trim()
   });
   saveDB();
   e.target.reset();
   document.getElementById('c_date').value = todayStr;
+  document.getElementById('c_ech').value = todayStr;
+  updateSubCats();
   renderAll();
-  showToast('✓ Charge enregistrée !');
+  showToast('✓ Charge d\'exploitation enregistrée !');
 };
 
 // FORM 6A : Stocks
@@ -1214,6 +1279,7 @@ document.getElementById('inpImportExcel').onchange = e => {
 function delVente(id) { DB.ventes = DB.ventes.filter(x => x.id !== id); saveDB(); renderAll(); }
 function delAchat(id) { DB.achats = DB.achats.filter(x => x.id !== id); saveDB(); renderAll(); }
 function delBord(id) { DB.assurBords = DB.assurBords.filter(x => x.id !== id); saveDB(); renderAll(); }
+function delCharge(id) { DB.charges = DB.charges.filter(x => x.id !== id); saveDB(); renderAll(); }
 
 function monthOf(dt) { return dt ? parseInt(dt.split('-')[1], 10) : 0; }
 
@@ -1296,14 +1362,15 @@ function computeStats() {
   });
 
   DB.charges.forEach(c => {
-    const m = monthOf(c.date);
+    const m = c.periode || monthOf(c.date);
     if (m >= 1 && m <= 12) {
       if (c.cat === 'Dotations aux amortissements') byMonth[m-1].amort += c.montant;
       else if (c.cat === 'Charges financières') byMonth[m-1].chgFin += c.montant;
       else if (c.cat === 'Impôt sur le résultat') byMonth[m-1].impot += c.montant;
       else byMonth[m-1].chgExpl += c.montant;
-      byMonth[m-1].dec += (c.paye || 0);
     }
+    const mPay = monthOf(c.date);
+    if (mPay >= 1 && mPay <= 12) byMonth[mPay-1].dec += (c.paye || 0);
     if (c.paye > 0 && treso[c.compte]) treso[c.compte].out += c.paye;
   });
 
@@ -1609,6 +1676,34 @@ function renderAll() {
       const st = isDup ? 'DOUBLON' : (solde <= 0 ? 'Soldée' : (a.ech && a.ech < todayStr ? 'En retard' : (paye > 0 ? 'Partielle' : 'À échoir')));
       const cls = st === 'Soldée' ? 'st-ok' : ((st === 'En retard' || st === 'DOUBLON') ? 'st-bad' : 'st-warn');
       return `<tr><td>${a.date}</td><td><strong>${a.fourn}</strong></td><td>${a.num}</td><td class="num">${F(a.ht||a.montant)}</td><td class="num">${F(a.ttc||a.montant)}</td><td class="num">${F(a.remise||0)}</td><td class="num">${F(a.frais||0)}</td><td class="num"><strong>${F(a.montant)}</strong></td><td class="num" style="color:#059669;">${F(paye)}</td><td class="num"><strong>${F(solde)}</strong></td><td>${a.ech}</td><td><span class="status-pill ${cls}">${st}</span></td><td><button class="del-btn" onclick="delAchat(${a.id})">Suppr.</button></td></tr>`;
+    }).join('');
+  }
+
+  // Synthèse & Registre Charges d'Exploitation (Section 8)
+  const catKeys = Object.keys(SUB_CATS);
+  const catStats = {};
+  catKeys.forEach(k => catStats[k] = { cat: k, mois: 0, an: 0, paye: 0, reste: 0 });
+  DB.charges.forEach(c => {
+    if (!catStats[c.cat]) catStats[c.cat] = { cat: c.cat, mois: 0, an: 0, paye: 0, reste: 0 };
+    const mp = c.periode || monthOf(c.date);
+    if (mp === S.M) catStats[c.cat].mois += c.montant;
+    catStats[c.cat].an += c.montant;
+    catStats[c.cat].paye += (c.paye || 0);
+    if (c.cat !== 'Dotations aux amortissements') catStats[c.cat].reste += Math.max(0, c.montant - (c.paye || 0));
+  });
+  const totChgAn = Object.values(catStats).reduce((s, x) => s + x.an, 0);
+  document.querySelector('#tblChargesCat tbody').innerHTML = Object.values(catStats).map(x =>
+    `<tr><td><strong>${x.cat}</strong></td><td class="num">${F(x.mois)}</td><td class="num"><strong>${F(x.an)}</strong></td><td class="num">${totChgAn>0?P(x.an/totChgAn):'0%'}</td><td class="num" style="color:#059669;">${F(x.paye)}</td><td class="num" style="color:${x.reste>0?'#D97706':'inherit'}">${F(x.reste)}</td></tr>`).join('');
+
+  const cBody = document.querySelector('#tblChargesFull tbody');
+  if (DB.charges.length === 0) {
+    cBody.innerHTML = `<tr><td colspan="12" class="empty-state">Aucune charge enregistrée. Utilisez l'onglet « Charge d'Exploitation » ci-dessus.</td></tr>`;
+  } else {
+    cBody.innerHTML = [...DB.charges].reverse().map(c => {
+      const sol = c.cat === 'Dotations aux amortissements' ? 0 : Math.max(0, c.montant - (c.paye || 0));
+      const st = sol <= 0 ? 'Payé' : (c.ech && c.ech < todayStr ? 'En retard' : (c.paye > 0 ? 'Partiel' : 'À payer'));
+      const cls = st === 'Payé' ? 'st-ok' : (st === 'En retard' ? 'st-bad' : 'st-warn');
+      return `<tr><td>${c.date}</td><td>${MOIS_FR[(c.periode||monthOf(c.date))-1]||'-'}</td><td><strong>${c.cat}</strong></td><td>${c.sub||'-'}</td><td>${c.lib}</td><td class="num"><strong>${F(c.montant)}</strong></td><td>${c.ech||'-'}</td><td class="num" style="color:#059669;">${F(c.paye||0)}</td><td><span class="status-pill ${cls}">${st}</span></td><td>${c.mode||'-'}</td><td>${c.obs||''}</td><td><button class="del-btn" onclick="delCharge(${c.id})">Suppr.</button></td></tr>`;
     }).join('');
   }
 
