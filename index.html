@@ -297,6 +297,25 @@
   .rpt-tbl th { background: #F1F5F9; color: #0F172A; padding: 8px 10px; text-align: left; border-bottom: 2px solid #CBD5E1; font-size: 11px; }
   .rpt-tbl td { padding: 7px 10px; border-bottom: 1px solid #E2E8F0; }
   .rpt-box { background: #F0FDF4; border-left: 4px solid #059669; padding: 12px 15px; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #0F172A; margin-top: 10px; }
+
+  /* PRÊTS BANCAIRES & PARAMÈTRES DYNAMIQUES */
+  .prog-track { width: 100%; min-width: 72px; height: 7px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 3px; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #059669, #34D399); border-radius: 99px; transition: width .3s ease; }
+  .inline-inp { padding: 5px 8px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--navy); background: #F8FAFC; font-family: inherit; }
+  .inline-inp:focus { outline: none; border-color: var(--emerald); background: #fff; }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: #F1F5F9; border: 1px solid #E2E8F0; font-size: 12px; font-weight: 600; color: var(--slate); }
+  .chip-x { background: none; border: none; color: #DC2626; font-weight: 800; cursor: pointer; font-size: 12px; line-height: 1; padding: 0 2px; }
+  .chip-x:hover { color: #991B1B; }
+  .cat-block { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: #FAFCFF; margin-bottom: 10px; }
+  .cat-block h4 { font-size: 12.5px; font-weight: 800; color: var(--emerald-deep); }
+  .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+  #amortModal {
+    display: none; position: fixed; inset: 0; z-index: 210; background: rgba(15,23,42,0.72);
+    backdrop-filter: blur(4px); overflow-y: auto; padding: 24px 16px;
+  }
+  #amortModal.open { display: block; }
+  @media print { #amortModal { display: none !important; } }
 </style>
 </head>
 <body>
@@ -321,14 +340,28 @@
   </div>
 </div>
 
+<!-- MODAL ÉCHÉANCIER / TABLEAU D'AMORTISSEMENT PRÊT BANCAIRE -->
+<div id="amortModal" role="dialog" aria-modal="true" aria-label="Tableau d'amortissement du prêt">
+  <div class="modal-sheet">
+    <div class="modal-bar">
+      <div>
+        <strong style="font-size:15px;" id="amortModalTitle">TABLEAU D'AMORTISSEMENT</strong>
+        <div style="font-size:11.5px;color:#A7F3D0;" id="amortModalSub">Simulation prévisionnelle à taux constant</div>
+      </div>
+      <button class="btn btn-ghost" id="btnCloseAmort" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.25);">✕ Fermer</button>
+    </div>
+    <div class="rpt-body" id="amortContent"></div>
+  </div>
+</div>
+
 <aside class="sidebar" id="sidebar">
   <div class="brand">
     <div class="brand-logo">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </div>
     <div>
-      <div class="brand-name">PHARMACIE RENAISSANCE</div>
-      <div class="brand-sub">Pilotage Financier • Togo</div>
+      <div class="brand-name" id="sidebarBrandName">PHARMACIE RENAISSANCE</div>
+      <div class="brand-sub" id="sidebarBrandSub">Pilotage Financier • Togo</div>
     </div>
     <button class="close-drawer" id="closeDrawer" aria-label="Fermer">✕</button>
   </div>
@@ -352,9 +385,9 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
     Journal des Ventes
   </a>
-  <a class="nav-item" href="#sec-assurances">
+  <a class="nav-item" href="#sec-assurances" id="navAssurLink">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-    Assurances (7)
+    <span id="navAssurLabel">Assurances (7)</span>
   </a>
   <a class="nav-item" href="#sec-fournisseurs">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
@@ -374,6 +407,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 6l7-3 7 3M4 10v8M10 10v8M14 10v8M20 10v8M2 18h20"/></svg>
     Trésorerie & Stocks
   </a>
+  <a class="nav-item" href="#sec-prets">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 10h20M4 10v8M20 10v8M12 14h.01M7 14h.01M17 14h.01M3 6l9-4 9 4M2 18h20"/></svg>
+    Prêts Bancaires
+  </a>
   <a class="nav-item" href="#sec-budget">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
     Budget & Écarts
@@ -385,6 +422,11 @@
   <a class="nav-item" href="#sec-simulateur">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
     Simulateur What-If
+  </a>
+  <div class="nav-group">Configuration</div>
+  <a class="nav-item" href="#sec-parametres">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Paramètres & Listes
   </a>
   <a class="nav-item" href="#sec-alertes">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
@@ -408,8 +450,8 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
       <div class="page-title">
-        <h1>PHARMACIE RENAISSANCE — Contrôle de Gestion</h1>
-        <p>Système complémentaire au logiciel de pharmacie • Report des totaux ou import Excel/CSV • FCFA</p>
+        <h1 id="topbarTitle">PHARMACIE RENAISSANCE — Contrôle de Gestion</h1>
+        <p id="topbarSub">Système complémentaire au logiciel de pharmacie • Report des totaux ou import Excel/CSV • FCFA</p>
       </div>
     </div>
 
@@ -459,6 +501,8 @@
     <a class="m-chip" href="#sec-fournisseurs">Fournisseurs</a>
     <a class="m-chip" href="#sec-exploitation">Résultat</a>
     <a class="m-chip" href="#sec-tresorerie">Trésorerie</a>
+    <a class="m-chip" href="#sec-prets">Prêts</a>
+    <a class="m-chip" href="#sec-parametres">Paramètres</a>
     <a class="m-chip" href="#sec-alertes">Alertes</a>
   </nav>
 
@@ -488,32 +532,23 @@
           <button class="entry-tab" data-pane="pane-regl-f">💸 Règlement Fournisseur</button>
           <button class="entry-tab" data-pane="pane-assur">🏥 Bordereau / Règlement Assurance</button>
           <button class="entry-tab" data-pane="pane-charge">📑 Charge d'Exploitation</button>
+          <button class="entry-tab" data-pane="pane-pret">🏦 Prêt Bancaire / Échéance</button>
           <button class="entry-tab" data-pane="pane-stock-treso">💊 Stocks & Trésorerie</button>
         </div>
 
-        <!-- PANE 1 : VENTES DU JOUR -->
+        <!-- PANE 1 : VENTES DU JOUR (100% DYNAMIQUE : MOYENS DE PAIEMENT & ASSURANCES) -->
         <form class="entry-pane active" id="pane-vente">
-          <div class="form-group-title">A. Date & Encaissements Directs (Comptant / Sans Assurance)</div>
-          <div class="form-grid">
-            <div class="field"><label>Date du jour *</label><input type="date" id="v_date" required></div>
-            <div class="field"><label>Espèces (FCFA)</label><input type="number" id="v_especes" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>TMoney (FCFA)</label><input type="number" id="v_tmoney" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>Flooz (FCFA)</label><input type="number" id="v_flooz" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>Autres encaiss. (CB/Chèque)</label><input type="number" id="v_autres" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>CA Total Logiciel Pharmacie (contrôle)</label><input type="number" id="v_logiciel" min="0" step="100" placeholder="Pour rapprochement"></div>
-            <div class="field"><label>Taux TVA applicable (%) — 0% méd.</label><input type="number" id="v_tva" min="0" max="30" step="0.5" value="0"></div>
+          <div class="form-group-title" style="justify-content:space-between;flex-wrap:wrap;">
+            <span>A. Date & Encaissements Directs (Comptant / Sans Assurance)</span>
+            <a href="#sec-parametres" style="font-size:11px;color:#059669;text-decoration:none;font-weight:700;">+ Ajouter un moyen de paiement</a>
           </div>
+          <div class="form-grid" id="salesEncInputs"></div>
 
-          <div class="form-group-title">B. Ventes Assurances — Part prise en charge UNIQUEMENT (jamais la participation patient déjà encaissée en comptant)</div>
-          <div class="form-grid-7">
-            <div class="field"><label>INAM (FCFA)</label><input type="number" id="v_inam" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>AMU (FCFA)</label><input type="number" id="v_amu" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>SUNU (FCFA)</label><input type="number" id="v_sunu" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>GRAS SAVOYE (FCFA)</label><input type="number" id="v_gras" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>ARMEE (FCFA)</label><input type="number" id="v_armee" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>AED (FCFA)</label><input type="number" id="v_aed" min="0" step="100" placeholder="0"></div>
-            <div class="field"><label>CDE (FCFA)</label><input type="number" id="v_cde" min="0" step="100" placeholder="0"></div>
+          <div class="form-group-title" style="justify-content:space-between;flex-wrap:wrap;">
+            <span>B. Ventes Assurances — Part prise en charge UNIQUEMENT (hors participation patient déjà encaissée)</span>
+            <a href="#sec-parametres" style="font-size:11px;color:#059669;text-decoration:none;font-weight:700;">+ Ajouter une assurance</a>
           </div>
+          <div class="form-grid-7" id="salesAssurInputs"></div>
 
           <div class="live-preview">
             <div class="live-metrics">
@@ -642,16 +677,11 @@
           </form>
 
           <form id="form-assur-init">
-            <div class="form-group-title">C. Soldes Initiaux des Créances Assurances (à la mise en service)</div>
-            <div class="form-grid-7">
-              <div class="field"><label>INAM (Init.)</label><input type="number" id="ai_INAM" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>AMU (Init.)</label><input type="number" id="ai_AMU" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>SUNU (Init.)</label><input type="number" id="ai_SUNU" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>GRAS SAVOYE (Init.)</label><input type="number" id="ai_GRAS" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>ARMEE (Init.)</label><input type="number" id="ai_ARMEE" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>AED (Init.)</label><input type="number" id="ai_AED" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>CDE (Init.)</label><input type="number" id="ai_CDE" min="0" step="1000" placeholder="0"></div>
+            <div class="form-group-title" style="justify-content:space-between;flex-wrap:wrap;">
+              <span>C. Soldes Initiaux des Créances Assurances (à la mise en service)</span>
+              <a href="#sec-parametres" style="font-size:11px;color:#059669;text-decoration:none;font-weight:700;">Gérer les assurances →</a>
             </div>
+            <div class="form-grid-7" id="assurInitInputs"></div>
             <div class="live-preview">
               <span style="font-size:12.5px;color:#475569;">Intègre les créances antérieures existantes avant le démarrage du tableau de bord.</span>
               <button type="submit" class="btn btn-primary">✓ Enregistrer les soldes initiaux</button>
@@ -704,7 +734,64 @@
           </div>
         </form>
 
-        <!-- PANE 6 : STOCKS (SECTION 9 COMPLÈTE) & TRÉSORERIE -->
+        <!-- PANE 6 : PRÊTS BANCAIRES & REMBOURSEMENTS -->
+        <div class="entry-pane" id="pane-pret">
+          <form id="form-new-pret" style="margin-bottom:18px;">
+            <div class="form-group-title">A. Enregistrer un Nouveau Prêt / Emprunt Bancaire</div>
+            <div class="form-grid">
+              <div class="field"><label>Référence (auto si vide)</label><input type="text" id="pr_ref" placeholder="Ex: PRET-ECO-2026"></div>
+              <div class="field"><label>Banque / Organisme prêteur *</label><input type="text" id="pr_banque" placeholder="Ex: Ecobank, Orabank, BOA..." required></div>
+              <div class="field"><label>Objet / Libellé *</label><input type="text" id="pr_objet" placeholder="Ex: Travaux officine, matériel..." required></div>
+              <div class="field"><label>Montant emprunté (FCFA) *</label><input type="number" id="pr_montant" min="1" step="1000" required placeholder="0"></div>
+              <div class="field"><label>Taux d'intérêt annuel (%)</label><input type="number" id="pr_taux" min="0" max="50" step="0.1" value="8.5"></div>
+              <div class="field"><label>Durée totale (mois) *</label><input type="number" id="pr_duree" min="1" max="360" step="1" value="36" required></div>
+              <div class="field"><label>Mensualité convenue (auto si vide)</label><input type="number" id="pr_mens" min="0" step="100" placeholder="Calcul auto"></div>
+              <div class="field"><label>Date de début / déblocage *</label><input type="date" id="pr_debut" required></div>
+              <div class="field"><label>Jour d'échéance (1-28)</label><input type="number" id="pr_jour" min="1" max="28" value="25"></div>
+              <div class="field"><label>Capital déjà remboursé (reprise)</label><input type="number" id="pr_deja" min="0" step="1000" placeholder="0 (prêt existant)"></div>
+              <div class="field"><label>Compte crédité (si déblocage)</label><select id="pr_compte"></select></div>
+              <div class="field" style="justify-content:center;">
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin-top:16px;">
+                  <input type="checkbox" id="pr_credit_treso" style="width:16px;height:16px;accent-color:#059669;">
+                  Créditer en trésorerie
+                </label>
+              </div>
+            </div>
+            <div class="live-preview">
+              <div class="live-metrics">
+                <div><span>Mensualité estimée</span><strong id="pv_pr_mens">0 FCFA</strong></div>
+                <div><span>Intérêts totaux prévus</span><strong id="pv_pr_int">0 FCFA</strong></div>
+                <div><span>Coût total du prêt</span><strong id="pv_pr_tot">0 FCFA</strong></div>
+              </div>
+              <button type="submit" class="btn btn-primary">✓ Enregistrer le prêt bancaire</button>
+            </div>
+          </form>
+
+          <form id="form-remb-pret">
+            <div class="form-group-title">B. Enregistrer un Remboursement / Échéance de Prêt (Séparation stricte Capital / Intérêts)</div>
+            <div class="form-grid">
+              <div class="field"><label>Date paiement *</label><input type="date" id="rp_date" required></div>
+              <div class="field"><label>Prêt concerné *</label><select id="rp_pret" required></select></div>
+              <div class="field"><label>Période comptable (Mois)</label><select id="rp_periode"></select></div>
+              <div class="field"><label>Part Capital remboursé *</label><input type="number" id="rp_capital" min="0" step="100" required placeholder="0"></div>
+              <div class="field"><label>Part Intérêts (Ch. financières)</label><input type="number" id="rp_interets" min="0" step="100" placeholder="0"></div>
+              <div class="field"><label>Frais / Assurance emprunt</label><input type="number" id="rp_frais" min="0" step="100" placeholder="0"></div>
+              <div class="field"><label>Mode de paiement</label><select id="rp_mode"></select></div>
+              <div class="field"><label>Compte débité *</label><select id="rp_compte"></select></div>
+              <div class="field"><label>Référence / Observation</label><input type="text" id="rp_ref" placeholder="Ex: ECH-04/2026"></div>
+            </div>
+            <div class="live-preview">
+              <div class="live-metrics">
+                <div><span>Total décaissé (Tréso)</span><strong id="pv_rp_tot">0 FCFA</strong></div>
+                <div><span>Capital (Hors charges)</span><strong id="pv_rp_cap">0 FCFA</strong></div>
+                <div><span>Charges financières (CR)</span><strong id="pv_rp_fin">0 FCFA</strong></div>
+              </div>
+              <button type="submit" class="btn btn-primary">✓ Enregistrer le remboursement</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- PANE 7 : STOCKS (SECTION 9 COMPLÈTE) & TRÉSORERIE -->
         <div class="entry-pane" id="pane-stock-treso">
           <form id="form-stock" style="margin-bottom:18px;">
             <div class="form-group-title">A. Valorisation Mensuelle des Stocks & CMV (depuis votre logiciel de pharmacie)</div>
@@ -724,15 +811,11 @@
           </form>
 
           <form id="form-init-treso" style="margin-bottom:18px;">
-            <div class="form-group-title">B. Soldes Initiaux & Seuil d'Alerte Trésorerie</div>
-            <div class="form-grid">
-              <div class="field"><label>Caisse Espèces (Initial)</label><input type="number" id="ti_caisse" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>Compte TMoney (Initial)</label><input type="number" id="ti_tmoney" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>Compte Flooz (Initial)</label><input type="number" id="ti_flooz" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>Banque Principale (Initial)</label><input type="number" id="ti_banque" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>Autres Disponibilités (Initial)</label><input type="number" id="ti_autres" min="0" step="1000" placeholder="0"></div>
-              <div class="field"><label>Seuil alerte trésorerie min.</label><input type="number" id="ti_seuil" min="0" step="100000" value="3000000"></div>
+            <div class="form-group-title" style="justify-content:space-between;flex-wrap:wrap;">
+              <span>B. Soldes Initiaux & Seuil d'Alerte Trésorerie</span>
+              <a href="#sec-parametres" style="font-size:11px;color:#059669;text-decoration:none;font-weight:700;">+ Ajouter un compte bancaire / mobile</a>
             </div>
+            <div class="form-grid" id="tresoInitInputs"></div>
             <div class="live-preview">
               <span style="font-size:12.5px;color:#475569;">Définit vos soldes d'ouverture et le seuil d'alerte de trésorerie insuffisante.</span>
               <button type="submit" class="btn btn-primary">✓ Enregistrer soldes & seuil</button>
@@ -981,6 +1064,36 @@
       </div>
     </section>
 
+    <!-- 7B. MODULE PRÊTS BANCAIRES & REMBOURSEMENTS -->
+    <section class="section-block" id="sec-prets">
+      <div class="section-title">10. Module Prêts Bancaires — Suivi des Emprunts, Capital Restant Dû & Échéances</div>
+      <div class="kpi-grid" id="pretsKpis"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <h3>Portefeuille des Prêts Bancaires</h3>
+          <span>Capital remboursé = flux financier uniquement • Intérêts & frais = Charges financières (SYSCOHADA)</span>
+        </div>
+        <div class="tbl-wrap">
+          <table id="tblPretsPortfolio">
+            <thead><tr><th>Réf.</th><th>Banque</th><th>Objet</th><th class="num">Emprunté</th><th class="num">Taux</th><th class="num">Durée</th><th class="num">Mensualité</th><th class="num">Cap. Remboursé</th><th class="num">Restant Dû</th><th class="num">Intérêts Payés</th><th>Avancement</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Historique des Remboursements / Échéances</h3>
+          <span>Détail Capital vs Intérêts vs Frais d'assurance emprunt</span>
+        </div>
+        <div class="tbl-wrap">
+          <table id="tblPretsRemb">
+            <thead><tr><th>Date</th><th>Prêt</th><th>Période</th><th class="num">Capital</th><th class="num">Intérêts</th><th class="num">Frais / Assur.</th><th class="num">Total Décaissé</th><th>Mode</th><th>Compte</th><th>Réf.</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- 8A. BUDGET & OBJECTIFS (SECTION 15) -->
     <section class="section-block" id="sec-budget">
       <div class="section-title">10. Module Budget — Objectifs vs Réalisations & Écarts (Mois Actif)</div>
@@ -1035,6 +1148,137 @@
       </div>
     </section>
 
+    <!-- 9A. PARAMÈTRES & RÉFÉRENTIELS MODIFIABLES -->
+    <section class="section-block" id="sec-parametres">
+      <div class="section-title">13. Paramètres & Référentiels Modifiables (Ajout / Modification / Suppression)</div>
+      <div class="card">
+        <div class="entry-tabs" role="tablist">
+          <button class="entry-tab active" data-ppane="pp-assur">🏥 Assurances</button>
+          <button class="entry-tab" data-ppane="pp-fourn">📦 Fournisseurs</button>
+          <button class="entry-tab" data-ppane="pp-modes">💳 Moyens de paiement</button>
+          <button class="entry-tab" data-ppane="pp-comptes">🏦 Comptes de trésorerie</button>
+          <button class="entry-tab" data-ppane="pp-charges">📑 Catégories de charges</button>
+          <button class="entry-tab" data-ppane="pp-general">⚙️ Paramètres généraux</button>
+        </div>
+
+        <!-- TAB PARAM 1 : ASSURANCES -->
+        <div class="entry-pane active" id="pp-assur">
+          <form id="form-param-assur" style="margin-bottom:16px;">
+            <div class="form-group-title">Ajouter une nouvelle assurance conventionnée</div>
+            <div class="form-grid">
+              <div class="field"><label>Nom de l'organisme *</label><input type="text" id="pa_nom" placeholder="Ex: NSIA, MSAF, ASCOMA..." required></div>
+              <div class="field"><label>Délai règlement (jours)</label><input type="number" id="pa_delai" min="0" max="365" value="60"></div>
+              <div class="field"><label>Solde initial créance (FCFA)</label><input type="number" id="pa_init" min="0" step="1000" value="0"></div>
+              <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">+ Ajouter l'assurance</button></div>
+            </div>
+          </form>
+          <div class="tbl-wrap">
+            <table id="tblParamAssur" style="min-width:480px;">
+              <thead><tr><th>Organisme</th><th class="num">Délai (jours)</th><th class="num">Solde initial</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB PARAM 2 : FOURNISSEURS -->
+        <div class="entry-pane" id="pp-fourn">
+          <form id="form-param-fourn" style="margin-bottom:16px;">
+            <div class="form-group-title">Ajouter un nouveau fournisseur</div>
+            <div class="form-grid">
+              <div class="field"><label>Nom du fournisseur *</label><input type="text" id="pf_nom" placeholder="Ex: PHARMA PLUS" required></div>
+              <div class="field"><label>Catégorie</label><select id="pf_cat"><option value="Gros fournisseur">Gros fournisseur</option><option value="Petit fournisseur">Petit fournisseur</option><option value="Laboratoire">Laboratoire</option><option value="Parapharmacie">Parapharmacie</option></select></div>
+              <div class="field"><label>Délai paiement (jours)</label><input type="number" id="pf_delai" min="0" max="180" value="30"></div>
+              <div class="field"><label>Dette initiale (FCFA)</label><input type="number" id="pf_init" min="0" step="1000" value="0"></div>
+            </div>
+            <div style="margin-top:10px;"><button type="submit" class="btn btn-primary">+ Ajouter le fournisseur</button></div>
+          </form>
+          <div class="tbl-wrap">
+            <table id="tblParamFourn" style="min-width:520px;">
+              <thead><tr><th>Fournisseur</th><th>Catégorie</th><th class="num">Délai (jours)</th><th class="num">Dette initiale</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB PARAM 3 : MOYENS DE PAIEMENT -->
+        <div class="entry-pane" id="pp-modes">
+          <form id="form-param-mode" style="margin-bottom:16px;">
+            <div class="form-group-title">Ajouter un nouveau moyen de paiement</div>
+            <div class="form-grid">
+              <div class="field"><label>Nom du moyen *</label><input type="text" id="pm_nom" placeholder="Ex: Wave, Mixx by Yas, Coris Money..." required></div>
+              <div class="field"><label>Compte trésorerie par défaut *</label><select id="pm_compte"></select></div>
+              <div class="field" style="justify-content:center;">
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin-top:16px;">
+                  <input type="checkbox" id="pm_direct" checked style="width:16px;height:16px;accent-color:#059669;">
+                  Afficher en Ventes du jour
+                </label>
+              </div>
+              <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">+ Ajouter le moyen</button></div>
+            </div>
+          </form>
+          <div class="tbl-wrap">
+            <table id="tblParamModes" style="min-width:500px;">
+              <thead><tr><th>Moyen de paiement</th><th>Encaissement direct (Ventes du jour)</th><th>Compte trésorerie associé</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB PARAM 4 : COMPTES DE TRÉSORERIE -->
+        <div class="entry-pane" id="pp-comptes">
+          <form id="form-param-compte" style="margin-bottom:16px;">
+            <div class="form-group-title">Ajouter un nouveau compte de trésorerie (Banque, Mobile Money, Caisse...)</div>
+            <div class="form-grid">
+              <div class="field"><label>Nom du compte *</label><input type="text" id="pc_nom" placeholder="Ex: Ecobank, Orabank, Caisse Garde..." required></div>
+              <div class="field"><label>Type de compte</label><select id="pc_type"><option value="Banque">Banque</option><option value="Mobile Money">Mobile Money</option><option value="Caisse">Caisse</option><option value="Autre">Autre</option></select></div>
+              <div class="field"><label>Solde initial (FCFA)</label><input type="number" id="pc_init" min="0" step="1000" value="0"></div>
+              <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">+ Ajouter le compte</button></div>
+            </div>
+          </form>
+          <div class="tbl-wrap">
+            <table id="tblParamComptes" style="min-width:480px;">
+              <thead><tr><th>Compte</th><th>Type</th><th class="num">Solde initial</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB PARAM 5 : CATÉGORIES & SOUS-CATÉGORIES DE CHARGES -->
+        <div class="entry-pane" id="pp-charges">
+          <form id="form-param-subcat" style="margin-bottom:16px;">
+            <div class="form-group-title">Ajouter une nouvelle sous-catégorie de charge (SYSCOHADA)</div>
+            <div class="form-grid-3">
+              <div class="field"><label>Catégorie principale *</label><select id="ps_cat"></select></div>
+              <div class="field"><label>Nouvelle sous-catégorie *</label><input type="text" id="ps_nom" placeholder="Ex: Gardiennage, Groupe électrogène..." required></div>
+              <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">+ Ajouter la sous-catégorie</button></div>
+            </div>
+          </form>
+          <div id="paramSubCatsList"></div>
+        </div>
+
+        <!-- TAB PARAM 6 : PARAMÈTRES GÉNÉRAUX DE L'OFFICINE -->
+        <div class="entry-pane" id="pp-general">
+          <form id="form-param-general">
+            <div class="form-group-title">Identification & Hypothèses Générales de Gestion</div>
+            <div class="form-grid">
+              <div class="field"><label>Nom de l'officine</label><input type="text" id="pg_nom" value="PHARMACIE RENAISSANCE"></div>
+              <div class="field"><label>Ville / Pays</label><input type="text" id="pg_ville" value="Lomé, Togo"></div>
+              <div class="field"><label>Devise</label><input type="text" id="pg_devise" value="FCFA"></div>
+              <div class="field"><label>Référentiel comptable</label><input type="text" id="pg_ref" value="SYSCOHADA Révisé"></div>
+              <div class="field"><label>Taux TVA moyen par défaut (%)</label><input type="number" id="pg_tva" min="0" max="30" step="0.5" value="0"></div>
+              <div class="field"><label>Part fixe charges (Point mort %)</label><input type="number" id="pg_partfixe" min="10" max="100" step="5" value="75"></div>
+              <div class="field"><label>Objectif taux de marge brute (%)</label><input type="number" id="pg_objmarge" min="0" max="100" step="0.5" value="28"></div>
+              <div class="field"><label>Seuil alerte trésorerie min.</label><input type="number" id="pg_seuil" min="0" step="100000" value="3000000"></div>
+            </div>
+            <div class="live-preview">
+              <span style="font-size:12.5px;color:#475569;">Toutes les modifications s'appliquent immédiatement aux titres, graphiques, ratios, alertes et rapports PDF.</span>
+              <button type="submit" class="btn btn-primary">✓ Enregistrer les paramètres</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- 9. ALERTES & ARCHIVES DE CLÔTURE (SECTIONS 16 & 17) -->
     <section class="section-block" id="sec-alertes">
       <div class="section-title">13. Centre d'Alertes (11 Contrôles Qualité) & Archives des Clôtures Mensuelles</div>
@@ -1063,41 +1307,225 @@
 <script>
 const STORAGE_KEY = 'pharmacie_renaissance_db_v1';
 const MOIS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-const ASSUR_LIST = ['INAM','AMU','SUNU','GRAS SAVOYE','ARMEE','AED','CDE'];
-const COMPTES = ['Caisse Espèces','Compte TMoney','Compte Flooz','Banque Principale','Autres Disponibilités'];
 
-const F = v => new Intl.NumberFormat('fr-FR').format(Math.round(v || 0)) + ' FCFA';
-const P = v => ((v || 0) * 100).toFixed(1).replace('.', ',') + '%';
-const nVal = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+const DEFAULT_SUB_CATS = {
+  'Charges de personnel': ['Salaires', 'Primes', 'Charges sociales', 'Indemnités'],
+  'Charges immobilières': ['Loyer', 'Entretien des locaux', 'Réparations'],
+  'Charges courantes': ['Électricité', 'Eau', 'Internet', 'Téléphone', 'Carburant', 'Fournitures de bureau', "Fournitures d'entretien", 'Emballages', 'Transport', 'Maintenance', 'Assurances', 'Honoraires', 'Publicité', 'Formation'],
+  'Charges financières': ["Intérêts d'emprunts", 'Frais bancaires', "Frais & assurances emprunt", 'Autres frais financiers'],
+  'Obligations fiscales': ['Impôts', 'Taxes', 'Autres contributions'],
+  'Dotations aux amortissements': ['Amortissements matériel & aménagements'],
+  'Impôt sur le résultat': ['Acompte IS / IMF'],
+};
+
+const DEFAULT_ASSURANCES = [
+  { nom: 'INAM', delai: 60, init: 0 },
+  { nom: 'AMU', delai: 60, init: 0 },
+  { nom: 'SUNU', delai: 45, init: 0 },
+  { nom: 'GRAS SAVOYE', delai: 45, init: 0 },
+  { nom: 'ARMEE', delai: 90, init: 0 },
+  { nom: 'AED', delai: 45, init: 0 },
+  { nom: 'CDE', delai: 45, init: 0 },
+];
+
+const DEFAULT_FOURNISSEURS = [
+  { nom: 'UBIPHARM', cat: 'Gros fournisseur', delai: 30, init: 0 },
+  { nom: 'UNIPHART', cat: 'Gros fournisseur', delai: 30, init: 0 },
+  { nom: 'TEDIS', cat: 'Gros fournisseur', delai: 30, init: 0 },
+  { nom: 'SOTOMED', cat: 'Gros fournisseur', delai: 30, init: 0 },
+  { nom: 'CPA', cat: 'Gros fournisseur', delai: 45, init: 0 },
+  { nom: 'LABO PHARMA TOGO', cat: 'Petit fournisseur', delai: 15, init: 0 },
+  { nom: 'DISTRI MED', cat: 'Petit fournisseur', delai: 15, init: 0 },
+];
+
+const DEFAULT_COMPTES = [
+  { nom: 'Caisse Espèces', type: 'Caisse', init: 0 },
+  { nom: 'Compte TMoney', type: 'Mobile Money', init: 0 },
+  { nom: 'Compte Flooz', type: 'Mobile Money', init: 0 },
+  { nom: 'Banque Principale', type: 'Banque', init: 0 },
+  { nom: 'Autres Disponibilités', type: 'Autre', init: 0 },
+];
+
+const DEFAULT_MODES = [
+  { nom: 'Espèces', direct: true, compte: 'Caisse Espèces' },
+  { nom: 'TMoney', direct: true, compte: 'Compte TMoney' },
+  { nom: 'Flooz', direct: true, compte: 'Compte Flooz' },
+  { nom: 'Virement bancaire', direct: false, compte: 'Banque Principale' },
+  { nom: 'Chèque', direct: false, compte: 'Banque Principale' },
+  { nom: 'Carte bancaire', direct: true, compte: 'Banque Principale' },
+  { nom: 'Autre', direct: true, compte: 'Autres Disponibilités' },
+];
+
+const DEFAULT_CONFIG = {
+  nomOfficine: 'PHARMACIE RENAISSANCE',
+  villePays: 'Lomé, Togo',
+  devise: 'FCFA',
+  referentiel: 'SYSCOHADA Révisé',
+  tvaDefaut: 0,
+  partFixe: 75,
+  objectifMarge: 28,
+  tresoSeuil: 3000000,
+};
+
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
 
 function emptyDB() {
   return {
-    fournisseursList: ['UBIPHARM', 'UNIPHART', 'TEDIS', 'SOTOMED', 'CPA', 'LABO PHARMA TOGO', 'DISTRI MED'],
+    config: clone(DEFAULT_CONFIG),
+    assurancesList: clone(DEFAULT_ASSURANCES),
+    fournisseursMeta: clone(DEFAULT_FOURNISSEURS),
+    fournisseursList: DEFAULT_FOURNISSEURS.map(f => f.nom),
+    modesPaiement: clone(DEFAULT_MODES),
+    comptesList: clone(DEFAULT_COMPTES),
+    subCats: clone(DEFAULT_SUB_CATS),
     ventes: [],
     achats: [],
     reglFourn: [],
-    assurInit: { INAM: 0, AMU: 0, SUNU: 0, 'GRAS SAVOYE': 0, ARMEE: 0, AED: 0, CDE: 0 },
+    assurInit: {},
     assurBords: [],
     reglAssur: [],
     charges: [],
+    prets: [],
+    remboursementsPrets: [],
     stocks: {},
-    tresoInit: { 'Caisse Espèces': 0, 'Compte TMoney': 0, 'Compte Flooz': 0, 'Banque Principale': 0, 'Autres Disponibilités': 0 },
+    tresoInit: {},
     tresoReel: {},
     tresoSeuil: 3000000,
     tresoMvts: [],
-    budgets: {},         // { "1": { ca, achats, marge, charges, rn, treso } }
-    archives: []         // { date, periode, ca, marge, charges, rn, treso, statut }
+    budgets: {},
+    archives: []
   };
+}
+
+function normalizeDB(raw) {
+  const db = Object.assign(emptyDB(), raw || {});
+  db.config = Object.assign(clone(DEFAULT_CONFIG), raw && raw.config ? raw.config : {});
+  if (raw && typeof raw.tresoSeuil === 'number' && !(raw.config && typeof raw.config.tresoSeuil === 'number')) {
+    db.config.tresoSeuil = raw.tresoSeuil;
+  }
+  db.tresoSeuil = db.config.tresoSeuil;
+
+  // Assurances (migration depuis assurInit)
+  if (!Array.isArray(db.assurancesList) || db.assurancesList.length === 0) {
+    db.assurancesList = clone(DEFAULT_ASSURANCES);
+  }
+  if (raw && raw.assurInit) {
+    db.assurancesList.forEach(a => {
+      if ((a.init === undefined || a.init === 0) && raw.assurInit[a.nom]) a.init = Number(raw.assurInit[a.nom]) || 0;
+    });
+  }
+
+  // Fournisseurs (migration depuis fournisseursList)
+  if (!Array.isArray(db.fournisseursMeta) || db.fournisseursMeta.length === 0) {
+    db.fournisseursMeta = clone(DEFAULT_FOURNISSEURS);
+  }
+  if (Array.isArray(raw && raw.fournisseursList)) {
+    raw.fournisseursList.forEach(nom => {
+      if (nom && !db.fournisseursMeta.some(f => f.nom === nom)) {
+        db.fournisseursMeta.push({ nom, cat: 'Petit fournisseur', delai: 15, init: 0 });
+      }
+    });
+  }
+  db.fournisseursList = db.fournisseursMeta.map(f => f.nom);
+
+  // Comptes de trésorerie (migration depuis tresoInit)
+  if (!Array.isArray(db.comptesList) || db.comptesList.length === 0) {
+    db.comptesList = clone(DEFAULT_COMPTES);
+  }
+  if (raw && raw.tresoInit) {
+    db.comptesList.forEach(c => {
+      if ((c.init === undefined || c.init === 0) && raw.tresoInit[c.nom]) c.init = Number(raw.tresoInit[c.nom]) || 0;
+    });
+  }
+
+  // Moyens de paiement
+  if (!Array.isArray(db.modesPaiement) || db.modesPaiement.length === 0) {
+    db.modesPaiement = clone(DEFAULT_MODES);
+  }
+
+  // Sous-catégories
+  db.subCats = Object.assign(clone(DEFAULT_SUB_CATS), raw && raw.subCats ? raw.subCats : {});
+  Object.keys(DEFAULT_SUB_CATS).forEach(k => {
+    if (!Array.isArray(db.subCats[k]) || db.subCats[k].length === 0) db.subCats[k] = clone(DEFAULT_SUB_CATS[k]);
+  });
+
+  ['ventes','achats','reglFourn','assurBords','reglAssur','charges','prets','remboursementsPrets','tresoMvts','archives'].forEach(k => {
+    if (!Array.isArray(db[k])) db[k] = [];
+  });
+  return db;
 }
 
 let DB = emptyDB();
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) DB = Object.assign(emptyDB(), JSON.parse(saved));
-} catch (e) {}
+  if (saved) DB = normalizeDB(JSON.parse(saved));
+} catch (e) { DB = emptyDB(); }
 
 function saveDB() {
+  DB.fournisseursList = DB.fournisseursMeta.map(f => f.nom);
+  DB.tresoSeuil = DB.config.tresoSeuil;
+  DB.assurInit = {};
+  DB.assurancesList.forEach(a => { DB.assurInit[a.nom] = Number(a.init) || 0; });
+  DB.tresoInit = {};
+  DB.comptesList.forEach(c => { DB.tresoInit[c.nom] = Number(c.init) || 0; });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+}
+
+const F = v => new Intl.NumberFormat('fr-FR').format(Math.round(v || 0)) + ' ' + (DB.config.devise || 'FCFA');
+const Fopt = v => (v === null || v === undefined) ? '—' : F(v);
+const P = v => ((v || 0) * 100).toFixed(1).replace('.', ',') + '%';
+const FpctOpt = v => (v === null || v === undefined) ? '—' : P(v);
+const nVal = id => { const el = document.getElementById(id); return el ? Math.max(0, parseFloat(el.value) || 0) : 0; };
+const monthOf = dt => dt ? parseInt(String(dt).split('-')[1], 10) : 0;
+
+function slugKey(str) {
+  return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').toLowerCase();
+}
+
+// Helpers rétrocompatibles pour lire une vente (nouveau format map OU ancien format champs fixes)
+const LEGACY_ENC_MAP = { 'Espèces': 'especes', 'TMoney': 'tmoney', 'Flooz': 'flooz', 'Autre': 'autres' };
+const LEGACY_ASS_MAP = { 'INAM': 'inam', 'AMU': 'amu', 'SUNU': 'sunu', 'GRAS SAVOYE': 'gras', 'ARMEE': 'armee', 'AED': 'aed', 'CDE': 'cde' };
+
+function getVenteEncObj(v) {
+  const out = {};
+  if (v.encaissements && typeof v.encaissements === 'object') {
+    Object.entries(v.encaissements).forEach(([k, val]) => { out[k] = (out[k] || 0) + (Number(val) || 0); });
+  } else {
+    Object.entries(LEGACY_ENC_MAP).forEach(([label, fk]) => {
+      if (Number(v[fk]) > 0) out[label] = Number(v[fk]);
+    });
+  }
+  return out;
+}
+
+function getVenteAssurObj(v) {
+  const out = {};
+  if (v.assurances && typeof v.assurances === 'object') {
+    Object.entries(v.assurances).forEach(([k, val]) => { out[k] = (out[k] || 0) + (Number(val) || 0); });
+  } else {
+    Object.entries(LEGACY_ASS_MAP).forEach(([label, fk]) => {
+      if (Number(v[fk]) > 0) out[label] = Number(v[fk]);
+    });
+  }
+  return out;
+}
+
+function getVenteTotals(v) {
+  const enc = getVenteEncObj(v);
+  const ass = getVenteAssurObj(v);
+  const comp = Object.values(enc).reduce((s, x) => s + x, 0);
+  const assur = Object.values(ass).reduce((s, x) => s + x, 0);
+  return { enc, ass, comp, assur, total: comp + assur };
+}
+
+function getModeCompte(modeNom) {
+  const found = DB.modesPaiement.find(m => m.nom === modeNom);
+  if (found && DB.comptesList.some(c => c.nom === found.compte)) return found.compte;
+  return DB.comptesList[0] ? DB.comptesList[0].nom : 'Caisse Espèces';
 }
 
 function showToast(msg) {
@@ -1105,10 +1533,18 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._tt);
-  window._tt = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  window._tt = setTimeout(() => { t.style.display = 'none'; }, 3000);
 }
 
-// Drawer mobile
+// Calcul mensualité emprunt (annuité constante)
+function calcMensualite(principal, tauxAnnuelPct, dureeMois) {
+  if (!principal || !dureeMois || dureeMois <= 0) return 0;
+  const r = (tauxAnnuelPct || 0) / 100 / 12;
+  if (r === 0) return principal / dureeMois;
+  return principal * (r * Math.pow(1 + r, dureeMois)) / (Math.pow(1 + r, dureeMois) - 1);
+}
+
+// Navigation Drawer Mobile
 const sidebar = document.getElementById('sidebar');
 const backdrop = document.getElementById('backdrop');
 const closeMenu = () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); document.body.style.overflow = ''; };
@@ -1119,26 +1555,40 @@ document.querySelectorAll('.nav-item[href^="#"], .m-chip').forEach(el => {
   el.onclick = () => { document.querySelectorAll('.nav-item, .m-chip').forEach(n => n.classList.remove('active')); el.classList.add('active'); closeMenu(); };
 });
 
-// Entry tabs
-document.querySelectorAll('.entry-tab').forEach(btn => {
+// Onglets Saisie (#sec-saisie)
+document.querySelectorAll('[data-pane]').forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll('.entry-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.entry-pane').forEach(p => p.classList.remove('active'));
+    const parent = btn.closest('.card');
+    parent.querySelectorAll('[data-pane]').forEach(b => b.classList.remove('active'));
+    parent.querySelectorAll('.entry-pane').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(btn.dataset.pane).classList.add('active');
   };
 });
 
-// Default dates = today
+// Onglets Paramètres (#sec-parametres)
+document.querySelectorAll('[data-ppane]').forEach(btn => {
+  btn.onclick = () => {
+    const parent = btn.closest('.card');
+    parent.querySelectorAll('[data-ppane]').forEach(b => b.classList.remove('active'));
+    parent.querySelectorAll('.entry-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.ppane).classList.add('active');
+  };
+});
+
+// Dates par défaut
 const todayStr = new Date().toISOString().slice(0, 10);
-['v_date','a_date','rf_date','ab_date','ra_date','c_date','tm_date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = todayStr; });
+['a_date','rf_date','ab_date','ra_date','c_date','c_ech','tm_date','pr_debut','rp_date'].forEach(id => {
+  const el = document.getElementById(id); if (el) el.value = todayStr;
+});
 const echDef = new Date(Date.now() + 30*86400000).toISOString().slice(0, 10);
 const echAssurDef = new Date(Date.now() + 60*86400000).toISOString().slice(0, 10);
 document.getElementById('a_ech').value = echDef;
 document.getElementById('ab_ech').value = echAssurDef;
 
-// Populate Month selects
-const curMonthIdx = new Date().getMonth(); // 0..11
+// Sélecteurs de période
+const curMonthIdx = new Date().getMonth();
 const monthSelect = document.getElementById('monthSelect');
 const quarterSelect = document.getElementById('quarterSelect');
 const yearSelect = document.getElementById('yearSelect');
@@ -1146,12 +1596,14 @@ const filterMode = document.getElementById('filterMode');
 const customRangeBox = document.getElementById('customRangeBox');
 const stMois = document.getElementById('st_mois');
 const cPeriode = document.getElementById('c_periode');
+const rpPeriode = document.getElementById('rp_periode');
 yearSelect.value = String(new Date().getFullYear());
 document.getElementById('fltStart').value = new Date().getFullYear() + '-01-01';
 document.getElementById('fltEnd').value = todayStr;
 
 MOIS_FR.forEach((m, i) => {
-  [monthSelect, stMois, cPeriode].forEach(sel => {
+  [monthSelect, stMois, cPeriode, rpPeriode].forEach(sel => {
+    if (!sel) return;
     const o = document.createElement('option');
     o.value = i + 1;
     o.textContent = m;
@@ -1170,34 +1622,42 @@ filterMode.onchange = () => {
 };
 [quarterSelect, yearSelect, document.getElementById('fltStart'), document.getElementById('fltEnd')].forEach(el => { el.onchange = renderAll; });
 
-// Sous-catégories dynamiques conformes Section 8
-const SUB_CATS = {
-  'Charges de personnel': ['Salaires', 'Primes', 'Charges sociales', 'Indemnités'],
-  'Charges immobilières': ['Loyer', 'Entretien des locaux', 'Réparations'],
-  'Charges courantes': ['Électricité', 'Eau', 'Internet', 'Téléphone', 'Carburant', 'Fournitures de bureau', 'Fournitures d\'entretien', 'Emballages', 'Transport', 'Maintenance', 'Assurances', 'Honoraires', 'Publicité', 'Formation'],
-  'Charges financières': ['Intérêts d\'emprunts', 'Frais bancaires', 'Autres frais financiers'],
-  'Obligations fiscales': ['Impôts', 'Taxes', 'Autres contributions'],
-  'Dotations aux amortissements': ['Amortissements matériel & aménagements'],
-  'Impôt sur le résultat': ['Acompte IS / IMF'],
-};
+// =========================================================
+// SYNCHRONISATION 100% DYNAMIQUE DES FORMULAIRES & LISTES
+// =========================================================
 function updateSubCats() {
   const cat = document.getElementById('c_cat').value;
-  const list = SUB_CATS[cat] || ['Autre'];
-  document.getElementById('c_sub').innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
+  const list = DB.subCats[cat] || ['Autre'];
+  const sel = document.getElementById('c_sub');
+  const prev = sel.value;
+  sel.innerHTML = list.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if (prev && list.includes(prev)) sel.value = prev;
 }
 document.getElementById('c_cat').onchange = updateSubCats;
-updateSubCats();
-document.getElementById('c_ech').value = todayStr;
 
-// Live preview on daily sales form
+function fillSelect(id, options, withEmptyLabel = null) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  const prev = sel.value;
+  let html = withEmptyLabel !== null ? `<option value="">${esc(withEmptyLabel)}</option>` : '';
+  html += options.map(opt => {
+    const val = typeof opt === 'string' ? opt : opt.val;
+    const lbl = typeof opt === 'string' ? opt : opt.lbl;
+    return `<option value="${esc(val)}">${esc(lbl)}</option>`;
+  }).join('');
+  sel.innerHTML = html;
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
 function updateSalesPreview() {
-  const comp = nVal('v_especes') + nVal('v_tmoney') + nVal('v_flooz') + nVal('v_autres');
-  const ass = nVal('v_inam') + nVal('v_amu') + nVal('v_sunu') + nVal('v_gras') + nVal('v_armee') + nVal('v_aed') + nVal('v_cde');
+  let comp = 0, ass = 0;
+  document.querySelectorAll('#salesEncInputs input[data-mode]').forEach(inp => { comp += Math.max(0, parseFloat(inp.value) || 0); });
+  document.querySelectorAll('#salesAssurInputs input[data-org]').forEach(inp => { ass += Math.max(0, parseFloat(inp.value) || 0); });
   const tot = comp + ass;
   const tva = nVal('v_tva') / 100;
   const ht = tot / (1 + tva);
   const logEl = document.getElementById('v_logiciel');
-  const ec = logEl.value === '' ? 0 : (tot - nVal('v_logiciel'));
+  const ec = (!logEl || logEl.value === '') ? 0 : (tot - nVal('v_logiciel'));
   document.getElementById('pv_comptant').textContent = F(comp);
   document.getElementById('pv_assur').textContent = F(ass);
   document.getElementById('pv_pct_c').textContent = tot > 0 ? P(comp / tot) : '0%';
@@ -1208,67 +1668,165 @@ function updateSalesPreview() {
   ecEl.textContent = F(ec);
   ecEl.style.color = ec === 0 ? '#064E3B' : '#DC2626';
 }
-['v_especes','v_tmoney','v_flooz','v_autres','v_inam','v_amu','v_sunu','v_gras','v_armee','v_aed','v_cde','v_tva','v_logiciel'].forEach(id => {
-  document.getElementById(id).oninput = updateSalesPreview;
-});
 
-// FORM 1 : Ventes du jour
+function syncDynamicUI() {
+  // Branding & paramètres généraux
+  document.title = `${DB.config.nomOfficine} — Pilotage Financier`;
+  document.getElementById('sidebarBrandName').textContent = DB.config.nomOfficine;
+  document.getElementById('sidebarBrandSub').textContent = `Pilotage Financier • ${DB.config.villePays}`;
+  document.getElementById('topbarTitle').textContent = `${DB.config.nomOfficine} — Contrôle de Gestion`;
+  document.getElementById('topbarSub').textContent = `Système complémentaire au logiciel de pharmacie • ${DB.config.referentiel} • ${DB.config.devise}`;
+  document.getElementById('navAssurLabel').textContent = `Assurances (${DB.assurancesList.length})`;
+
+  // Formulaire Ventes du jour : Moyens directs dynamiques
+  const prevDate = (document.getElementById('v_date') && document.getElementById('v_date').value) || todayStr;
+  const prevLog = (document.getElementById('v_logiciel') && document.getElementById('v_logiciel').value) || '';
+  const prevTva = (document.getElementById('v_tva') && document.getElementById('v_tva').value !== '') ? document.getElementById('v_tva').value : DB.config.tvaDefaut;
+  const savedEnc = {};
+  document.querySelectorAll('#salesEncInputs input[data-mode]').forEach(i => { savedEnc[i.dataset.mode] = i.value; });
+  const savedAss = {};
+  document.querySelectorAll('#salesAssurInputs input[data-org]').forEach(i => { savedAss[i.dataset.org] = i.value; });
+
+  const directModes = DB.modesPaiement.filter(m => m.direct);
+  document.getElementById('salesEncInputs').innerHTML =
+    `<div class="field"><label>Date du jour *</label><input type="date" id="v_date" required value="${esc(prevDate)}"></div>` +
+    directModes.map(m => `<div class="field"><label>${esc(m.nom)} (${esc(DB.config.devise)})</label><input type="number" data-mode="${esc(m.nom)}" min="0" step="100" placeholder="0" value="${esc(savedEnc[m.nom] || '')}"></div>`).join('') +
+    `<div class="field"><label>CA Total Logiciel (contrôle)</label><input type="number" id="v_logiciel" min="0" step="100" placeholder="Pour rapprochement" value="${esc(prevLog)}"></div>` +
+    `<div class="field"><label>Taux TVA applicable (%)</label><input type="number" id="v_tva" min="0" max="30" step="0.5" value="${esc(prevTva)}"></div>`;
+
+  document.getElementById('salesAssurInputs').innerHTML = DB.assurancesList.map(a =>
+    `<div class="field"><label>${esc(a.nom)} (${esc(DB.config.devise)})</label><input type="number" data-org="${esc(a.nom)}" min="0" step="100" placeholder="0" value="${esc(savedAss[a.nom] || '')}"></div>`
+  ).join('');
+
+  document.querySelectorAll('#salesEncInputs input, #salesAssurInputs input').forEach(el => { el.oninput = updateSalesPreview; });
+  updateSalesPreview();
+
+  // Soldes initiaux assurances
+  document.getElementById('assurInitInputs').innerHTML = DB.assurancesList.map(a =>
+    `<div class="field"><label>${esc(a.nom)} (Init.)</label><input type="number" data-ainit="${esc(a.nom)}" min="0" step="1000" value="${a.init || ''}" placeholder="0"></div>`
+  ).join('');
+
+  // Soldes initiaux trésorerie + seuil
+  document.getElementById('tresoInitInputs').innerHTML =
+    DB.comptesList.map(c => `<div class="field"><label>${esc(c.nom)} (Initial)</label><input type="number" data-tinit="${esc(c.nom)}" min="0" step="1000" value="${c.init || ''}" placeholder="0"></div>`).join('') +
+    `<div class="field"><label>Seuil alerte trésorerie min.</label><input type="number" id="ti_seuil" min="0" step="100000" value="${DB.config.tresoSeuil || 0}"></div>`;
+
+  // Listes déroulantes dynamiques partout
+  const fournNames = DB.fournisseursMeta.map(f => f.nom);
+  const assurOpts = DB.assurancesList.map(a => ({ val: a.nom, lbl: `${a.nom} (${a.delai}j)` }));
+  const assurNames = DB.assurancesList.map(a => a.nom);
+  const modeNames = DB.modesPaiement.map(m => m.nom);
+  const compteNames = DB.comptesList.map(c => c.nom);
+
+  fillSelect('a_fourn', fournNames);
+  fillSelect('rf_fourn', fournNames);
+  fillSelect('ab_org', assurOpts);
+  fillSelect('ra_org', assurNames);
+  fillSelect('rf_mode', modeNames);
+  fillSelect('ra_mode', modeNames);
+  fillSelect('c_mode', modeNames);
+  fillSelect('rp_mode', modeNames);
+  fillSelect('rf_compte', compteNames);
+  fillSelect('ra_compte', compteNames);
+  fillSelect('c_compte', compteNames);
+  fillSelect('pr_compte', compteNames);
+  fillSelect('rp_compte', compteNames);
+  fillSelect('pm_compte', compteNames);
+  fillSelect('tm_out', compteNames, '— Aucun —');
+  fillSelect('tm_in', compteNames, '— Aucun —');
+
+  // Liste des prêts pour le formulaire de remboursement
+  const pretOpts = DB.prets.map(p => ({ val: String(p.id), lbl: `${p.ref} — ${p.banque} (${p.objet})` }));
+  fillSelect('rp_pret', pretOpts, pretOpts.length ? null : '— Aucun prêt enregistré —');
+
+  // Catégories de charges
+  const catNames = Object.keys(DB.subCats);
+  fillSelect('c_cat', catNames);
+  fillSelect('ps_cat', catNames);
+  updateSubCats();
+
+  // Synchroniser les champs Paramètres Généraux & Part Fixe
+  document.getElementById('pg_nom').value = DB.config.nomOfficine;
+  document.getElementById('pg_ville').value = DB.config.villePays;
+  document.getElementById('pg_devise').value = DB.config.devise;
+  document.getElementById('pg_ref').value = DB.config.referentiel;
+  document.getElementById('pg_tva').value = DB.config.tvaDefaut;
+  document.getElementById('pg_partfixe').value = DB.config.partFixe;
+  document.getElementById('pg_objmarge').value = DB.config.objectifMarge;
+  document.getElementById('pg_seuil').value = DB.config.tresoSeuil;
+  const pfEl = document.getElementById('partFixeInput');
+  if (pfEl && document.activeElement !== pfEl) pfEl.value = DB.config.partFixe;
+}
+
+// Prévisualisations Prêts Bancaires
+function updatePretPreview() {
+  const m = nVal('pr_montant'), t = nVal('pr_taux'), d = nVal('pr_duree');
+  const mensCustom = nVal('pr_mens');
+  const mens = mensCustom > 0 ? mensCustom : calcMensualite(m, t, d);
+  const tot = mens * d;
+  const ints = Math.max(0, tot - m);
+  document.getElementById('pv_pr_mens').textContent = F(mens);
+  document.getElementById('pv_pr_int').textContent = F(ints);
+  document.getElementById('pv_pr_tot').textContent = F(tot);
+}
+['pr_montant','pr_taux','pr_duree','pr_mens'].forEach(id => { document.getElementById(id).oninput = updatePretPreview; });
+
+function updateRembPreview() {
+  const cap = nVal('rp_capital'), intr = nVal('rp_interets'), fr = nVal('rp_frais');
+  document.getElementById('pv_rp_tot').textContent = F(cap + intr + fr);
+  document.getElementById('pv_rp_cap').textContent = F(cap);
+  document.getElementById('pv_rp_fin').textContent = F(intr + fr);
+}
+['rp_capital','rp_interets','rp_frais'].forEach(id => { document.getElementById(id).oninput = updateRembPreview; });
+
+// =========================================================
+// SOUMISSION DES FORMULAIRES OPÉRATIONNELS
+// =========================================================
 document.getElementById('pane-vente').onsubmit = e => {
   e.preventDefault();
-  const row = {
-    id: Date.now(),
-    date: document.getElementById('v_date').value,
-    especes: nVal('v_especes'), tmoney: nVal('v_tmoney'), flooz: nVal('v_flooz'), autres: nVal('v_autres'),
-    inam: nVal('v_inam'), amu: nVal('v_amu'), sunu: nVal('v_sunu'), gras: nVal('v_gras'), armee: nVal('v_armee'), aed: nVal('v_aed'), cde: nVal('v_cde'),
+  const encaissements = {}, assurances = {};
+  let total = 0;
+  document.querySelectorAll('#salesEncInputs input[data-mode]').forEach(inp => {
+    const v = Math.max(0, parseFloat(inp.value) || 0);
+    if (v > 0) { encaissements[inp.dataset.mode] = v; total += v; }
+  });
+  document.querySelectorAll('#salesAssurInputs input[data-org]').forEach(inp => {
+    const v = Math.max(0, parseFloat(inp.value) || 0);
+    if (v > 0) { assurances[inp.dataset.org] = v; total += v; }
+  });
+  if (total <= 0) { showToast('Veuillez saisir au moins un montant supérieur à 0.'); return; }
+  const dt = document.getElementById('v_date').value;
+  const logEl = document.getElementById('v_logiciel');
+  DB.ventes.push({
+    id: Date.now(), date: dt, encaissements, assurances,
     tva: nVal('v_tva') / 100,
-    logiciel: document.getElementById('v_logiciel').value === '' ? null : nVal('v_logiciel')
-  };
-  if (row.especes + row.tmoney + row.flooz + row.autres + row.inam + row.amu + row.sunu + row.gras + row.armee + row.aed + row.cde <= 0) {
-    showToast('Veuillez saisir au moins un montant supérieur à 0 FCFA.'); return;
-  }
-  DB.ventes.push(row);
+    logiciel: logEl.value === '' ? null : nVal('v_logiciel')
+  });
   saveDB();
-  e.target.reset();
-  document.getElementById('v_date').value = todayStr;
+  document.querySelectorAll('#salesEncInputs input[data-mode], #salesAssurInputs input[data-org]').forEach(i => { i.value = ''; });
+  if (logEl) logEl.value = '';
   updateSalesPreview();
-  const m = parseInt(row.date.split('-')[1]);
+  const m = monthOf(dt);
   if (m >= 1 && m <= 12) monthSelect.value = m;
   renderAll();
-  showToast('✓ Ventes du ' + row.date + ' enregistrées !');
+  showToast('✓ Ventes du ' + dt + ' enregistrées !');
 };
-
-// Liste extensible des fournisseurs (UBIPHARM, UNIPHART, TEDIS, SOTOMED, CPA + ajout dynamique)
-function populateFournSelects() {
-  if (!DB.fournisseursList || DB.fournisseursList.length === 0) {
-    DB.fournisseursList = ['UBIPHARM', 'UNIPHART', 'TEDIS', 'SOTOMED', 'CPA'];
-  }
-  ['a_fourn', 'rf_fourn'].forEach(id => {
-    const sel = document.getElementById(id);
-    const cur = sel.value;
-    sel.innerHTML = DB.fournisseursList.map(f => `<option value="${f}">${f}</option>`).join('');
-    if (cur && DB.fournisseursList.includes(cur)) sel.value = cur;
-  });
-}
-populateFournSelects();
 
 document.getElementById('btnAddFourn').onclick = () => {
   const nf = document.getElementById('a_new_fourn').value.trim().toUpperCase();
   if (!nf) return;
-  if (!DB.fournisseursList.includes(nf)) {
-    DB.fournisseursList.push(nf);
-    saveDB(); populateFournSelects();
+  if (!DB.fournisseursMeta.some(f => f.nom === nf)) {
+    DB.fournisseursMeta.push({ nom: nf, cat: 'Petit fournisseur', delai: 30, init: 0 });
+    saveDB(); syncDynamicUI();
   }
   document.getElementById('a_fourn').value = nf;
   document.getElementById('a_new_fourn').value = '';
-  showToast('✓ Fournisseur « ' + nf + ' » ajouté à la liste !');
+  renderAll();
+  showToast('✓ Fournisseur « ' + nf + ' » ajouté !');
 };
 
-// Calcul en direct du Montant Net de la facture fournisseur
 function updateAchatPreview() {
-  const ttc = nVal('a_ttc');
-  const rem = nVal('a_remise');
-  const fr = nVal('a_frais');
-  document.getElementById('pv_achat_net').textContent = F(Math.max(0, ttc - rem + fr));
+  document.getElementById('pv_achat_net').textContent = F(Math.max(0, nVal('a_ttc') - nVal('a_remise') + nVal('a_frais')));
 }
 document.getElementById('a_ht').oninput = () => {
   if (!document.getElementById('a_ttc').value) document.getElementById('a_ttc').value = document.getElementById('a_ht').value;
@@ -1276,66 +1834,44 @@ document.getElementById('a_ht').oninput = () => {
 };
 ['a_ttc','a_remise','a_frais'].forEach(id => { document.getElementById(id).oninput = updateAchatPreview; });
 
-// FORM 2 : Achat Fournisseur
 document.getElementById('pane-achat').onsubmit = e => {
   e.preventDefault();
-  const ht = nVal('a_ht');
-  const ttc = nVal('a_ttc') || ht;
-  const remise = nVal('a_remise');
-  const frais = nVal('a_frais');
-  const net = Math.max(0, ttc - remise + frais);
+  const ht = nVal('a_ht'), ttc = nVal('a_ttc') || ht, remise = nVal('a_remise'), frais = nVal('a_frais');
   DB.achats.push({
-    id: Date.now(),
-    date: document.getElementById('a_date').value,
-    fourn: document.getElementById('a_fourn').value,
-    num: document.getElementById('a_num').value.trim(),
-    ht, ttc, remise, frais, montant: net,
-    ech: document.getElementById('a_ech').value,
-    obs: document.getElementById('a_obs').value.trim()
+    id: Date.now(), date: document.getElementById('a_date').value,
+    fourn: document.getElementById('a_fourn').value, num: document.getElementById('a_num').value.trim(),
+    ht, ttc, remise, frais, montant: Math.max(0, ttc - remise + frais),
+    ech: document.getElementById('a_ech').value, obs: document.getElementById('a_obs').value.trim()
   });
-  saveDB();
-  e.target.reset();
+  saveDB(); e.target.reset();
   document.getElementById('a_date').value = todayStr;
   document.getElementById('a_ech').value = echDef;
-  updateAchatPreview();
-  renderAll();
+  updateAchatPreview(); renderAll();
   showToast('✓ Facture fournisseur enregistrée !');
 };
 
-// FORM 3 : Règlement Fournisseur
 document.getElementById('pane-regl-f').onsubmit = e => {
   e.preventDefault();
   DB.reglFourn.push({
-    id: Date.now(),
-    date: document.getElementById('rf_date').value,
-    fourn: document.getElementById('rf_fourn').value,
-    num: document.getElementById('rf_num').value.trim(),
-    montant: nVal('rf_montant'),
-    mode: document.getElementById('rf_mode').value,
-    compte: document.getElementById('rf_compte').value,
-    ref: document.getElementById('rf_ref').value.trim()
+    id: Date.now(), date: document.getElementById('rf_date').value,
+    fourn: document.getElementById('rf_fourn').value, num: document.getElementById('rf_num').value.trim(),
+    montant: nVal('rf_montant'), mode: document.getElementById('rf_mode').value,
+    compte: document.getElementById('rf_compte').value, ref: document.getElementById('rf_ref').value.trim()
   });
-  saveDB();
-  e.target.reset();
+  saveDB(); e.target.reset();
   document.getElementById('rf_date').value = todayStr;
-  renderAll();
-  showToast('✓ Règlement fournisseur enregistré !');
+  renderAll(); showToast('✓ Règlement fournisseur enregistré !');
 };
 
-// FORM 4A : Bordereau Assurance
 document.getElementById('form-assur-bord').onsubmit = e => {
   e.preventDefault();
   const seq = (DB.assurBords.length + 1).toString().padStart(3, '0');
   const yr = (document.getElementById('ab_date').value || todayStr).slice(0, 4);
   DB.assurBords.push({
-    id: Date.now(),
-    uid: `BRD-${yr}-${seq}`,
-    date: document.getElementById('ab_date').value,
-    org: document.getElementById('ab_org').value,
-    num: document.getElementById('ab_num').value.trim(),
-    montant: nVal('ab_montant'),
-    ech: document.getElementById('ab_ech').value,
-    rejet: nVal('ab_rejet'),
+    id: Date.now(), uid: `BRD-${yr}-${seq}`,
+    date: document.getElementById('ab_date').value, org: document.getElementById('ab_org').value,
+    num: document.getElementById('ab_num').value.trim(), montant: nVal('ab_montant'),
+    ech: document.getElementById('ab_ech').value, rejet: nVal('ab_rejet'),
     ajust: parseFloat(document.getElementById('ab_ajust').value) || 0
   });
   saveDB(); e.target.reset();
@@ -1344,16 +1880,12 @@ document.getElementById('form-assur-bord').onsubmit = e => {
   renderAll(); showToast('✓ Bordereau assurance enregistré !');
 };
 
-// FORM 4B : Règlement Assurance
 document.getElementById('form-assur-regl').onsubmit = e => {
   e.preventDefault();
   DB.reglAssur.push({
-    id: Date.now(),
-    date: document.getElementById('ra_date').value,
-    org: document.getElementById('ra_org').value,
-    bord: document.getElementById('ra_bord').value.trim(),
-    montant: nVal('ra_montant'),
-    mode: document.getElementById('ra_mode').value,
+    id: Date.now(), date: document.getElementById('ra_date').value,
+    org: document.getElementById('ra_org').value, bord: document.getElementById('ra_bord').value.trim(),
+    montant: nVal('ra_montant'), mode: document.getElementById('ra_mode').value,
     compte: document.getElementById('ra_compte').value
   });
   saveDB(); e.target.reset();
@@ -1361,17 +1893,15 @@ document.getElementById('form-assur-regl').onsubmit = e => {
   renderAll(); showToast('✓ Règlement assurance rattaché et enregistré !');
 };
 
-// FORM 4C : Soldes initiaux assurances
 document.getElementById('form-assur-init').onsubmit = e => {
   e.preventDefault();
-  DB.assurInit = {
-    INAM: nVal('ai_INAM'), AMU: nVal('ai_AMU'), SUNU: nVal('ai_SUNU'),
-    'GRAS SAVOYE': nVal('ai_GRAS'), ARMEE: nVal('ai_ARMEE'), AED: nVal('ai_AED'), CDE: nVal('ai_CDE')
-  };
-  saveDB(); renderAll(); showToast('✓ Soldes initiaux des 7 assurances enregistrés !');
+  document.querySelectorAll('#assurInitInputs input[data-ainit]').forEach(inp => {
+    const a = DB.assurancesList.find(x => x.nom === inp.dataset.ainit);
+    if (a) a.init = Math.max(0, parseFloat(inp.value) || 0);
+  });
+  saveDB(); renderAll(); showToast('✓ Soldes initiaux des assurances enregistrés !');
 };
 
-// FORM 5 : Charge (Section 8 complète)
 document.getElementById('pane-charge').onsubmit = e => {
   e.preventDefault();
   const cat = document.getElementById('c_cat').value;
@@ -1380,92 +1910,297 @@ document.getElementById('pane-charge').onsubmit = e => {
   const pRaw = document.getElementById('c_paye').value;
   const paye = cat === 'Dotations aux amortissements' ? 0 : (pRaw === '' ? mt : nVal('c_paye'));
   DB.charges.push({
-    id: Date.now(),
-    date: document.getElementById('c_date').value,
+    id: Date.now(), date: document.getElementById('c_date').value,
     periode: parseInt(document.getElementById('c_periode').value, 10),
     cat, sub, lib: document.getElementById('c_lib').value.trim(),
-    montant: mt,
-    ech: document.getElementById('c_ech').value,
-    paye,
-    mode: document.getElementById('c_mode').value,
-    compte: document.getElementById('c_compte').value,
-    obs: document.getElementById('c_obs').value.trim()
+    montant: mt, ech: document.getElementById('c_ech').value,
+    paye, mode: document.getElementById('c_mode').value,
+    compte: document.getElementById('c_compte').value, obs: document.getElementById('c_obs').value.trim()
   });
-  saveDB();
-  e.target.reset();
+  saveDB(); e.target.reset();
   document.getElementById('c_date').value = todayStr;
   document.getElementById('c_ech').value = todayStr;
-  updateSubCats();
-  renderAll();
-  showToast('✓ Charge d\'exploitation enregistrée !');
+  updateSubCats(); renderAll();
+  showToast("✓ Charge d'exploitation enregistrée !");
 };
 
-// FORM 6A : Stocks (Section 9 complète)
+// PRÊTS BANCAIRES : Création & Remboursement
+document.getElementById('form-new-pret').onsubmit = e => {
+  e.preventDefault();
+  const seq = (DB.prets.length + 1).toString().padStart(2, '0');
+  const yr = (document.getElementById('pr_debut').value || todayStr).slice(0, 4);
+  const montant = nVal('pr_montant');
+  const taux = nVal('pr_taux');
+  const duree = Math.max(1, parseInt(document.getElementById('pr_duree').value, 10) || 12);
+  const mens = nVal('pr_mens') > 0 ? nVal('pr_mens') : Math.round(calcMensualite(montant, taux, duree));
+  DB.prets.push({
+    id: Date.now(),
+    ref: document.getElementById('pr_ref').value.trim() || `PRET-${yr}-${seq}`,
+    banque: document.getElementById('pr_banque').value.trim(),
+    objet: document.getElementById('pr_objet').value.trim(),
+    montant, taux, duree, mensualite: mens,
+    dateDebut: document.getElementById('pr_debut').value,
+    echeanceJour: Math.min(28, Math.max(1, parseInt(document.getElementById('pr_jour').value, 10) || 25)),
+    capitalRepris: nVal('pr_deja'),
+    compteCredit: document.getElementById('pr_compte').value,
+    creditTreso: document.getElementById('pr_credit_treso').checked
+  });
+  saveDB(); e.target.reset();
+  document.getElementById('pr_debut').value = todayStr;
+  document.getElementById('pr_taux').value = '8.5';
+  document.getElementById('pr_duree').value = '36';
+  document.getElementById('pr_jour').value = '25';
+  updatePretPreview(); syncDynamicUI(); renderAll();
+  showToast('✓ Prêt bancaire ajouté au portefeuille !');
+};
+
+document.getElementById('form-remb-pret').onsubmit = e => {
+  e.preventDefault();
+  const pretId = document.getElementById('rp_pret').value;
+  if (!pretId) { showToast("Veuillez d'abord créer un prêt bancaire."); return; }
+  const cap = nVal('rp_capital'), intr = nVal('rp_interets'), fr = nVal('rp_frais');
+  if (cap + intr + fr <= 0) { showToast('Saisissez au moins un montant (capital, intérêts ou frais).'); return; }
+  DB.remboursementsPrets.push({
+    id: Date.now(), pretId: Number(pretId),
+    date: document.getElementById('rp_date').value,
+    periode: parseInt(document.getElementById('rp_periode').value, 10),
+    capital: cap, interets: intr, frais: fr,
+    mode: document.getElementById('rp_mode').value,
+    compte: document.getElementById('rp_compte').value,
+    ref: document.getElementById('rp_ref').value.trim()
+  });
+  saveDB(); e.target.reset();
+  document.getElementById('rp_date').value = todayStr;
+  updateRembPreview(); renderAll();
+  showToast('✓ Échéance enregistrée (Capital hors charges • Intérêts en Charges financières) !');
+};
+
 document.getElementById('form-stock').onsubmit = e => {
   e.preventDefault();
   const m = document.getElementById('st_mois').value;
   const optNum = id => document.getElementById(id).value === '' ? null : parseFloat(document.getElementById(id).value);
   DB.stocks[m] = {
-    init: optNum('st_init'),
-    final: optNum('st_final'),
-    frais: nVal('st_frais'),
-    ajust: parseFloat(document.getElementById('st_ajust').value) || 0,
-    deprec: nVal('st_deprec'),
-    cmvDirect: optNum('st_cmv_direct')
+    init: optNum('st_init'), final: optNum('st_final'),
+    frais: nVal('st_frais'), ajust: parseFloat(document.getElementById('st_ajust').value) || 0,
+    deprec: nVal('st_deprec'), cmvDirect: optNum('st_cmv_direct')
   };
-  saveDB();
-  renderAll();
-  showToast('✓ Valorisation des stocks de ' + MOIS_FR[m-1] + ' enregistrée !');
+  saveDB(); renderAll(); showToast('✓ Valorisation des stocks de ' + MOIS_FR[m-1] + ' enregistrée !');
 };
 
-// FORM 6B : Soldes initiaux & seuil trésorerie
 document.getElementById('form-init-treso').onsubmit = e => {
   e.preventDefault();
-  DB.tresoInit['Caisse Espèces'] = nVal('ti_caisse');
-  DB.tresoInit['Compte TMoney'] = nVal('ti_tmoney');
-  DB.tresoInit['Compte Flooz'] = nVal('ti_flooz');
-  DB.tresoInit['Banque Principale'] = nVal('ti_banque');
-  DB.tresoInit['Autres Disponibilités'] = nVal('ti_autres');
-  DB.tresoSeuil = nVal('ti_seuil');
-  saveDB();
-  renderAll();
+  document.querySelectorAll('#tresoInitInputs input[data-tinit]').forEach(inp => {
+    const c = DB.comptesList.find(x => x.nom === inp.dataset.tinit);
+    if (c) c.init = Math.max(0, parseFloat(inp.value) || 0);
+  });
+  DB.config.tresoSeuil = nVal('ti_seuil');
+  saveDB(); syncDynamicUI(); renderAll();
   showToast('✓ Soldes initiaux et seuil de trésorerie mis à jour !');
 };
 
-// FORM 6C : Transferts internes & mouvements divers trésorerie
 document.getElementById('form-treso-mvt').onsubmit = e => {
   e.preventDefault();
   const type = document.getElementById('tm_type').value;
-  const outC = document.getElementById('tm_out').value;
-  const inC = document.getElementById('tm_in').value;
+  const outC = document.getElementById('tm_out').value, inC = document.getElementById('tm_in').value;
   if (type === 'Transfert interne' && (!outC || !inC || outC === inC)) {
     showToast('Pour un transfert interne, choisissez deux comptes différents (Sortant et Entrant).'); return;
   }
-  DB.tresoMvts = DB.tresoMvts || [];
   DB.tresoMvts.push({
-    id: Date.now(),
-    date: document.getElementById('tm_date').value,
+    id: Date.now(), date: document.getElementById('tm_date').value,
     type, outCompte: outC, inCompte: inC,
-    montant: nVal('tm_montant'),
-    lib: document.getElementById('tm_lib').value.trim()
+    montant: nVal('tm_montant'), lib: document.getElementById('tm_lib').value.trim()
   });
   saveDB(); e.target.reset();
   document.getElementById('tm_date').value = todayStr;
   renderAll(); showToast('✓ Opération de trésorerie enregistrée !');
 };
 
-function setTresoReel(compte, val) {
+// =========================================================
+// SOUMISSION DES PARAMÈTRES & RÉFÉRENTIELS MODIFIABLES
+// =========================================================
+document.getElementById('form-param-assur').onsubmit = e => {
+  e.preventDefault();
+  const nom = document.getElementById('pa_nom').value.trim().toUpperCase();
+  if (!nom) return;
+  if (DB.assurancesList.some(a => a.nom === nom)) { showToast('Cette assurance existe déjà.'); return; }
+  DB.assurancesList.push({ nom, delai: nVal('pa_delai'), init: nVal('pa_init') });
+  saveDB(); e.target.reset(); document.getElementById('pa_delai').value = 60;
+  syncDynamicUI(); renderAll();
+  showToast(`✓ Assurance « ${nom} » ajoutée partout dans l'outil !`);
+};
+
+document.getElementById('form-param-fourn').onsubmit = e => {
+  e.preventDefault();
+  const nom = document.getElementById('pf_nom').value.trim().toUpperCase();
+  if (!nom) return;
+  if (DB.fournisseursMeta.some(f => f.nom === nom)) { showToast('Ce fournisseur existe déjà.'); return; }
+  DB.fournisseursMeta.push({ nom, cat: document.getElementById('pf_cat').value, delai: nVal('pf_delai'), init: nVal('pf_init') });
+  saveDB(); e.target.reset(); document.getElementById('pf_delai').value = 30;
+  syncDynamicUI(); renderAll();
+  showToast(`✓ Fournisseur « ${nom} » ajouté partout dans l'outil !`);
+};
+
+document.getElementById('form-param-mode').onsubmit = e => {
+  e.preventDefault();
+  const nom = document.getElementById('pm_nom').value.trim();
+  if (!nom) return;
+  if (DB.modesPaiement.some(m => m.nom.toLowerCase() === nom.toLowerCase())) { showToast('Ce moyen de paiement existe déjà.'); return; }
+  DB.modesPaiement.push({ nom, direct: document.getElementById('pm_direct').checked, compte: document.getElementById('pm_compte').value });
+  saveDB(); e.target.reset(); document.getElementById('pm_direct').checked = true;
+  syncDynamicUI(); renderAll();
+  showToast(`✓ Moyen de paiement « ${nom} » ajouté !`);
+};
+
+document.getElementById('form-param-compte').onsubmit = e => {
+  e.preventDefault();
+  const nom = document.getElementById('pc_nom').value.trim();
+  if (!nom) return;
+  if (DB.comptesList.some(c => c.nom.toLowerCase() === nom.toLowerCase())) { showToast('Ce compte existe déjà.'); return; }
+  DB.comptesList.push({ nom, type: document.getElementById('pc_type').value, init: nVal('pc_init') });
+  saveDB(); e.target.reset();
+  syncDynamicUI(); renderAll();
+  showToast(`✓ Compte de trésorerie « ${nom} » ajouté !`);
+};
+
+document.getElementById('form-param-subcat').onsubmit = e => {
+  e.preventDefault();
+  const cat = document.getElementById('ps_cat').value;
+  const nom = document.getElementById('ps_nom').value.trim();
+  if (!nom) return;
+  if (!DB.subCats[cat]) DB.subCats[cat] = [];
+  if (DB.subCats[cat].some(s => s.toLowerCase() === nom.toLowerCase())) { showToast('Cette sous-catégorie existe déjà.'); return; }
+  DB.subCats[cat].push(nom);
+  saveDB(); e.target.reset();
+  syncDynamicUI(); renderAll();
+  showToast(`✓ Sous-catégorie « ${nom} » ajoutée dans ${cat} !`);
+};
+
+document.getElementById('form-param-general').onsubmit = e => {
+  e.preventDefault();
+  DB.config.nomOfficine = document.getElementById('pg_nom').value.trim() || 'PHARMACIE RENAISSANCE';
+  DB.config.villePays = document.getElementById('pg_ville').value.trim() || 'Togo';
+  DB.config.devise = document.getElementById('pg_devise').value.trim() || 'FCFA';
+  DB.config.referentiel = document.getElementById('pg_ref').value.trim() || 'SYSCOHADA Révisé';
+  DB.config.tvaDefaut = nVal('pg_tva');
+  DB.config.partFixe = Math.min(100, Math.max(10, nVal('pg_partfixe') || 75));
+  DB.config.objectifMarge = nVal('pg_objmarge');
+  DB.config.tresoSeuil = nVal('pg_seuil');
+  saveDB(); syncDynamicUI(); renderAll();
+  showToast('✓ Paramètres généraux enregistrés et appliqués !');
+};
+
+// Actions d'édition inline des Paramètres
+function updAssur(idx, field, val) {
+  if (!DB.assurancesList[idx]) return;
+  DB.assurancesList[idx][field] = Math.max(0, parseFloat(val) || 0);
+  saveDB(); syncDynamicUI(); renderAll();
+}
+function delAssur(idx) {
+  if (DB.assurancesList.length <= 1) { showToast('Conservez au moins une assurance.'); return; }
+  const a = DB.assurancesList[idx];
+  if (!confirm(`Supprimer l'assurance « ${a.nom} » de la liste ?`)) return;
+  DB.assurancesList.splice(idx, 1); saveDB(); syncDynamicUI(); renderAll();
+}
+function updFourn(idx, field, val) {
+  if (!DB.fournisseursMeta[idx]) return;
+  DB.fournisseursMeta[idx][field] = field === 'cat' ? val : Math.max(0, parseFloat(val) || 0);
+  saveDB(); syncDynamicUI(); renderAll();
+}
+function delFourn(idx) {
+  if (DB.fournisseursMeta.length <= 1) { showToast('Conservez au moins un fournisseur.'); return; }
+  const f = DB.fournisseursMeta[idx];
+  if (!confirm(`Supprimer le fournisseur « ${f.nom} » de la liste ?`)) return;
+  DB.fournisseursMeta.splice(idx, 1); saveDB(); syncDynamicUI(); renderAll();
+}
+function updMode(idx, field, val) {
+  if (!DB.modesPaiement[idx]) return;
+  DB.modesPaiement[idx][field] = field === 'direct' ? Boolean(val) : val;
+  saveDB(); syncDynamicUI(); renderAll();
+}
+function delMode(idx) {
+  if (DB.modesPaiement.length <= 1) { showToast('Conservez au moins un moyen de paiement.'); return; }
+  const m = DB.modesPaiement[idx];
+  if (!confirm(`Supprimer le moyen de paiement « ${m.nom} » ?`)) return;
+  DB.modesPaiement.splice(idx, 1); saveDB(); syncDynamicUI(); renderAll();
+}
+function updCompte(idx, field, val) {
+  if (!DB.comptesList[idx]) return;
+  DB.comptesList[idx][field] = field === 'type' ? val : Math.max(0, parseFloat(val) || 0);
+  saveDB(); syncDynamicUI(); renderAll();
+}
+function delCompte(idx) {
+  if (DB.comptesList.length <= 1) { showToast('Conservez au moins un compte de trésorerie.'); return; }
+  const c = DB.comptesList[idx];
+  if (!confirm(`Supprimer le compte « ${c.nom} » ?`)) return;
+  DB.comptesList.splice(idx, 1); saveDB(); syncDynamicUI(); renderAll();
+}
+function delSubCatByIdx(catIdx, idx) {
+  const cat = Object.keys(DB.subCats)[catIdx];
+  if (!cat || !DB.subCats[cat] || DB.subCats[cat].length <= 1) { showToast('Conservez au moins une sous-catégorie.'); return; }
+  DB.subCats[cat].splice(idx, 1); saveDB(); syncDynamicUI(); renderAll();
+}
+
+function setTresoReelByIdx(idx, val) {
+  const compte = (window._tresoKeys || [])[idx];
+  if (!compte) return;
   DB.tresoReel = DB.tresoReel || {};
   DB.tresoReel[compte] = val === '' ? null : parseFloat(val);
   saveDB(); renderAll();
 }
 
-// Export / Import / Reset
+function delVente(id) { DB.ventes = DB.ventes.filter(x => x.id !== id); saveDB(); renderAll(); }
+function delAchat(id) { DB.achats = DB.achats.filter(x => x.id !== id); saveDB(); renderAll(); }
+function delBord(id) { DB.assurBords = DB.assurBords.filter(x => x.id !== id); saveDB(); renderAll(); }
+function delCharge(id) { DB.charges = DB.charges.filter(x => x.id !== id); saveDB(); renderAll(); }
+function delPret(id) {
+  if (!confirm('Supprimer ce prêt ainsi que son historique de remboursements ?')) return;
+  DB.prets = DB.prets.filter(x => x.id !== id);
+  DB.remboursementsPrets = DB.remboursementsPrets.filter(r => r.pretId !== id);
+  saveDB(); syncDynamicUI(); renderAll();
+}
+function delRembPret(id) { DB.remboursementsPrets = DB.remboursementsPrets.filter(x => x.id !== id); saveDB(); renderAll(); }
+
+// Modal Tableau d'amortissement prévisionnel
+function showAmort(pretId) {
+  const p = DB.prets.find(x => x.id === pretId);
+  if (!p) return;
+  const r = (p.taux || 0) / 100 / 12;
+  const mens = p.mensualite || calcMensualite(p.montant, p.taux, p.duree);
+  let bal = p.montant, totInt = 0, totCap = 0;
+  let rows = '';
+  const startDt = p.dateDebut ? new Date(p.dateDebut) : new Date();
+  for (let i = 1; i <= p.duree; i++) {
+    const dt = new Date(startDt.getFullYear(), startDt.getMonth() + i, p.echeanceJour || 25);
+    const inter = bal * r;
+    const cap = i === p.duree ? bal : Math.min(bal, Math.max(0, mens - inter));
+    const fin = Math.max(0, bal - cap);
+    totInt += inter; totCap += cap;
+    rows += `<tr><td>M${i}</td><td>${dt.toISOString().slice(0,10)}</td><td class="num">${F(bal)}</td><td class="num">${F(cap + inter)}</td><td class="num" style="color:#D97706;">${F(inter)}</td><td class="num" style="color:#059669;">${F(cap)}</td><td class="num"><strong>${F(fin)}</strong></td></tr>`;
+    bal = fin;
+    if (bal <= 0) break;
+  }
+  document.getElementById('amortModalTitle').textContent = `ÉCHÉANCIER — ${p.ref} (${p.banque})`;
+  document.getElementById('amortModalSub').textContent = `${p.objet} • ${F(p.montant)} à ${p.taux}% sur ${p.duree} mois • Mensualité : ${F(mens)}`;
+  document.getElementById('amortContent').innerHTML = `
+    <div class="rpt-box" style="margin-top:0;margin-bottom:14px;">
+      <strong>Total Capital :</strong> ${F(totCap)} &nbsp;|&nbsp; <strong>Total Intérêts prévus :</strong> ${F(totInt)} &nbsp;|&nbsp; <strong>Coût Total :</strong> ${F(totCap + totInt)}
+    </div>
+    <div class="tbl-wrap">
+      <table class="rpt-tbl">
+        <thead><tr><th>N°</th><th>Date Est.</th><th class="num">Capital Début</th><th class="num">Mensualité</th><th class="num">Part Intérêts</th><th class="num">Part Capital</th><th class="num">Capital Fin</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  document.getElementById('amortModal').classList.add('open');
+}
+document.getElementById('btnCloseAmort').onclick = () => document.getElementById('amortModal').classList.remove('open');
+
+// Export / Import JSON / Reset
 document.getElementById('btnExportJson').onclick = () => {
   const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'PHARMACIE_RENAISSANCE_SAUVEGARDE_' + todayStr + '.json';
+  a.download = slugKey(DB.config.nomOfficine).toUpperCase() + '_SAUVEGARDE_' + todayStr + '.json';
   a.click();
 };
 document.getElementById('inpImportJson').onchange = e => {
@@ -1473,18 +2208,18 @@ document.getElementById('inpImportJson').onchange = e => {
   if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try { DB = Object.assign(emptyDB(), JSON.parse(r.result)); saveDB(); renderAll(); showToast('✓ Sauvegarde importée !'); }
+    try { DB = normalizeDB(JSON.parse(r.result)); saveDB(); syncDynamicUI(); renderAll(); showToast('✓ Sauvegarde importée !'); }
     catch { showToast('Fichier JSON invalide.'); }
   };
   r.readAsText(f);
 };
 document.getElementById('btnResetAll').onclick = () => {
-  if (confirm('Voulez-vous vraiment effacer toutes les données saisies et repartir à zéro ?')) {
-    DB = emptyDB(); saveDB(); renderAll(); showToast('Toutes les données ont été effacées.');
+  if (confirm('Voulez-vous vraiment effacer toutes les données saisies et repartir à zéro (les listes de base seront restaurées) ?')) {
+    DB = emptyDB(); saveDB(); syncDynamicUI(); renderAll(); showToast('Toutes les données ont été réinitialisées.');
   }
 };
 
-// Import direct Excel (.xlsx/.xls) ou CSV issu du logiciel pharmacie ou du classeur Pharmacie Renaissance
+// Import direct Excel / CSV (détection dynamique de tous les moyens de paiement & assurances)
 document.getElementById('inpImportExcel').onchange = e => {
   const file = e.target.files[0];
   if (!file) return;
@@ -1503,33 +2238,35 @@ document.getElementById('inpImportExcel').onchange = e => {
         return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
       };
       const numVal = v => { const x = parseFloat(String(v || '0').replace(/\s/g,'').replace(',','.')); return isNaN(x) ? 0 : x; };
-
-      // 1) Si le fichier contient l'onglet SAISIE JOURNALIÈRE (format du classeur Pharmacie Renaissance)
       const sName = wb.SheetNames.find(n => n.toUpperCase().includes('SAISIE')) || wb.SheetNames[0];
-      const ws = wb.Sheets[sName];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-      // Détecter la ligne d'en-tête contenant "Date" et "Espèces"
-      let hdrIdx = rows.findIndex(r => r.some(c => String(c).toLowerCase().includes('date')) && r.some(c => String(c).toLowerCase().includes('esp')));
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1, defval: '' });
+      const hdrIdx = rows.findIndex(r => r.some(c => String(c).toLowerCase().includes('date')) && r.some(c => String(c).toLowerCase().includes('esp')));
       if (hdrIdx >= 0) {
         const hdr = rows[hdrIdx].map(c => String(c).toLowerCase().trim());
-        const idxOf = kw => hdr.findIndex(h => h.includes(kw));
-        const iDt = idxOf('date'), iEsp = idxOf('esp'), iTm = idxOf('tmoney'), iFl = idxOf('flooz'), iAut = idxOf('autre');
-        const iIn = idxOf('inam'), iAm = idxOf('amu'), iSu = idxOf('sunu'), iGr = idxOf('gras'), iAr = idxOf('armee'), iAe = idxOf('aed'), iCd = idxOf('cde'), iLog = idxOf('logiciel');
+        const iDt = hdr.findIndex(h => h.includes('date'));
+        const iLog = hdr.findIndex(h => h.includes('logiciel'));
+        const modeCols = DB.modesPaiement.filter(m => m.direct).map(m => ({
+          nom: m.nom, idx: hdr.findIndex(h => h.includes(m.nom.toLowerCase().slice(0, 4)))
+        })).filter(x => x.idx >= 0);
+        const assurCols = DB.assurancesList.map(a => ({
+          nom: a.nom, idx: hdr.findIndex(h => h.includes(a.nom.toLowerCase()))
+        })).filter(x => x.idx >= 0);
+
         for (let i = hdrIdx + 1; i < rows.length; i++) {
           const r = rows[i];
           const dt = toISO(r[iDt]);
           if (!dt) continue;
-          const rec = {
-            id: Date.now() + i, date: dt,
-            especes: iEsp >= 0 ? numVal(r[iEsp]) : 0, tmoney: iTm >= 0 ? numVal(r[iTm]) : 0,
-            flooz: iFl >= 0 ? numVal(r[iFl]) : 0, autres: iAut >= 0 ? numVal(r[iAut]) : 0,
-            inam: iIn >= 0 ? numVal(r[iIn]) : 0, amu: iAm >= 0 ? numVal(r[iAm]) : 0,
-            sunu: iSu >= 0 ? numVal(r[iSu]) : 0, gras: iGr >= 0 ? numVal(r[iGr]) : 0,
-            armee: iAr >= 0 ? numVal(r[iAr]) : 0, aed: iAe >= 0 ? numVal(r[iAe]) : 0,
-            cde: iCd >= 0 ? numVal(r[iCd]) : 0, logiciel: iLog >= 0 && r[iLog] !== '' ? numVal(r[iLog]) : null
-          };
-          if (rec.especes + rec.tmoney + rec.flooz + rec.autres + rec.inam + rec.amu + rec.sunu + rec.gras + rec.armee + rec.aed + rec.cde > 0) {
-            DB.ventes.push(rec); imported++;
+          const encaissements = {}, assurances = {};
+          let tot = 0;
+          modeCols.forEach(mc => { const v = numVal(r[mc.idx]); if (v > 0) { encaissements[mc.nom] = v; tot += v; } });
+          assurCols.forEach(ac => { const v = numVal(r[ac.idx]); if (v > 0) { assurances[ac.nom] = v; tot += v; } });
+          if (tot > 0) {
+            DB.ventes.push({
+              id: Date.now() + i, date: dt, encaissements, assurances,
+              tva: (DB.config.tvaDefaut || 0) / 100,
+              logiciel: iLog >= 0 && r[iLog] !== '' ? numVal(r[iLog]) : null
+            });
+            imported++;
           }
         }
       }
@@ -1543,89 +2280,104 @@ document.getElementById('inpImportExcel').onchange = e => {
   reader.readAsArrayBuffer(file);
 };
 
-function delVente(id) { DB.ventes = DB.ventes.filter(x => x.id !== id); saveDB(); renderAll(); }
-function delAchat(id) { DB.achats = DB.achats.filter(x => x.id !== id); saveDB(); renderAll(); }
-function delBord(id) { DB.assurBords = DB.assurBords.filter(x => x.id !== id); saveDB(); renderAll(); }
-function delCharge(id) { DB.charges = DB.charges.filter(x => x.id !== id); saveDB(); renderAll(); }
-
-function monthOf(dt) { return dt ? parseInt(dt.split('-')[1], 10) : 0; }
-
+// =========================================================
+// CALCUL CONSOLIDÉ (100% DYNAMIQUE)
+// =========================================================
 function computeStats() {
   const M = parseInt(monthSelect.value, 10);
   const byMonth = Array.from({ length: 12 }, (_, i) => ({
     m: i + 1, name: MOIS_FR[i], ca: 0, comptant: 0, assur: 0, achats: 0,
-    autresProd: 0, chgPers: 0, chgAutresExpl: 0, chgExpl: 0, amort: 0, chgFin: 0, impot: 0,
+    autresProd: 0, chgPers: 0, chgAutresExpl: 0, chgExpl: 0, amort: 0, chgFin: 0, pretInt: 0, impot: 0,
     enc: 0, dec: 0, encAssur: 0, encAutre: 0, decFourn: 0, decChg: 0, decAutre: 0
   }));
-  const dailyCash = {}; // { "YYYY-MM-DD": { in: 0, out: 0 } }
-  const addDaily = (dt, iVal, oVal) => { if (!dt) return; if (!dailyCash[dt]) dailyCash[dt] = { in: 0, out: 0 }; dailyCash[dt].in += iVal; dailyCash[dt].out += oVal; };
+  const dailyCash = {};
+  const addDaily = (dt, iVal, oVal) => {
+    if (!dt) return;
+    if (!dailyCash[dt]) dailyCash[dt] = { in: 0, out: 0 };
+    dailyCash[dt].in += iVal; dailyCash[dt].out += oVal;
+  };
 
+  // Référentiel dynamique assurances
   const assurMap = {};
-  ASSUR_LIST.forEach(a => assurMap[a] = { nom: a, init: (DB.assurInit && DB.assurInit[a]) || 0, ca: 0, facture: 0, regle: 0, rejet: 0, ajust: 0, retard: 0, maxAge: 0 });
-  const fournMap = {};
-
-  const treso = {};
-  COMPTES.forEach(c => treso[c] = { nom: c, init: DB.tresoInit[c] || 0, in: 0, out: 0 });
-
-  let totalEcart = 0;
-  DB.ventes.forEach(v => {
-    const comp = v.especes + v.tmoney + v.flooz + v.autres;
-    const ass = v.inam + v.amu + v.sunu + v.gras + v.armee + v.aed + v.cde;
-    const tot = comp + ass;
-    const m = monthOf(v.date);
-    if (m >= 1 && m <= 12) {
-      byMonth[m-1].ca += tot; byMonth[m-1].comptant += comp; byMonth[m-1].assur += ass; byMonth[m-1].enc += comp;
-    }
-    addDaily(v.date, comp, 0);
-    treso['Caisse Espèces'].in += v.especes;
-    treso['Compte TMoney'].in += v.tmoney;
-    treso['Compte Flooz'].in += v.flooz;
-    treso['Autres Disponibilités'].in += v.autres;
-
-    assurMap['INAM'].ca += v.inam; assurMap['AMU'].ca += v.amu; assurMap['SUNU'].ca += v.sunu;
-    assurMap['GRAS SAVOYE'].ca += v.gras; assurMap['ARMEE'].ca += v.armee; assurMap['AED'].ca += v.aed; assurMap['CDE'].ca += v.cde;
-    if (v.logiciel !== null && v.logiciel !== undefined) totalEcart += Math.abs(tot - v.logiciel);
+  DB.assurancesList.forEach(a => {
+    assurMap[a.nom] = { nom: a.nom, delai: a.delai || 60, init: Number(a.init) || 0, ca: 0, facture: 0, regle: 0, rejet: 0, ajust: 0, retard: 0, maxAge: 0 };
   });
 
+  // Référentiel dynamique fournisseurs
+  const fournMap = {};
+  const fournInitTotal = DB.fournisseursMeta.reduce((s, f) => s + (Number(f.init) || 0), 0);
+
+  // Référentiel dynamique comptes trésorerie
+  const treso = {};
+  DB.comptesList.forEach(c => {
+    treso[c.nom] = { nom: c.nom, type: c.type, init: Number(c.init) || 0, in: 0, out: 0 };
+  });
+  const ensureTreso = nom => {
+    if (!treso[nom]) treso[nom] = { nom, type: 'Autre', init: 0, in: 0, out: 0 };
+    return treso[nom];
+  };
+
+  // 1) Ventes journalières
+  let totalEcart = 0;
+  DB.ventes.forEach(v => {
+    const { enc, ass, comp, assur, total } = getVenteTotals(v);
+    const m = monthOf(v.date);
+    if (m >= 1 && m <= 12) {
+      byMonth[m-1].ca += total; byMonth[m-1].comptant += comp; byMonth[m-1].assur += assur; byMonth[m-1].enc += comp;
+    }
+    addDaily(v.date, comp, 0);
+    Object.entries(enc).forEach(([modeNom, val]) => {
+      ensureTreso(getModeCompte(modeNom)).in += val;
+    });
+    Object.entries(ass).forEach(([orgNom, val]) => {
+      if (!assurMap[orgNom]) assurMap[orgNom] = { nom: orgNom, delai: 60, init: 0, ca: 0, facture: 0, regle: 0, rejet: 0, ajust: 0, retard: 0, maxAge: 0 };
+      assurMap[orgNom].ca += val;
+    });
+    if (v.logiciel !== null && v.logiciel !== undefined) totalEcart += Math.abs(total - v.logiciel);
+  });
+
+  // 2) Achats fournisseurs
   DB.achats.forEach(a => {
     const m = monthOf(a.date);
     if (m >= 1 && m <= 12) byMonth[m-1].achats += a.montant;
     fournMap[a.fourn] = (fournMap[a.fourn] || 0) + a.montant;
   });
 
+  // 3) Règlements fournisseurs
   const payByFact = {};
   DB.reglFourn.forEach(r => {
     payByFact[r.num] = (payByFact[r.num] || 0) + r.montant;
     const m = monthOf(r.date);
     if (m >= 1 && m <= 12) { byMonth[m-1].dec += r.montant; byMonth[m-1].decFourn += r.montant; }
     addDaily(r.date, 0, r.montant);
-    if (treso[r.compte]) treso[r.compte].out += r.montant;
+    ensureTreso(r.compte).out += r.montant;
   });
 
+  // 4) Règlements & bordereaux assurances
   const payByBord = {};
   DB.reglAssur.forEach(r => {
     if (r.bord) payByBord[r.bord] = (payByBord[r.bord] || 0) + r.montant;
-    if (assurMap[r.org]) { assurMap[r.org].regle += r.montant; }
+    if (!assurMap[r.org]) assurMap[r.org] = { nom: r.org, delai: 60, init: 0, ca: 0, facture: 0, regle: 0, rejet: 0, ajust: 0, retard: 0, maxAge: 0 };
+    assurMap[r.org].regle += r.montant;
     const m = monthOf(r.date);
     if (m >= 1 && m <= 12) { byMonth[m-1].enc += r.montant; byMonth[m-1].encAssur += r.montant; }
     addDaily(r.date, r.montant, 0);
-    if (treso[r.compte]) treso[r.compte].in += r.montant;
+    ensureTreso(r.compte).in += r.montant;
   });
 
   const aging = { b0: 0, b31: 0, b61: 0, b90: 0 };
   const nowMs = new Date(todayStr).getTime();
-  (DB.assurBords || []).forEach(b => {
+  DB.assurBords.forEach(b => {
     const paid = payByBord[b.num] || 0;
     const solde = Math.max(0, b.montant - paid - (b.rejet || 0) + (b.ajust || 0));
     const ageDays = b.date ? Math.max(0, Math.floor((nowMs - new Date(b.date).getTime()) / 86400000)) : 0;
     const retDays = (solde > 0 && b.ech && b.ech < todayStr) ? Math.floor((nowMs - new Date(b.ech).getTime()) / 86400000) : 0;
-    if (assurMap[b.org]) {
-      assurMap[b.org].facture += b.montant;
-      assurMap[b.org].rejet += (b.rejet || 0);
-      assurMap[b.org].ajust += (b.ajust || 0);
-      if (retDays > 0) assurMap[b.org].retard += solde;
-      if (solde > 0 && ageDays > assurMap[b.org].maxAge) assurMap[b.org].maxAge = ageDays;
-    }
+    if (!assurMap[b.org]) assurMap[b.org] = { nom: b.org, delai: 60, init: 0, ca: 0, facture: 0, regle: 0, rejet: 0, ajust: 0, retard: 0, maxAge: 0 };
+    assurMap[b.org].facture += b.montant;
+    assurMap[b.org].rejet += (b.rejet || 0);
+    assurMap[b.org].ajust += (b.ajust || 0);
+    if (retDays > 0) assurMap[b.org].retard += solde;
+    if (solde > 0 && ageDays > assurMap[b.org].maxAge) assurMap[b.org].maxAge = ageDays;
     if (solde > 0) {
       if (ageDays <= 30) aging.b0 += solde;
       else if (ageDays <= 60) aging.b31 += solde;
@@ -1634,6 +2386,7 @@ function computeStats() {
     }
   });
 
+  // 5) Charges d'exploitation
   DB.charges.forEach(c => {
     const m = c.periode || monthOf(c.date);
     if (m >= 1 && m <= 12) {
@@ -1646,13 +2399,58 @@ function computeStats() {
     const mPay = monthOf(c.date);
     if (mPay >= 1 && mPay <= 12) { byMonth[mPay-1].dec += (c.paye || 0); byMonth[mPay-1].decChg += (c.paye || 0); }
     addDaily(c.date, 0, c.paye || 0);
-    if (c.paye > 0 && treso[c.compte]) treso[c.compte].out += c.paye;
+    if (c.paye > 0) ensureTreso(c.compte).out += c.paye;
   });
 
-  // Mouvements divers & transferts internes de trésorerie (transferts neutralisés en synthèse globale)
-  (DB.tresoMvts || []).forEach(mv => {
-    if (mv.outCompte && treso[mv.outCompte]) treso[mv.outCompte].out += mv.montant;
-    if (mv.inCompte && treso[mv.inCompte]) treso[mv.inCompte].in += mv.montant;
+  // 6) Prêts bancaires (déblocages & remboursements : Capital HORS charges, Intérêts+Frais EN Charges financières)
+  const pretStats = {};
+  let totalEmprunte = 0, totalCapRestant = 0, totalIntPayes = 0, totalMensActives = 0, nbPretsEnCours = 0, nbPretsSansEchMois = 0;
+  DB.prets.forEach(p => {
+    pretStats[p.id] = { p, capRemb: Number(p.capitalRepris) || 0, intPayes: 0, fraisPayes: 0, hasMois: false };
+    if (p.creditTreso && p.compteCredit) {
+      ensureTreso(p.compteCredit).in += p.montant;
+      const md = monthOf(p.dateDebut);
+      if (md >= 1 && md <= 12) { byMonth[md-1].enc += p.montant; byMonth[md-1].encAutre += p.montant; }
+      addDaily(p.dateDebut, p.montant, 0);
+    }
+  });
+  DB.remboursementsPrets.forEach(r => {
+    const totDec = (r.capital || 0) + (r.interets || 0) + (r.frais || 0);
+    const finChg = (r.interets || 0) + (r.frais || 0);
+    const m = r.periode || monthOf(r.date);
+    if (m >= 1 && m <= 12) {
+      byMonth[m-1].chgFin += finChg;
+      byMonth[m-1].pretInt += finChg;
+    }
+    const mPay = monthOf(r.date);
+    if (mPay >= 1 && mPay <= 12) { byMonth[mPay-1].dec += totDec; byMonth[mPay-1].decAutre += totDec; }
+    addDaily(r.date, 0, totDec);
+    ensureTreso(r.compte).out += totDec;
+    if (pretStats[r.pretId]) {
+      pretStats[r.pretId].capRemb += (r.capital || 0);
+      pretStats[r.pretId].intPayes += (r.interets || 0);
+      pretStats[r.pretId].fraisPayes += (r.frais || 0);
+      if (m === M) pretStats[r.pretId].hasMois = true;
+    }
+  });
+  Object.values(pretStats).forEach(st => {
+    st.restant = Math.max(0, st.p.montant - st.capRemb);
+    st.pct = st.p.montant > 0 ? Math.min(1, st.capRemb / st.p.montant) : 0;
+    st.statut = st.restant <= 0 ? 'Soldé' : 'En cours';
+    totalEmprunte += st.p.montant;
+    totalCapRestant += st.restant;
+    totalIntPayes += (st.intPayes + st.fraisPayes);
+    if (st.restant > 0) {
+      nbPretsEnCours++;
+      totalMensActives += (st.p.mensualite || 0);
+      if (!st.hasMois) nbPretsSansEchMois++;
+    }
+  });
+
+  // 7) Mouvements divers & transferts internes trésorerie
+  DB.tresoMvts.forEach(mv => {
+    if (mv.outCompte) ensureTreso(mv.outCompte).out += mv.montant;
+    if (mv.inCompte) ensureTreso(mv.inCompte).in += mv.montant;
     if (mv.type !== 'Transfert interne') {
       const mm = monthOf(mv.date);
       if (mv.inCompte && !mv.outCompte) {
@@ -1668,7 +2466,7 @@ function computeStats() {
     }
   });
 
-  // CMV, Marge, Résultat Net par mois (Section 9 : ne JAMAIS calculer une marge définitive sans valorisation)
+  // 8) CMV, Marge, Résultat Net par mois
   byMonth.forEach(b => {
     const st = DB.stocks[String(b.m)] || null;
     b.stInit = st ? st.init : null;
@@ -1679,17 +2477,11 @@ function computeStats() {
     b.varStock = (b.stInit !== null && b.stFinal !== null) ? (b.stFinal - b.stInit) : null;
 
     if (st && st.cmvDirect !== null && st.cmvDirect !== undefined) {
-      b.cmv = st.cmvDirect;
-      b.marge = b.ca - b.cmv;
-      b.statut = 'DÉFINITIF';
+      b.cmv = st.cmvDirect; b.marge = b.ca - b.cmv; b.statut = 'DÉFINITIF';
     } else if (b.stInit !== null && b.stFinal !== null) {
-      b.cmv = b.stInit + b.achats + b.stFrais - b.stFinal + b.stAjust;
-      b.marge = b.ca - b.cmv;
-      b.statut = 'DÉFINITIF';
+      b.cmv = b.stInit + b.achats + b.stFrais - b.stFinal + b.stAjust; b.marge = b.ca - b.cmv; b.statut = 'DÉFINITIF';
     } else if (b.ca > 0 || b.achats > 0 || b.chgExpl > 0) {
-      b.cmv = null;
-      b.marge = null;
-      b.statut = 'Résultat provisoire';
+      b.cmv = null; b.marge = null; b.statut = 'Résultat provisoire';
     } else {
       b.cmv = null; b.marge = null; b.statut = 'Vierge';
     }
@@ -1705,12 +2497,9 @@ function computeStats() {
   const cur = byMonth[M - 1];
   const prev = M > 1 ? byMonth[M - 2] : null;
   const totalTreso = Object.values(treso).reduce((s, c) => s + (c.init + c.in - c.out), 0);
-  const totalCreances = Object.values(assurMap).reduce((s, a) => {
-    const base = Math.max(a.ca, a.facture);
-    return s + Math.max(0, a.init + base - a.regle - a.rejet + a.ajust);
-  }, 0);
+  const totalCreances = Object.values(assurMap).reduce((s, a) => s + Math.max(0, a.init + Math.max(a.ca, a.facture) - a.regle - a.rejet + a.ajust), 0);
   const totalAssurRetard = Object.values(assurMap).reduce((s, a) => s + a.retard, 0);
-  let totalDettes = 0, dettesRetard = 0;
+  let totalDettes = fournInitTotal, dettesRetard = 0;
   DB.achats.forEach(a => {
     const solde = Math.max(0, a.montant - (payByFact[a.num] || 0));
     totalDettes += solde;
@@ -1719,7 +2508,12 @@ function computeStats() {
   const curStock = (DB.stocks[String(M)] && DB.stocks[String(M)].final !== null && DB.stocks[String(M)].final !== undefined) ? DB.stocks[String(M)].final : 0;
   const bfr = curStock + totalCreances - totalDettes;
 
-  return { M, cur, prev, byMonth, dailyCash, assurMap, payByBord, aging, totalAssurRetard, fournMap, payByFact, treso, totalTreso, totalCreances, totalDettes, dettesRetard, curStock, bfr, totalEcart };
+  return {
+    M, cur, prev, byMonth, dailyCash, assurMap, payByBord, aging, totalAssurRetard,
+    fournMap, fournInitTotal, payByFact, treso, totalTreso, totalCreances, totalDettes,
+    dettesRetard, curStock, bfr, totalEcart,
+    pretStats, totalEmprunte, totalCapRestant, totalIntPayes, totalMensActives, nbPretsEnCours, nbPretsSansEchMois
+  };
 }
 
 const ICONS = {
@@ -1729,8 +2523,6 @@ const ICONS = {
   bank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 6l7-3 7 3M4 10v8M10 10v8M14 10v8M20 10v8M2 18h20"/></svg>`,
   shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
   box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>`,
-  pill: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>`,
-  scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18M5 7h14M5 7l-2 7h4l-2-7ZM19 7l-2 7h4l-2-7Z"/></svg>`,
 };
 
 let LAST_STATS = null;
@@ -1744,15 +2536,9 @@ function setBudgetVal(mois, key, val) {
 
 document.getElementById('btnCloturerMois').onclick = () => {
   renderAll();
-  const S = LAST_STATS;
-  const cur = S.cur;
-  const periode = cur.name + ' ' + yearSelect.value;
+  const S = LAST_STATS, cur = S.cur, periode = cur.name + ' ' + yearSelect.value;
   if (!confirm(`Clôturer et archiver ${periode} (${cur.statut}) ?\nVos données sources seront intégralement conservées.`)) return;
-  DB.archives = DB.archives || [];
-  DB.archives.unshift({
-    date: todayStr, periode, ca: cur.ca, marge: cur.marge,
-    charges: cur.chgExpl, rn: cur.rn, treso: S.totalTreso, statut: cur.statut
-  });
+  DB.archives.unshift({ date: todayStr, periode, ca: cur.ca, marge: cur.marge, charges: cur.chgExpl, rn: cur.rn, treso: S.totalTreso, statut: cur.statut });
   saveDB(); renderAll();
   showToast(`✓ Clôture de ${periode} archivée sans supprimer les données sources !`);
 };
@@ -1794,6 +2580,56 @@ function updateSimulator() {
     </div>`;
 }
 
+function renderParamTables() {
+  // 1) Assurances
+  document.querySelector('#tblParamAssur tbody').innerHTML = DB.assurancesList.map((a, i) => `
+    <tr>
+      <td><strong>${esc(a.nom)}</strong></td>
+      <td class="num"><input type="number" class="inline-inp" style="width:76px;text-align:center;" min="0" value="${a.delai}" onchange="updAssur(${i},'delai',this.value)"></td>
+      <td class="num"><input type="number" class="inline-inp" style="width:125px;text-align:right;" min="0" step="1000" value="${a.init||0}" onchange="updAssur(${i},'init',this.value)"></td>
+      <td><button class="del-btn" onclick="delAssur(${i})">Suppr.</button></td>
+    </tr>`).join('');
+
+  // 2) Fournisseurs
+  const catOpts = ['Gros fournisseur','Petit fournisseur','Laboratoire','Parapharmacie'];
+  document.querySelector('#tblParamFourn tbody').innerHTML = DB.fournisseursMeta.map((f, i) => `
+    <tr>
+      <td><strong>${esc(f.nom)}</strong></td>
+      <td><select class="inline-inp" onchange="updFourn(${i},'cat',this.value)">${catOpts.map(c=>`<option value="${c}" ${f.cat===c?'selected':''}>${c}</option>`).join('')}</select></td>
+      <td class="num"><input type="number" class="inline-inp" style="width:72px;text-align:center;" min="0" value="${f.delai}" onchange="updFourn(${i},'delai',this.value)"></td>
+      <td class="num"><input type="number" class="inline-inp" style="width:125px;text-align:right;" min="0" step="1000" value="${f.init||0}" onchange="updFourn(${i},'init',this.value)"></td>
+      <td><button class="del-btn" onclick="delFourn(${i})">Suppr.</button></td>
+    </tr>`).join('');
+
+  // 3) Moyens de paiement
+  document.querySelector('#tblParamModes tbody').innerHTML = DB.modesPaiement.map((m, i) => `
+    <tr>
+      <td><strong>${esc(m.nom)}</strong></td>
+      <td><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" ${m.direct?'checked':''} onchange="updMode(${i},'direct',this.checked)" style="accent-color:#059669;"> ${m.direct?'Oui (Ventes du jour)':'Non (Règlement)'}</label></td>
+      <td><select class="inline-inp" onchange="updMode(${i},'compte',this.value)">${DB.comptesList.map(c=>`<option value="${esc(c.nom)}" ${m.compte===c.nom?'selected':''}>${esc(c.nom)}</option>`).join('')}</select></td>
+      <td><button class="del-btn" onclick="delMode(${i})">Suppr.</button></td>
+    </tr>`).join('');
+
+  // 4) Comptes de trésorerie
+  const tOpts = ['Caisse','Mobile Money','Banque','Autre'];
+  document.querySelector('#tblParamComptes tbody').innerHTML = DB.comptesList.map((c, i) => `
+    <tr>
+      <td><strong>${esc(c.nom)}</strong></td>
+      <td><select class="inline-inp" onchange="updCompte(${i},'type',this.value)">${tOpts.map(t=>`<option value="${t}" ${c.type===t?'selected':''}>${t}</option>`).join('')}</select></td>
+      <td class="num"><input type="number" class="inline-inp" style="width:130px;text-align:right;" min="0" step="1000" value="${c.init||0}" onchange="updCompte(${i},'init',this.value)"></td>
+      <td><button class="del-btn" onclick="delCompte(${i})">Suppr.</button></td>
+    </tr>`).join('');
+
+  // 5) Catégories & sous-catégories
+  document.getElementById('paramSubCatsList').innerHTML = Object.entries(DB.subCats).map(([cat, list], ci) => `
+    <div class="cat-block">
+      <h4>${esc(cat)} (${list.length})</h4>
+      <div class="chip-wrap">
+        ${list.map((s, idx) => `<span class="chip-tag">${esc(s)} <button type="button" class="chip-x" title="Supprimer" onclick="delSubCatByIdx(${ci},${idx})">×</button></span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
 function renderAll() {
   const S = computeStats();
   LAST_STATS = S;
@@ -1801,7 +2637,6 @@ function renderAll() {
   const mode = filterMode.value;
   const prog = S.prev && S.prev.ca > 0 ? (cur.ca - S.prev.ca) / S.prev.ca : 0;
 
-  // Agrégation selon le filtre actif (Mois / Trimestre / Année / Période personnalisée)
   let pLabel = cur.name + ' ' + yearSelect.value;
   let pCA = cur.ca, pComp = cur.comptant, pAss = cur.assur, pAch = cur.achats, pChg = cur.chgExpl;
   let pMarge = cur.marge, pTauxM = cur.tauxMarge, pRN = cur.rn, pRent = cur.rentab;
@@ -1830,17 +2665,13 @@ function renderAll() {
     pLabel = d1 + ' → ' + d2;
     const inR = dt => (!d1 || dt >= d1) && (!d2 || dt <= d2);
     pComp = 0; pAss = 0; pAch = 0; pChg = 0;
-    DB.ventes.filter(v => inR(v.date)).forEach(v => {
-      pComp += v.especes+v.tmoney+v.flooz+v.autres;
-      pAss += v.inam+v.amu+v.sunu+v.gras+v.armee+v.aed+v.cde;
-    });
+    DB.ventes.filter(v => inR(v.date)).forEach(v => { const t = getVenteTotals(v); pComp += t.comp; pAss += t.assur; });
     pCA = pComp + pAss;
     DB.achats.filter(a => inR(a.date)).forEach(a => pAch += a.montant);
     DB.charges.filter(c => inR(c.date) && !['Dotations aux amortissements','Charges financières','Impôt sur le résultat'].includes(c.cat)).forEach(c => pChg += c.montant);
     pMarge = null; pTauxM = null; pRN = null; pRent = null;
   }
 
-  // Échéances prochaines ≤ 30j pour la 3e ligne
   const nowTmp = new Date(todayStr).getTime();
   let echProch30 = 0;
   DB.achats.forEach(a => {
@@ -1848,11 +2679,11 @@ function renderAll() {
     if (solde > 0 && a.ech && Math.ceil((new Date(a.ech).getTime() - nowTmp) / 86400000) <= 30) echProch30 += solde;
   });
 
-  // 12A. Première ligne : ACTIVITÉ (4 cartes exactes)
+  // KPIs Ligne 1 : Activité
   document.getElementById('heroKpis').innerHTML = `
     <div class="card card-hero">
-      <div class="kpi-top"><div class="icon-box ic-hero">${ICONS.cash}</div><span class="delta-pill delta-up-hero">${cur.statut}</span></div>
-      <div class="kpi-lbl">Chiffre d'affaires (${pLabel})</div>
+      <div class="kpi-top"><div class="icon-box ic-hero">${ICONS.cash}</div><span class="delta-pill delta-up-hero">${esc(cur.statut)}</span></div>
+      <div class="kpi-lbl">Chiffre d'affaires (${esc(pLabel)})</div>
       <div class="kpi-val">${F(pCA)}</div>
       <div class="kpi-sub">Total ventes période sélectionnée</div>
     </div>
@@ -1860,13 +2691,13 @@ function renderAll() {
       <div class="kpi-top"><div class="icon-box ic-green">${ICONS.cash}</div><span class="delta-pill delta-up">${pCA>0?P(pComp/pCA):'0%'}</span></div>
       <div class="kpi-lbl">CA encaissé (Comptant)</div>
       <div class="kpi-val">${F(pComp)}</div>
-      <div class="kpi-sub">Espèces, TMoney, Flooz, Autres</div>
+      <div class="kpi-sub">${DB.modesPaiement.filter(m=>m.direct).map(m=>esc(m.nom)).slice(0,4).join(', ')}...</div>
     </div>
     <div class="card">
       <div class="kpi-top"><div class="icon-box ic-blue">${ICONS.shield}</div><span class="delta-pill delta-warn">${pCA>0?P(pAss/pCA):'0%'}</span></div>
       <div class="kpi-lbl">CA assurances</div>
       <div class="kpi-val">${F(pAss)}</div>
-      <div class="kpi-sub">Part prise en charge (7 organismes)</div>
+      <div class="kpi-sub">${DB.assurancesList.length} organisme(s) configuré(s)</div>
     </div>
     <div class="card">
       <div class="kpi-top"><div class="icon-box ic-purple">${ICONS.trend}</div><span class="delta-pill ${prog>=0?'delta-up':'delta-down'}">${prog>=0?'↑ +':'↓ '}${P(prog)}</span></div>
@@ -1875,25 +2706,25 @@ function renderAll() {
       <div class="kpi-sub">Variation vs mois précédent</div>
     </div>`;
 
-  // 12B. Deuxième ligne : RENTABILITÉ (6 cartes exactes)
+  // KPIs Ligne 2 : Rentabilité
   document.getElementById('rentabKpis').innerHTML = `
     <div class="card"><div class="kpi-lbl">Achats de la période</div><div class="kpi-val" style="font-size:20px;">${F(pAch)}</div><div class="kpi-sub">Achats/CA : ${pCA>0?P(pAch/pCA):'0%'}</div></div>
-    <div class="card"><div class="kpi-lbl">Marge brute</div><div class="kpi-val" style="font-size:20px;color:#059669;">${pMarge!==null?F(pMarge):'— (Provisoire)'}</div><div class="kpi-sub">CA net - CMV</div></div>
+    <div class="card"><div class="kpi-lbl">Marge brute</div><div class="kpi-val" style="font-size:20px;color:#059669;">${pMarge!==null?F(pMarge):'— (Provisoire)'}</div><div class="kpi-sub">Cible : ${DB.config.objectifMarge}%</div></div>
     <div class="card"><div class="kpi-lbl">Taux de marge brute</div><div class="kpi-val" style="font-size:20px;">${pTauxM!==null?P(pTauxM):'—'}</div><div class="kpi-sub">Marge brute / CA net</div></div>
     <div class="card"><div class="kpi-lbl">Charges d'exploitation</div><div class="kpi-val" style="font-size:20px;color:#D97706;">${F(pChg)}</div><div class="kpi-sub">Poids / CA : ${pCA>0?P(pChg/pCA):'0%'}</div></div>
-    <div class="card"><div class="kpi-lbl">Résultat net</div><div class="kpi-val" style="font-size:20px;color:${pRN!==null&&pRN>=0?'#059669':'#0F172A'};">${pRN!==null?F(pRN):'— (Provisoire)'}</div><div class="kpi-sub">Bénéfice / Perte net(te)</div></div>
+    <div class="card"><div class="kpi-lbl">Résultat net</div><div class="kpi-val" style="font-size:20px;color:${pRN!==null&&pRN>=0?'#059669':'#0F172A'};">${pRN!==null?F(pRN):'— (Provisoire)'}</div><div class="kpi-sub">Inclut intérêts emprunts</div></div>
     <div class="card"><div class="kpi-lbl">Taux de rentabilité</div><div class="kpi-val" style="font-size:20px;">${pRent!==null?P(pRent):'—'}</div><div class="kpi-sub">Résultat net / CA net</div></div>`;
 
-  // 12C. Troisième ligne : SANTÉ FINANCIÈRE (6 cartes exactes)
+  // KPIs Ligne 3 : Santé financière
   document.getElementById('secondKpis').innerHTML = `
-    <div class="card"><div class="kpi-lbl">Trésorerie disponible</div><div class="kpi-val" style="font-size:20px;color:#059669;">${F(S.totalTreso)}</div><div class="kpi-sub">5 comptes cumulés</div></div>
+    <div class="card"><div class="kpi-lbl">Trésorerie disponible</div><div class="kpi-val" style="font-size:20px;color:#059669;">${F(S.totalTreso)}</div><div class="kpi-sub">${DB.comptesList.length} compte(s) suivi(s)</div></div>
     <div class="card"><div class="kpi-lbl">Créances assurances</div><div class="kpi-val" style="font-size:20px;color:#D97706;">${F(S.totalCreances)}</div><div class="kpi-sub">Dont retard : ${F(S.totalAssurRetard)}</div></div>
     <div class="card"><div class="kpi-lbl">Dettes fournisseurs</div><div class="kpi-val" style="font-size:20px;color:#D97706;">${F(S.totalDettes)}</div><div class="kpi-sub">Dont retard : ${F(S.dettesRetard)}</div></div>
     <div class="card"><div class="kpi-lbl">Valeur du stock</div><div class="kpi-val" style="font-size:20px;">${F(S.curStock)}</div><div class="kpi-sub">Stock final valorisé (${cur.name})</div></div>
-    <div class="card"><div class="kpi-lbl">Besoin en fonds de roulement</div><div class="kpi-val" style="font-size:20px;">${F(S.bfr)}</div><div class="kpi-sub">Stocks + Créances - Dettes</div></div>
-    <div class="card"><div class="kpi-lbl">Échéances prochaines (30j)</div><div class="kpi-val" style="font-size:20px;color:#DC2626;">${F(echProch30)}</div><div class="kpi-sub">Factures échues + à 30 jours</div></div>`;
+    <div class="card"><div class="kpi-lbl">Besoin en fonds de roulement</div><div class="kpi-val" style="font-size:20px;">${F(S.bfr)}</div><div class="kpi-sub">Prêts restants : ${F(S.totalCapRestant)}</div></div>
+    <div class="card"><div class="kpi-lbl">Échéances prochaines (30j)</div><div class="kpi-val" style="font-size:20px;color:#DC2626;">${F(echProch30 + S.totalMensActives)}</div><div class="kpi-sub">Fourn. ${F(echProch30)} + Prêts ${F(S.totalMensActives)}</div></div>`;
 
-  // Helper graphique 12 mois (barres ou courbe) pour les 8 graphiques de la Section 12D
+  // 8 Graphiques 12 mois
   const make12mSVG = (vals, color, isArea) => {
     const maxV = Math.max(...vals.map(v => Math.abs(v || 0)), 100000) * 1.12;
     const W = 500, H = 175, padL = 18, padB = 24, padT = 16;
@@ -1902,21 +2733,14 @@ function renderAll() {
     if (isArea) {
       const pts = vals.map((v, i) => `${padL + i * step},${yOf(v)}`).join(' ');
       const area = `${padL},${H - padB} ${pts} ${padL + 11 * step},${H - padB}`;
-      return `<svg viewBox="0 0 ${W} ${H}" width="100%">
-        <polygon points="${area}" fill="${color}" fill-opacity="0.18"/>
-        <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round"/>
-        ${vals.map((v, i) => `<circle cx="${padL+i*step}" cy="${yOf(v)}" r="3.5" fill="${color}"/><text x="${padL+i*step}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="#64748B">${MOIS_FR[i].slice(0,3)}</text>`).join('')}
-      </svg>`;
-    } else {
-      const bw = 22;
-      return `<svg viewBox="0 0 ${W} ${H}" width="100%">
-        ${vals.map((v, i) => {
-          const x = padL + i * ((W - padL*2) / 12) + 4;
-          const h = Math.max(2, (Math.max(0, v || 0) / maxV) * (H - padT - padB));
-          return `<rect x="${x}" y="${H-padB-h}" width="${bw}" height="${h}" rx="5" fill="${color}"/><text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="#64748B">${MOIS_FR[i].slice(0,3)}</text>`;
-        }).join('')}
-      </svg>`;
+      return `<svg viewBox="0 0 ${W} ${H}" width="100%"><polygon points="${area}" fill="${color}" fill-opacity="0.18"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round"/>${vals.map((v, i) => `<circle cx="${padL+i*step}" cy="${yOf(v)}" r="3.5" fill="${color}"/><text x="${padL+i*step}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="#64748B">${MOIS_FR[i].slice(0,3)}</text>`).join('')}</svg>`;
     }
+    const bw = 22;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%">${vals.map((v, i) => {
+      const x = padL + i * ((W - padL*2) / 12) + 4;
+      const h = Math.max(2, (Math.max(0, v || 0) / maxV) * (H - padT - padB));
+      return `<rect x="${x}" y="${H-padB-h}" width="${bw}" height="${h}" rx="5" fill="${color}"/><text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="#64748B">${MOIS_FR[i].slice(0,3)}</text>`;
+    }).join('')}</svg>`;
   };
 
   let cumTr = Object.values(S.treso).reduce((s, c) => s + c.init, 0);
@@ -1929,55 +2753,51 @@ function renderAll() {
   document.getElementById('svgResultats12').innerHTML = make12mSVG(S.byMonth.map(b => b.rn || 0), '#0F766E', false);
   document.getElementById('svgCashBars').innerHTML = make12mSVG(treso12, '#7C3AED', true);
 
-  // 3 Décisions dynamiques
   document.getElementById('quickInsights').innerHTML = `
     <div class="insight-item"><div class="insight-dot ic-green">1</div><div class="insight-txt"><strong>Activité du mois</strong>${cur.ca > 0 ? 'CA enregistré : ' + F(cur.ca) + ' (' + P(cur.ca ? cur.comptant/cur.ca : 0) + ' comptant).' : 'Aucune vente saisie pour ' + cur.name + '. Utilisez le formulaire ci-dessus.'}</div></div>
-    <div class="insight-item"><div class="insight-dot ic-amber">2</div><div class="insight-txt"><strong>Assurances & Fournisseurs</strong>${S.totalCreances > 0 ? 'Créances assurances à recouvrer : ' + F(S.totalCreances) + '.' : 'Aucune créance assurance en cours.'} ${S.totalDettes > 0 ? 'Dettes fournisseurs : ' + F(S.totalDettes) + '.' : ''}</div></div>
-    <div class="insight-item"><div class="insight-dot ic-blue">3</div><div class="insight-txt"><strong>Valorisation des stocks</strong>${cur.statut === 'DÉFINITIF' ? 'Marge brute définitive calculée : ' + F(cur.marge) + ' (' + P(cur.tauxMarge) + ').' : 'Renseignez le stock initial et final dans « Stocks & Trésorerie » pour figer la marge définitive.'}</div></div>`;
+    <div class="insight-item"><div class="insight-dot ic-amber">2</div><div class="insight-txt"><strong>Assurances, Fournisseurs & Prêts</strong>${S.totalCreances > 0 ? 'Créances : ' + F(S.totalCreances) + '. ' : ''}${S.totalDettes > 0 ? 'Dettes fourn. : ' + F(S.totalDettes) + '. ' : ''}${S.totalCapRestant > 0 ? 'Capital prêts restant dû : ' + F(S.totalCapRestant) + '.' : 'Aucun emprunt bancaire en cours.'}</div></div>
+    <div class="insight-item"><div class="insight-dot ic-blue">3</div><div class="insight-txt"><strong>Valorisation des stocks</strong>${cur.statut === 'DÉFINITIF' ? 'Marge brute définitive : ' + F(cur.marge) + ' (' + P(cur.tauxMarge) + ').' : 'Renseignez le stock initial et final dans « Stocks & Trésorerie » pour figer la marge définitive.'}</div></div>`;
 
-  // Donut Assurances
+  // Donut Assurances (dynamique)
   const aArr = Object.values(S.assurMap);
   const totA = aArr.reduce((s, a) => s + a.ca, 0);
-  const colors = ['#064E3B','#10B981','#2563EB','#7C3AED','#F59E0B','#EC4899','#64748B'];
+  const colors = ['#064E3B','#10B981','#2563EB','#7C3AED','#F59E0B','#EC4899','#64748B','#0D9488','#EA580C','#4F46E5'];
   if (totA === 0) {
     document.getElementById('svgDonutAssur').innerHTML = `<div class="empty-state">Aucune vente assurance saisie pour le moment.</div>`;
   } else {
     const r = 52, C = 2 * Math.PI * r; let off = 0, segs = '', leg = '';
     aArr.forEach((a, i) => {
       const f = a.ca / totA, len = f * C;
-      segs += `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;
+      segs += `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${colors[i%colors.length]}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;
       off += len;
-      if (a.ca > 0) leg += `<div class="legend-row"><span><span class="dot" style="background:${colors[i]}"></span><strong>${a.nom}</strong></span><span>${P(f)}</span></div>`;
+      if (a.ca > 0) leg += `<div class="legend-row"><span><span class="dot" style="background:${colors[i%colors.length]}"></span><strong>${esc(a.nom)}</strong></span><span>${P(f)}</span></div>`;
     });
     document.getElementById('svgDonutAssur').innerHTML = `<div class="donut-wrap"><svg viewBox="0 0 140 140" width="136" height="136">${segs}<text x="70" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">${F(totA)}</text></svg><div class="legend-list">${leg}</div></div>`;
   }
 
   // Top fournisseurs
   const fEntries = Object.entries(S.fournMap).sort((a,b) => b[1] - a[1]);
-  if (fEntries.length === 0) {
-    document.getElementById('topFournList').innerHTML = `<div class="empty-state">Aucun achat fournisseur saisi pour le moment.</div>`;
-  } else {
-    const maxF = fEntries[0][1] || 1;
-    document.getElementById('topFournList').innerHTML = fEntries.map(([nom, mt], i) => `
-      <div class="lb-item"><div class="lb-top"><strong>${nom}</strong><span>${F(mt)}</span></div><div class="lb-track"><div class="lb-fill" style="width:${(mt/maxF)*100}%;background:${colors[i%colors.length]}"></div></div></div>`).join('');
-  }
+  document.getElementById('topFournList').innerHTML = fEntries.length === 0
+    ? `<div class="empty-state">Aucun achat fournisseur saisi pour le moment.</div>`
+    : fEntries.map(([nom, mt], i) => `<div class="lb-item"><div class="lb-top"><strong>${esc(nom)}</strong><span>${F(mt)}</span></div><div class="lb-track"><div class="lb-fill" style="width:${(mt/(fEntries[0][1]||1))*100}%;background:${colors[i%colors.length]}"></div></div></div>`).join('');
 
-  // Table Ventes (toutes les colonnes exactes de la Section 5 : Espèces, TMoney, Flooz, Autres, 7 Assurances, TTC, HT, Écart)
+  // Table Ventes dynamique (colonnes auto selon moyens directs & assurances configurés)
+  const directModes = DB.modesPaiement.filter(m => m.direct).map(m => m.nom);
+  const assurNames = DB.assurancesList.map(a => a.nom);
+  const vHead = `<tr><th>Date</th>${directModes.map(m=>`<th class="num">${esc(m)}</th>`).join('')}<th class="num">Comptant</th>${assurNames.map(a=>`<th class="num">${esc(a)}</th>`).join('')}<th class="num">Assur.</th><th class="num">CA TTC</th><th class="num">CA HT</th><th class="num">Écart</th><th>Action</th></tr>`;
+  document.querySelector('#tblVentesFull thead').innerHTML = vHead;
+  const colCount = 6 + directModes.length + assurNames.length;
   const vBody = document.querySelector('#tblVentesFull tbody');
-  if (DB.ventes.length === 0) {
-    vBody.innerHTML = `<tr><td colspan="18" class="empty-state">Aucune vente enregistrée. Utilisez le formulaire « Ventes du jour » en haut de page.</td></tr>`;
-  } else {
-    vBody.innerHTML = [...DB.ventes].reverse().map(v => {
-      const comp = v.especes + v.tmoney + v.flooz + v.autres;
-      const ass = v.inam + v.amu + v.sunu + v.gras + v.armee + v.aed + v.cde;
-      const tot = comp + ass;
-      const ht = tot / (1 + (v.tva || 0));
-      const ec = v.logiciel === null ? 0 : (tot - v.logiciel);
-      return `<tr><td><strong>${v.date}</strong></td><td class="num">${F(v.especes)}</td><td class="num">${F(v.tmoney)}</td><td class="num">${F(v.flooz)}</td><td class="num">${F(v.autres)}</td><td class="num"><strong>${F(comp)}</strong></td><td class="num">${F(v.inam)}</td><td class="num">${F(v.amu)}</td><td class="num">${F(v.sunu)}</td><td class="num">${F(v.gras)}</td><td class="num">${F(v.armee)}</td><td class="num">${F(v.aed)}</td><td class="num">${F(v.cde)}</td><td class="num"><strong>${F(ass)}</strong></td><td class="num"><strong>${F(tot)}</strong></td><td class="num">${F(ht)}</td><td class="num"><span class="status-pill ${ec===0?'st-ok':'st-bad'}">${F(ec)}</span></td><td><button class="del-btn" onclick="delVente(${v.id})">Suppr.</button></td></tr>`;
+  vBody.innerHTML = DB.ventes.length === 0
+    ? `<tr><td colspan="${colCount}" class="empty-state">Aucune vente enregistrée. Utilisez le formulaire « Ventes du jour » en haut de page.</td></tr>`
+    : [...DB.ventes].reverse().map(v => {
+      const { enc, ass, comp, assur, total } = getVenteTotals(v);
+      const ht = total / (1 + (v.tva || 0));
+      const ec = (v.logiciel === null || v.logiciel === undefined) ? 0 : (total - v.logiciel);
+      return `<tr><td><strong>${esc(v.date)}</strong></td>${directModes.map(m=>`<td class="num">${F(enc[m]||0)}</td>`).join('')}<td class="num"><strong>${F(comp)}</strong></td>${assurNames.map(a=>`<td class="num">${F(ass[a]||0)}</td>`).join('')}<td class="num"><strong>${F(assur)}</strong></td><td class="num"><strong>${F(total)}</strong></td><td class="num">${F(ht)}</td><td class="num"><span class="status-pill ${ec===0?'st-ok':'st-bad'}">${F(ec)}</span></td><td><button class="del-btn" onclick="delVente(${v.id})">Suppr.</button></td></tr>`;
     }).join('');
-  }
 
-  // Balance âgée + Table Assurances (7 organismes) + Registre des bordereaux
+  // Balance âgée + Table Assurances + Bordereaux
   document.getElementById('assurAgingKpis').innerHTML = `
     <div class="card"><div class="kpi-lbl">Ancienneté 0 - 30 jours</div><div class="kpi-val" style="font-size:19px;">${F(S.aging.b0)}</div><div class="kpi-sub">Créances récentes</div></div>
     <div class="card"><div class="kpi-lbl">Ancienneté 31 - 60 jours</div><div class="kpi-val" style="font-size:19px;">${F(S.aging.b31)}</div><div class="kpi-sub">À suivre</div></div>
@@ -1988,11 +2808,11 @@ function renderAll() {
     const solde = Math.max(0, a.init + Math.max(a.ca, a.facture) - a.regle - a.rejet + a.ajust);
     const al = a.retard > 0 ? 'RETARD' : (solde > 0 ? 'En cours' : 'OK');
     const cls = a.retard > 0 ? 'st-bad' : (solde > 0 ? 'st-warn' : 'st-ok');
-    return `<tr><td><strong>${a.nom}</strong></td><td class="num">${F(a.init)}</td><td class="num">${F(a.ca)}</td><td class="num">${F(a.facture)}</td><td class="num" style="color:#059669;">${F(a.regle)}</td><td class="num">${F(a.rejet)}</td><td class="num">${F(a.ajust)}</td><td class="num"><strong>${F(solde)}</strong></td><td class="num" style="color:${a.retard>0?'#DC2626':'inherit'}">${F(a.retard)}</td><td>${a.maxAge > 0 ? a.maxAge + ' j' : '-'}</td><td><span class="status-pill ${cls}">${al}</span></td></tr>`;
+    return `<tr><td><strong>${esc(a.nom)}</strong></td><td class="num">${F(a.init)}</td><td class="num">${F(a.ca)}</td><td class="num">${F(a.facture)}</td><td class="num" style="color:#059669;">${F(a.regle)}</td><td class="num">${F(a.rejet)}</td><td class="num">${F(a.ajust)}</td><td class="num"><strong>${F(solde)}</strong></td><td class="num" style="color:${a.retard>0?'#DC2626':'inherit'}">${F(a.retard)}</td><td>${a.maxAge > 0 ? a.maxAge + ' j' : '-'}</td><td><span class="status-pill ${cls}">${al}</span></td></tr>`;
   }).join('');
 
   const bBody = document.querySelector('#tblAssurBords tbody');
-  if (!DB.assurBords || DB.assurBords.length === 0) {
+  if (DB.assurBords.length === 0) {
     bBody.innerHTML = `<tr><td colspan="13" class="empty-state">Aucun bordereau enregistré. Utilisez l'onglet « Bordereau / Règlement Assurance » ci-dessus.</td></tr>`;
   } else {
     const nowMs = new Date(todayStr).getTime();
@@ -2002,29 +2822,29 @@ function renderAll() {
       const ret = (solde > 0 && b.ech && b.ech < todayStr) ? Math.floor((nowMs - new Date(b.ech).getTime()) / 86400000) : 0;
       const st = solde <= 0 ? 'Soldé' : (ret > 0 ? 'En retard' : (paid > 0 ? 'Partiel' : 'À échoir'));
       const cls = st === 'Soldé' ? 'st-ok' : (st === 'En retard' ? 'st-bad' : 'st-warn');
-      return `<tr><td><strong>${b.uid}</strong></td><td>${b.date}</td><td><strong>${b.org}</strong></td><td>${b.num}</td><td class="num">${F(b.montant)}</td><td class="num" style="color:#059669;">${F(paid)}</td><td class="num">${F(b.rejet||0)}</td><td class="num">${F(b.ajust||0)}</td><td class="num"><strong>${F(solde)}</strong></td><td>${b.ech}</td><td>${ret > 0 ? ret + ' j' : '-'}</td><td><span class="status-pill ${cls}">${st}</span></td><td><button class="del-btn" onclick="delBord(${b.id})">Suppr.</button></td></tr>`;
+      return `<tr><td><strong>${esc(b.uid)}</strong></td><td>${esc(b.date)}</td><td><strong>${esc(b.org)}</strong></td><td>${esc(b.num)}</td><td class="num">${F(b.montant)}</td><td class="num" style="color:#059669;">${F(paid)}</td><td class="num">${F(b.rejet||0)}</td><td class="num">${F(b.ajust||0)}</td><td class="num"><strong>${F(solde)}</strong></td><td>${esc(b.ech)}</td><td>${ret > 0 ? ret + ' j' : '-'}</td><td><span class="status-pill ${cls}">${st}</span></td><td><button class="del-btn" onclick="delBord(${b.id})">Suppr.</button></td></tr>`;
     }).join('');
   }
 
-  // Analyse Stratégique Assurances (Section 6D — 5 questions)
+  // Analyse Stratégique Assurances
   const totalCAAn = S.byMonth.reduce((s, b) => s + b.ca, 0);
   const topCAAssur = [...aArr].sort((a, b) => b.ca - a.ca)[0];
   const topDetteAssur = [...aArr].map(a => ({ nom: a.nom, solde: Math.max(0, a.init + Math.max(a.ca, a.facture) - a.regle - a.rejet + a.ajust) })).sort((a, b) => b.solde - a.solde)[0];
   const orgsRetard = aArr.filter(a => a.retard > 0).map(a => a.nom);
   document.getElementById('assurStratBox').innerHTML = `
     <div class="kpi-grid" style="margin-bottom:0;">
-      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">1. Assurance N°1 en CA</div><strong style="font-size:15px;color:#0F172A;">${topCAAssur && topCAAssur.ca > 0 ? topCAAssur.nom + ' (' + F(topCAAssur.ca) + ')' : 'Aucune donnée'}</strong></div>
-      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">2. Plus gros débiteur actuel</div><strong style="font-size:15px;color:#D97706;">${topDetteAssur && topDetteAssur.solde > 0 ? topDetteAssur.nom + ' (' + F(topDetteAssur.solde) + ')' : 'Aucune créance'}</strong></div>
-      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">3. Organismes en retard</div><strong style="font-size:14px;color:${orgsRetard.length?'#DC2626':'#059669'};">${orgsRetard.length ? orgsRetard.join(', ') : 'Aucun retard'}</strong></div>
+      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">1. Assurance N°1 en CA</div><strong style="font-size:15px;color:#0F172A;">${topCAAssur && topCAAssur.ca > 0 ? esc(topCAAssur.nom) + ' (' + F(topCAAssur.ca) + ')' : 'Aucune donnée'}</strong></div>
+      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">2. Plus gros débiteur actuel</div><strong style="font-size:15px;color:#D97706;">${topDetteAssur && topDetteAssur.solde > 0 ? esc(topDetteAssur.nom) + ' (' + F(topDetteAssur.solde) + ')' : 'Aucune créance'}</strong></div>
+      <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">3. Organismes en retard</div><strong style="font-size:14px;color:${orgsRetard.length?'#DC2626':'#059669'};">${orgsRetard.length ? esc(orgsRetard.join(', ')) : 'Aucun retard'}</strong></div>
       <div class="sim-highlight" style="text-align:left;"><div class="kpi-lbl">4 & 5. Part CA / Impact Tréso</div><strong style="font-size:13.5px;color:#0F172A;">Créances/CA : ${totalCAAn>0?P(S.totalCreances/totalCAAn):'0%'} • Retards/Tréso : ${S.totalTreso>0?P(S.totalAssurRetard/S.totalTreso):'0%'}</strong></div>
     </div>`;
 
-  // Table Achats Fournisseurs + Classement + Échéancier 7/15/30/60j (Section 7C)
+  // Fournisseurs + échéancier 7/15/30/60j
   const totalAchatsAn = S.byMonth.reduce((s, b) => s + b.achats, 0);
   const nowD = new Date(todayStr).getTime();
   const echBuckets = { ret: [0,0], d7: [0,0], d15: [0,0], d30: [0,0], d60: [0,0] };
   const fStats = {};
-  (DB.fournisseursList || []).forEach(f => fStats[f] = { nom: f, mois: 0, an: 0, paye: 0, dette: 0, retard: 0 });
+  DB.fournisseursMeta.forEach(f => { fStats[f.nom] = { nom: f.nom, mois: 0, an: 0, paye: 0, dette: Number(f.init) || 0, retard: 0 }; });
   DB.achats.forEach(a => {
     if (!fStats[a.fourn]) fStats[a.fourn] = { nom: a.fourn, mois: 0, an: 0, paye: 0, dette: 0, retard: 0 };
     const paye = S.payByFact[a.num] || 0;
@@ -2052,36 +2872,31 @@ function renderAll() {
   const rankArr = Object.values(fStats).filter(x => x.an > 0 || x.dette > 0).sort((a,b) => b.an - a.an);
   document.querySelector('#tblFournRank tbody').innerHTML = rankArr.length === 0
     ? `<tr><td colspan="7" class="empty-state">Aucun achat fournisseur enregistré.</td></tr>`
-    : rankArr.map(f => `<tr><td><strong>${f.nom}</strong></td><td class="num">${F(f.mois)}</td><td class="num"><strong>${F(f.an)}</strong></td><td class="num">${totalAchatsAn>0?P(f.an/totalAchatsAn):'0%'}</td><td class="num" style="color:#059669;">${F(f.paye)}</td><td class="num"><strong>${F(f.dette)}</strong></td><td class="num" style="color:${f.retard>0?'#DC2626':'inherit'}">${F(f.retard)}</td></tr>`).join('');
+    : rankArr.map(f => `<tr><td><strong>${esc(f.nom)}</strong></td><td class="num">${F(f.mois)}</td><td class="num"><strong>${F(f.an)}</strong></td><td class="num">${totalAchatsAn>0?P(f.an/totalAchatsAn):'0%'}</td><td class="num" style="color:#059669;">${F(f.paye)}</td><td class="num"><strong>${F(f.dette)}</strong></td><td class="num" style="color:${f.retard>0?'#DC2626':'inherit'}">${F(f.retard)}</td></tr>`).join('');
 
-  const echRows = [
+  document.querySelector('#tblFournEch tbody').innerHTML = [
     ['Échues (En retard)', echBuckets.ret[0], echBuckets.ret[1], echBuckets.ret[0]>0?'ALERTE':'OK'],
     ['Sous 7 jours', echBuckets.d7[0], echBuckets.d7[1], echBuckets.d7[0]>0?'VIGILANCE':'OK'],
     ['Entre 8 et 15 jours', echBuckets.d15[0], echBuckets.d15[1], echBuckets.d15[0]>0?'VIGILANCE':'OK'],
     ['Entre 16 et 30 jours', echBuckets.d30[0], echBuckets.d30[1], 'OK'],
     ['Entre 31 et 60 jours', echBuckets.d60[0], echBuckets.d60[1], 'OK'],
-  ];
-  document.querySelector('#tblFournEch tbody').innerHTML = echRows.map(([h, mt, nb, pr]) =>
-    `<tr><td><strong>${h}</strong></td><td class="num"><strong>${F(mt)}</strong></td><td class="num">${nb}</td><td><span class="status-pill ${pr==='ALERTE'?'st-bad':(pr==='VIGILANCE'?'st-warn':'st-ok')}">${pr}</span></td></tr>`).join('');
+  ].map(([h, mt, nb, pr]) => `<tr><td><strong>${h}</strong></td><td class="num"><strong>${F(mt)}</strong></td><td class="num">${nb}</td><td><span class="status-pill ${pr==='ALERTE'?'st-bad':(pr==='VIGILANCE'?'st-warn':'st-ok')}">${pr}</span></td></tr>`).join('');
 
   const fBody = document.querySelector('#tblFournFull tbody');
-  if (DB.achats.length === 0) {
-    fBody.innerHTML = `<tr><td colspan="13" class="empty-state">Aucune facture fournisseur enregistrée. Utilisez l'onglet « Achat Fournisseur » ci-dessus.</td></tr>`;
-  } else {
-    fBody.innerHTML = [...DB.achats].reverse().map(a => {
+  fBody.innerHTML = DB.achats.length === 0
+    ? `<tr><td colspan="13" class="empty-state">Aucune facture fournisseur enregistrée. Utilisez l'onglet « Achat Fournisseur » ci-dessus.</td></tr>`
+    : [...DB.achats].reverse().map(a => {
       const paye = S.payByFact[a.num] || 0;
       const solde = Math.max(0, a.montant - paye);
       const isDup = DB.achats.filter(x => x.fourn === a.fourn && x.num === a.num).length > 1;
       const st = isDup ? 'DOUBLON' : (solde <= 0 ? 'Soldée' : (a.ech && a.ech < todayStr ? 'En retard' : (paye > 0 ? 'Partielle' : 'À échoir')));
       const cls = st === 'Soldée' ? 'st-ok' : ((st === 'En retard' || st === 'DOUBLON') ? 'st-bad' : 'st-warn');
-      return `<tr><td>${a.date}</td><td><strong>${a.fourn}</strong></td><td>${a.num}</td><td class="num">${F(a.ht||a.montant)}</td><td class="num">${F(a.ttc||a.montant)}</td><td class="num">${F(a.remise||0)}</td><td class="num">${F(a.frais||0)}</td><td class="num"><strong>${F(a.montant)}</strong></td><td class="num" style="color:#059669;">${F(paye)}</td><td class="num"><strong>${F(solde)}</strong></td><td>${a.ech}</td><td><span class="status-pill ${cls}">${st}</span></td><td><button class="del-btn" onclick="delAchat(${a.id})">Suppr.</button></td></tr>`;
+      return `<tr><td>${esc(a.date)}</td><td><strong>${esc(a.fourn)}</strong></td><td>${esc(a.num)}</td><td class="num">${F(a.ht||a.montant)}</td><td class="num">${F(a.ttc||a.montant)}</td><td class="num">${F(a.remise||0)}</td><td class="num">${F(a.frais||0)}</td><td class="num"><strong>${F(a.montant)}</strong></td><td class="num" style="color:#059669;">${F(paye)}</td><td class="num"><strong>${F(solde)}</strong></td><td>${esc(a.ech)}</td><td><span class="status-pill ${cls}">${st}</span></td><td><button class="del-btn" onclick="delAchat(${a.id})">Suppr.</button></td></tr>`;
     }).join('');
-  }
 
-  // Synthèse & Registre Charges d'Exploitation (Section 8)
-  const catKeys = Object.keys(SUB_CATS);
+  // Charges d'Exploitation
   const catStats = {};
-  catKeys.forEach(k => catStats[k] = { cat: k, mois: 0, an: 0, paye: 0, reste: 0 });
+  Object.keys(DB.subCats).forEach(k => { catStats[k] = { cat: k, mois: 0, an: 0, paye: 0, reste: 0 }; });
   DB.charges.forEach(c => {
     if (!catStats[c.cat]) catStats[c.cat] = { cat: c.cat, mois: 0, an: 0, paye: 0, reste: 0 };
     const mp = c.periode || monthOf(c.date);
@@ -2090,30 +2905,35 @@ function renderAll() {
     catStats[c.cat].paye += (c.paye || 0);
     if (c.cat !== 'Dotations aux amortissements') catStats[c.cat].reste += Math.max(0, c.montant - (c.paye || 0));
   });
+  // Inclure intérêts + frais des prêts dans la synthèse "Charges financières" pour visibilité
+  S.byMonth.forEach(b => {
+    if (b.pretInt > 0 && catStats['Charges financières']) {
+      if (b.m === S.M) catStats['Charges financières'].mois += b.pretInt;
+      catStats['Charges financières'].an += b.pretInt;
+      catStats['Charges financières'].paye += b.pretInt;
+    }
+  });
   const totChgAn = Object.values(catStats).reduce((s, x) => s + x.an, 0);
   document.querySelector('#tblChargesCat tbody').innerHTML = Object.values(catStats).map(x =>
-    `<tr><td><strong>${x.cat}</strong></td><td class="num">${F(x.mois)}</td><td class="num"><strong>${F(x.an)}</strong></td><td class="num">${totChgAn>0?P(x.an/totChgAn):'0%'}</td><td class="num" style="color:#059669;">${F(x.paye)}</td><td class="num" style="color:${x.reste>0?'#D97706':'inherit'}">${F(x.reste)}</td></tr>`).join('');
+    `<tr><td><strong>${esc(x.cat)}</strong></td><td class="num">${F(x.mois)}</td><td class="num"><strong>${F(x.an)}</strong></td><td class="num">${totChgAn>0?P(x.an/totChgAn):'0%'}</td><td class="num" style="color:#059669;">${F(x.paye)}</td><td class="num" style="color:${x.reste>0?'#D97706':'inherit'}">${F(x.reste)}</td></tr>`).join('');
 
   const cBody = document.querySelector('#tblChargesFull tbody');
-  if (DB.charges.length === 0) {
-    cBody.innerHTML = `<tr><td colspan="12" class="empty-state">Aucune charge enregistrée. Utilisez l'onglet « Charge d'Exploitation » ci-dessus.</td></tr>`;
-  } else {
-    cBody.innerHTML = [...DB.charges].reverse().map(c => {
+  cBody.innerHTML = DB.charges.length === 0
+    ? `<tr><td colspan="12" class="empty-state">Aucune charge enregistrée. Utilisez l'onglet « Charge d'Exploitation » ci-dessus.</td></tr>`
+    : [...DB.charges].reverse().map(c => {
       const sol = c.cat === 'Dotations aux amortissements' ? 0 : Math.max(0, c.montant - (c.paye || 0));
       const st = sol <= 0 ? 'Payé' : (c.ech && c.ech < todayStr ? 'En retard' : (c.paye > 0 ? 'Partiel' : 'À payer'));
       const cls = st === 'Payé' ? 'st-ok' : (st === 'En retard' ? 'st-bad' : 'st-warn');
-      return `<tr><td>${c.date}</td><td>${MOIS_FR[(c.periode||monthOf(c.date))-1]||'-'}</td><td><strong>${c.cat}</strong></td><td>${c.sub||'-'}</td><td>${c.lib}</td><td class="num"><strong>${F(c.montant)}</strong></td><td>${c.ech||'-'}</td><td class="num" style="color:#059669;">${F(c.paye||0)}</td><td><span class="status-pill ${cls}">${st}</span></td><td>${c.mode||'-'}</td><td>${c.obs||''}</td><td><button class="del-btn" onclick="delCharge(${c.id})">Suppr.</button></td></tr>`;
+      return `<tr><td>${esc(c.date)}</td><td>${MOIS_FR[(c.periode||monthOf(c.date))-1]||'-'}</td><td><strong>${esc(c.cat)}</strong></td><td>${esc(c.sub||'-')}</td><td>${esc(c.lib)}</td><td class="num"><strong>${F(c.montant)}</strong></td><td>${esc(c.ech||'-')}</td><td class="num" style="color:#059669;">${F(c.paye||0)}</td><td><span class="status-pill ${cls}">${st}</span></td><td>${esc(c.mode||'-')}</td><td>${esc(c.obs||'')}</td><td><button class="del-btn" onclick="delCharge(${c.id})">Suppr.</button></td></tr>`;
     }).join('');
-  }
 
-  // Tableau mensuel Stocks & Marge Commerciale (Section 9)
-  const Fopt = v => (v === null || v === undefined) ? '—' : F(v);
+  // Stocks
   document.querySelector('#tblStocksFull tbody').innerHTML = S.byMonth.map(b => {
     const cls = b.statut === 'DÉFINITIF' ? 'st-ok' : (b.statut === 'Vierge' ? 'st-ok' : 'st-warn');
     return `<tr><td><strong>${b.name}</strong></td><td class="num">${Fopt(b.stInit)}</td><td class="num">${F(b.achats)}</td><td class="num">${F(b.stFrais)}</td><td class="num">${Fopt(b.stFinal)}</td><td class="num">${F(b.stAjust)}</td><td class="num">${F(b.stDeprec)}</td><td class="num">${Fopt(b.varStock)}</td><td class="num"><strong>${Fopt(b.cmv)}</strong></td><td class="num">${F(b.ca)}</td><td class="num"><strong>${Fopt(b.marge)}</strong></td><td class="num">${b.tauxMarge!==null?P(b.tauxMarge):'—'}</td><td><span class="status-pill ${cls}">${b.statut}</span></td></tr>`;
   }).join('');
 
-  // Compte d'Exploitation (17 indicateurs exacts SYSCOHADA révisé + formules documentées)
+  // Compte d'Exploitation (17 lignes SYSCOHADA)
   const hasDefYear = S.byMonth.some(b => b.statut === 'DÉFINITIF');
   const yr = S.byMonth.reduce((acc, b) => {
     acc.ca += b.ca; acc.achats += b.achats; acc.varStock += (b.varStock || 0);
@@ -2124,8 +2944,7 @@ function renderAll() {
     return acc;
   }, { ca:0, achats:0, varStock:0, cmv:0, marge:0, autresProd:0, chgPers:0, chgAutresExpl:0, ebe:0, amort:0, resExpl:0, resFin:0, rcai:0, impot:0, rn:0 });
 
-  const FpctOpt = v => (v === null || v === undefined) ? '—' : P(v);
-  const ceRows = [
+  document.querySelector('#tblCompteExpl tbody').innerHTML = [
     ["Chiffre d'affaires net", cur.ca, yr.ca, false, true, "CA Comptant + CA Assurances (base HT)"],
     ["Achats de marchandises", cur.achats, yr.achats, false, false, "Factures nettes fournisseurs"],
     ["Variation de stock", cur.varStock, hasDefYear ? yr.varStock : null, false, false, "Stock final - Stock initial"],
@@ -2138,44 +2957,43 @@ function renderAll() {
     ["EXCÉDENT BRUT D'EXPLOITATION (EBE)", cur.ebe, hasDefYear ? yr.ebe : null, false, true, "Marge brute + Autres prod. - Personnel - Autres charges"],
     ["Dotations aux amortissements", cur.amort, yr.amort, false, false, "Charges calculées (non décaissées)"],
     ["RÉSULTAT D'EXPLOITATION", cur.resExpl, hasDefYear ? yr.resExpl : null, false, true, "EBE - Dotations aux amortissements"],
-    ["Résultat financier", cur.resFin, yr.resFin, false, false, "- (Intérêts d'emprunts + Frais bancaires) — hors capital"],
+    ["Résultat financier", cur.resFin, yr.resFin, false, false, "- (Frais bancaires + Intérêts & frais prêts) — capital exclu"],
     ["RÉSULTAT AVANT IMPÔT (RCAI)", cur.rcai, hasDefYear ? yr.rcai : null, false, true, "Résultat d'exploitation + Résultat financier"],
-    ["Impôt sur le résultat", cur.impot, yr.impot, false, false, "IS / IMF comptabilisé (sans double comptabilisation)"],
+    ["Impôt sur le résultat", cur.impot, yr.impot, false, false, "IS / IMF comptabilisé"],
     ["RÉSULTAT NET", cur.rn, hasDefYear ? yr.rn : null, false, true, "RCAI - Impôt sur le résultat"],
     ["Rentabilité nette (%)", cur.rentab, (hasDefYear && yr.ca > 0) ? yr.rn / yr.ca : null, true, true, "(Résultat net / CA net) × 100"],
-  ];
-  document.querySelector('#tblCompteExpl tbody').innerHTML = ceRows.map(([l, m, y, isPct, bld, form]) => `
-    <tr style="${bld?'background:#F0FDF4;font-weight:700;':''}"><td>${l}</td><td class="num">${isPct?FpctOpt(m):Fopt(m)}</td><td class="num">${isPct?FpctOpt(y):Fopt(y)}</td><td class="num">${(!isPct && y!==null && yr.ca>0)?P(y/yr.ca):'—'}</td><td style="font-size:11.5px;color:#64748B;">${form}</td></tr>`).join('');
+  ].map(([l, m, y, isPct, bld, form]) => `<tr style="${bld?'background:#F0FDF4;font-weight:700;':''}"><td>${l}</td><td class="num">${isPct?FpctOpt(m):Fopt(m)}</td><td class="num">${isPct?FpctOpt(y):Fopt(y)}</td><td class="num">${(!isPct && y!==null && yr.ca>0)?P(y/yr.ca):'—'}</td><td style="font-size:11.5px;color:#64748B;">${form}</td></tr>`).join('');
 
-  // Trésorerie : 5 comptes + Rapprochement théorique/réel + Prévision 30j + Synthèse mensuelle & journalière (Section 10)
-  const seuilTreso = DB.tresoSeuil || 3000000;
+  // Trésorerie + Rapprochement + Prévision 30j (inclut mensualités prêts !)
+  const seuilTreso = DB.config.tresoSeuil || 0;
   let hasTresoEcart = false;
-  document.querySelector('#tblComptesTreso tbody').innerHTML = Object.values(S.treso).map(c => {
+  window._tresoKeys = Object.keys(S.treso);
+  document.querySelector('#tblComptesTreso tbody').innerHTML = Object.values(S.treso).map((c, idx) => {
     const sol = c.init + c.in - c.out;
     const reel = (DB.tresoReel && DB.tresoReel[c.nom] !== undefined && DB.tresoReel[c.nom] !== null) ? DB.tresoReel[c.nom] : null;
     const ec = reel === null ? null : (reel - sol);
     if (ec !== null && Math.abs(ec) > 0) hasTresoEcart = true;
     const st = sol < 0 ? 'ALERTE' : (ec !== null && Math.abs(ec) > 0 ? 'ÉCART' : 'OK');
     const cls = st === 'OK' ? 'st-ok' : (st === 'ÉCART' ? 'st-warn' : 'st-bad');
-    return `<tr><td><strong>${c.nom}</strong></td><td class="num">${F(c.init)}</td><td class="num" style="color:#059669;">${F(c.in)}</td><td class="num">${F(c.out)}</td><td class="num"><strong>${F(sol)}</strong></td><td class="num"><input type="number" value="${reel!==null?reel:''}" placeholder="Saisir réel" onchange="setTresoReel('${c.nom}', this.value)" style="width:115px;padding:4px 7px;border:1px solid #CBD5E1;border-radius:7px;text-align:right;font-weight:600;"></td><td class="num" style="color:${ec&&ec!==0?'#DC2626':'inherit'}">${ec!==null?F(ec):'—'}</td><td><span class="status-pill ${cls}">${st}</span></td></tr>`;
+    return `<tr><td><strong>${esc(c.nom)}</strong></td><td class="num">${F(c.init)}</td><td class="num" style="color:#059669;">${F(c.in)}</td><td class="num">${F(c.out)}</td><td class="num"><strong>${F(sol)}</strong></td><td class="num"><input type="number" class="inline-inp" value="${reel!==null?reel:''}" placeholder="Saisir réel" onchange="setTresoReelByIdx(${idx}, this.value)" style="width:115px;text-align:right;"></td><td class="num" style="color:${ec&&ec!==0?'#DC2626':'inherit'}">${ec!==null?F(ec):'—'}</td><td><span class="status-pill ${cls}">${st}</span></td></tr>`;
   }).join('');
 
   const dettes30 = echBuckets.ret[0] + echBuckets.d7[0] + echBuckets.d15[0] + echBuckets.d30[0];
-  const prev30 = S.totalTreso + S.totalAssurRetard - dettes30 - cur.chgExpl;
+  const prev30 = S.totalTreso + S.totalAssurRetard - dettes30 - cur.chgExpl - S.totalMensActives;
   document.getElementById('tresoForecastBox').innerHTML = `
     <div style="font-size:13px;line-height:2.1;">
       <div style="display:flex;justify-content:space-between;"><span>Trésorerie actuelle disponible</span><strong>${F(S.totalTreso)}</strong></div>
       <div style="display:flex;justify-content:space-between;color:#059669;"><span>(+) Créances assurances échues attendues</span><strong>+ ${F(S.totalAssurRetard)}</strong></div>
       <div style="display:flex;justify-content:space-between;color:#D97706;"><span>(-) Dettes fournisseurs ≤ 30 jours</span><strong>- ${F(dettes30)}</strong></div>
       <div style="display:flex;justify-content:space-between;color:#D97706;"><span>(-) Charges mensuelles estimées</span><strong>- ${F(cur.chgExpl)}</strong></div>
+      <div style="display:flex;justify-content:space-between;color:#D97706;"><span>(-) Mensualités prêts bancaires actives</span><strong>- ${F(S.totalMensActives)}</strong></div>
       <div style="display:flex;justify-content:space-between;border-top:2px solid #E2E8F0;padding-top:8px;margin-top:6px;font-size:14.5px;"><span><strong>(=) Trésorerie prévisionnelle 30j</strong></span><strong style="color:${prev30<seuilTreso?'#DC2626':'#059669'};">${F(prev30)}</strong></div>
       <div style="margin-top:8px;"><span class="status-pill ${prev30<seuilTreso?'st-bad':'st-ok'}">${prev30<seuilTreso?'ALERTE : sous le seuil de '+F(seuilTreso):'Couverture échéances OK (seuil '+F(seuilTreso)+')'}</span></div>
     </div>`;
 
   let cumSolde = Object.values(S.treso).reduce((s, c) => s + c.init, 0);
   document.querySelector('#tblTresoMonthly tbody').innerHTML = S.byMonth.map(b => {
-    const fn = b.enc - b.dec;
-    cumSolde += fn;
+    const fn = b.enc - b.dec; cumSolde += fn;
     return `<tr><td><strong>${b.name}</strong></td><td class="num">${F(b.comptant)}</td><td class="num">${F(b.encAssur)}</td><td class="num">${F(b.encAutre)}</td><td class="num" style="color:#059669;"><strong>${F(b.enc)}</strong></td><td class="num">${F(b.decFourn)}</td><td class="num">${F(b.decChg)}</td><td class="num">${F(b.decAutre)}</td><td class="num"><strong>${F(b.dec)}</strong></td><td class="num" style="color:${fn>=0?'#059669':'#DC2626'}"><strong>${F(fn)}</strong></td><td class="num"><strong>${F(cumSolde)}</strong></td></tr>`;
   }).join('');
 
@@ -2187,55 +3005,81 @@ function renderAll() {
       return `<tr><td><strong>${dt}</strong></td><td class="num" style="color:#059669;">${F(row.in)}</td><td class="num">${F(row.out)}</td><td class="num" style="color:${fn>=0?'#059669':'#DC2626'}"><strong>${F(fn)}</strong></td></tr>`;
     }).join('');
 
-  // Module 15 : Suivi Budgétaire (6 objectifs éditables par mois)
+  // MODULE PRÊTS BANCAIRES
+  const pctAmortGlobal = S.totalEmprunte > 0 ? Math.min(1, (S.totalEmprunte - S.totalCapRestant) / S.totalEmprunte) : 0;
+  document.getElementById('pretsKpis').innerHTML = `
+    <div class="card card-hero"><div class="kpi-top"><div class="icon-box ic-hero">${ICONS.bank}</div><span class="delta-pill delta-up-hero">${S.nbPretsEnCours} actif(s)</span></div><div class="kpi-lbl">Capital Restant Dû</div><div class="kpi-val">${F(S.totalCapRestant)}</div><div class="kpi-sub">Amorti à ${P(pctAmortGlobal)}</div></div>
+    <div class="card"><div class="kpi-lbl">Capital Total Emprunté</div><div class="kpi-val" style="font-size:20px;">${F(S.totalEmprunte)}</div><div class="kpi-sub">${DB.prets.length} prêt(s) enregistré(s)</div></div>
+    <div class="card"><div class="kpi-lbl">Intérêts & Frais Payés</div><div class="kpi-val" style="font-size:20px;color:#D97706;">${F(S.totalIntPayes)}</div><div class="kpi-sub">Comptabilisés en Charges financières</div></div>
+    <div class="card"><div class="kpi-lbl">Mensualités en Cours</div><div class="kpi-val" style="font-size:20px;color:#2563EB;">${F(S.totalMensActives)}</div><div class="kpi-sub">Charge mensuelle trésorerie</div></div>`;
+
+  const pPortBody = document.querySelector('#tblPretsPortfolio tbody');
+  pPortBody.innerHTML = DB.prets.length === 0
+    ? `<tr><td colspan="13" class="empty-state">Aucun prêt bancaire enregistré. Utilisez l'onglet « 🏦 Prêt Bancaire / Échéance » ci-dessus.</td></tr>`
+    : Object.values(S.pretStats).map(st => {
+      const p = st.p;
+      return `<tr><td><strong>${esc(p.ref)}</strong></td><td>${esc(p.banque)}</td><td>${esc(p.objet)}</td><td class="num">${F(p.montant)}</td><td class="num">${p.taux}%</td><td class="num">${p.duree} m</td><td class="num">${F(p.mensualite)}</td><td class="num" style="color:#059669;">${F(st.capRemb)}</td><td class="num"><strong>${F(st.restant)}</strong></td><td class="num">${F(st.intPayes+st.fraisPayes)}</td><td style="min-width:90px;"><span style="font-size:11px;font-weight:700;">${P(st.pct)}</span><div class="prog-track"><div class="prog-fill" style="width:${(st.pct*100).toFixed(1)}%"></div></div></td><td><span class="status-pill ${st.statut==='Soldé'?'st-ok':'st-warn'}">${st.statut}</span></td><td><button class="btn btn-ghost btn-sm" onclick="showAmort(${p.id})">Échéancier</button> <button class="del-btn" onclick="delPret(${p.id})">Suppr.</button></td></tr>`;
+    }).join('');
+
+  const pRembBody = document.querySelector('#tblPretsRemb tbody');
+  pRembBody.innerHTML = DB.remboursementsPrets.length === 0
+    ? `<tr><td colspan="11" class="empty-state">Aucun remboursement d'emprunt enregistré.</td></tr>`
+    : [...DB.remboursementsPrets].reverse().map(r => {
+      const pr = DB.prets.find(x => x.id === r.pretId);
+      const tot = (r.capital || 0) + (r.interets || 0) + (r.frais || 0);
+      return `<tr><td>${esc(r.date)}</td><td><strong>${esc(pr?pr.ref:'—')}</strong></td><td>${MOIS_FR[(r.periode||monthOf(r.date))-1]||'-'}</td><td class="num">${F(r.capital)}</td><td class="num" style="color:#D97706;">${F(r.interets)}</td><td class="num">${F(r.frais)}</td><td class="num"><strong>${F(tot)}</strong></td><td>${esc(r.mode)}</td><td>${esc(r.compte)}</td><td>${esc(r.ref||'')}</td><td><button class="del-btn" onclick="delRembPret(${r.id})">Suppr.</button></td></tr>`;
+    }).join('');
+
+  // Budget
   const bKey = String(S.M);
   const bObj = (DB.budgets && DB.budgets[bKey]) || { ca: 0, achats: 0, marge: 0, charges: 0, rn: 0, treso: 0 };
-  const budgetRows = [
-    ['Chiffre d\'affaires', 'ca', bObj.ca, cur.ca, true],
+  document.querySelector('#tblBudget tbody').innerHTML = [
+    ["Chiffre d'affaires", 'ca', bObj.ca, cur.ca, true],
     ['Achats de marchandises', 'achats', bObj.achats, cur.achats, false],
     ['Marge brute', 'marge', bObj.marge, cur.marge || 0, true],
-    ['Charges d\'exploitation', 'charges', bObj.charges, cur.chgExpl, false],
+    ["Charges d'exploitation", 'charges', bObj.charges, cur.chgExpl, false],
     ['Résultat net', 'rn', bObj.rn, cur.rn || 0, true],
     ['Trésorerie disponible', 'treso', bObj.treso, S.totalTreso, true],
-  ];
-  document.querySelector('#tblBudget tbody').innerHTML = budgetRows.map(([lbl, k, obj, real, higherGood]) => {
-    const ec = real - obj;
-    const att = obj > 0 ? P(real / obj) : '—';
+  ].map(([lbl, k, obj, real, higherGood]) => {
     const fav = obj === 0 ? 'À définir' : (higherGood ? (real >= obj ? 'Favorable' : 'Défavorable') : (real <= obj ? 'Favorable' : 'Défavorable'));
     const cls = fav === 'Favorable' ? 'st-ok' : (fav === 'À définir' ? 'st-warn' : 'st-bad');
-    return `<tr><td><strong>${lbl}</strong></td><td class="num"><input type="number" value="${obj||''}" placeholder="Saisir objectif" onchange="setBudgetVal('${bKey}','${k}',this.value)" style="width:130px;padding:4px 8px;border:1px solid #CBD5E1;border-radius:7px;text-align:right;font-weight:700;"></td><td class="num"><strong>${F(real)}</strong></td><td class="num">${obj>0?F(ec):'—'}</td><td class="num">${att}</td><td><span class="status-pill ${cls}">${fav}</span></td></tr>`;
+    return `<tr><td><strong>${lbl}</strong></td><td class="num"><input type="number" class="inline-inp" value="${obj||''}" placeholder="Saisir objectif" onchange="setBudgetVal('${bKey}','${k}',this.value)" style="width:130px;text-align:right;font-weight:700;"></td><td class="num"><strong>${F(real)}</strong></td><td class="num">${obj>0?F(real-obj):'—'}</td><td class="num">${obj>0?P(real/obj):'—'}</td><td><span class="status-pill ${cls}">${fav}</span></td></tr>`;
   }).join('');
 
-  // Alertes (11 contrôles qualité complets — Section 17)
+  // Paramètres tables
+  renderParamTables();
+
+  // Alertes (12 contrôles incluant les prêts bancaires !)
   const nbDup = DB.achats.filter(a => DB.achats.filter(x => x.fourn === a.fourn && x.num === a.num).length > 1).length;
   const nbDateFut = [...DB.ventes, ...DB.achats, ...DB.charges].filter(x => x.date && x.date > todayStr).length;
-  const nbNeg = DB.ventes.filter(v => v.especes<0||v.tmoney<0||v.flooz<0||v.inam<0).length + DB.achats.filter(a => a.montant<0).length;
+  const nbNeg = DB.ventes.filter(v => Object.values(getVenteEncObj(v)).some(x=>x<0)).length + DB.achats.filter(a => a.montant<0).length;
   const nbUncat = DB.charges.filter(c => !c.cat).length;
   const alerts = [
-    [1, 'Doublons de factures fournisseurs', nbDup > 0 ? 'ALERTE' : 'OK', 'ACHATS FOURNISSEURS', nbDup > 0 ? nbDup + ' facture(s) en double détectée(s) : vérifier et supprimer le doublon.' : 'Aucun doublon de facture détecté.'],
-    [2, 'Factures fournisseurs impayées / en retard', S.dettesRetard > 0 ? 'ALERTE' : 'OK', 'FOURNISSEURS', S.dettesRetard > 0 ? F(S.dettesRetard) + ' de factures échues à régler en priorité.' : 'Aucune facture fournisseur en retard.'],
-    [3, 'Créances assurances non réglées / en retard', S.totalAssurRetard > 0 ? 'ALERTE' : (S.totalCreances > 0 ? 'VIGILANCE' : 'OK'), 'ASSURANCES', S.totalAssurRetard > 0 ? F(S.totalAssurRetard) + ' en retard de règlement : relancer les organismes.' : (S.totalCreances > 0 ? F(S.totalCreances) + ' en cours de recouvrement.' : 'Aucune créance en attente.')],
-    [4, 'Erreurs de dates (dates futures)', nbDateFut > 0 ? 'VIGILANCE' : 'OK', 'SAISIE / OPÉRATIONS', nbDateFut > 0 ? nbDateFut + ' écriture(s) avec une date postérieure à aujourd\'hui.' : 'Toutes les dates saisies sont cohérentes.'],
-    [5, 'Montants négatifs inhabituels', nbNeg > 0 ? 'ALERTE' : 'OK', 'SAISIE / ACHATS', nbNeg > 0 ? nbNeg + ' montant(s) négatif(s) inhabituel(s) détecté(s).' : 'Aucun montant négatif inhabituel.'],
-    [6, 'Incohérences CA vs Logiciel métier', S.totalEcart > 0 ? 'VIGILANCE' : 'OK', 'SAISIE JOURNALIÈRE', S.totalEcart > 0 ? 'Écart cumulé de ' + F(S.totalEcart) + ' entre le CA saisi et le logiciel pharmacie.' : 'Rapprochement CA logiciel métier conforme.'],
-    [7, 'Différence ventes comptant vs encaissements', 'OK', 'TRÉSORERIE', 'Les ventes comptant alimentent automatiquement les comptes de trésorerie sans double comptabilisation.'],
-    [8, 'Erreurs / absence de valorisation des stocks', (cur.statut === 'Résultat provisoire') ? 'VIGILANCE' : 'OK', 'STOCKS', cur.statut === 'Résultat provisoire' ? 'Résultat provisoire : saisir le stock initial & final (ou CMV direct) pour figer la marge.' : 'Valorisation des stocks conforme ou mois vierge.'],
-    [9, 'Dépenses / charges non catégorisées', nbUncat > 0 ? 'ALERTE' : 'OK', 'CHARGES', nbUncat > 0 ? nbUncat + ' charge(s) sans catégorie SYSCOHADA.' : 'Toutes les charges sont correctement catégorisées.'],
-    [10, 'Écarts de rapprochement de trésorerie', hasTresoEcart ? 'VIGILANCE' : 'OK', 'TRÉSORERIE', hasTresoEcart ? 'Écart constaté entre solde théorique et solde réel constaté : vérifier vos relevés.' : 'Aucun écart de rapprochement signalé.'],
-    [11, 'Niveau de trésorerie & intégrité calculs', (S.totalTreso > 0 && S.totalTreso < seuilTreso) || S.totalTreso < 0 ? 'ALERTE' : 'OK', 'TRÉSORERIE / SYSTÈME', (S.totalTreso < seuilTreso && (DB.ventes.length > 0 || S.totalTreso < 0)) ? 'Trésorerie (' + F(S.totalTreso) + ') inférieure au seuil (' + F(seuilTreso) + ').' : 'Trésorerie et formules de calcul intègres (0 erreur).'],
+    [1, 'Doublons de factures fournisseurs', nbDup > 0 ? 'ALERTE' : 'OK', 'ACHATS FOURNISSEURS', nbDup > 0 ? nbDup + ' facture(s) en double détectée(s).' : 'Aucun doublon de facture détecté.'],
+    [2, 'Factures fournisseurs impayées / en retard', S.dettesRetard > 0 ? 'ALERTE' : 'OK', 'FOURNISSEURS', S.dettesRetard > 0 ? F(S.dettesRetard) + ' de factures échues à régler.' : 'Aucune facture fournisseur en retard.'],
+    [3, 'Créances assurances non réglées / en retard', S.totalAssurRetard > 0 ? 'ALERTE' : (S.totalCreances > 0 ? 'VIGILANCE' : 'OK'), 'ASSURANCES', S.totalAssurRetard > 0 ? F(S.totalAssurRetard) + ' en retard de règlement.' : (S.totalCreances > 0 ? F(S.totalCreances) + ' en cours de recouvrement.' : 'Aucune créance en attente.')],
+    [4, 'Erreurs de dates (dates futures)', nbDateFut > 0 ? 'VIGILANCE' : 'OK', 'SAISIE / OPÉRATIONS', nbDateFut > 0 ? nbDateFut + " écriture(s) avec date postérieure à aujourd'hui." : 'Toutes les dates saisies sont cohérentes.'],
+    [5, 'Montants négatifs inhabituels', nbNeg > 0 ? 'ALERTE' : 'OK', 'SAISIE / ACHATS', nbNeg > 0 ? nbNeg + ' montant(s) négatif(s) détecté(s).' : 'Aucun montant négatif inhabituel.'],
+    [6, 'Incohérences CA vs Logiciel métier', S.totalEcart > 0 ? 'VIGILANCE' : 'OK', 'SAISIE JOURNALIÈRE', S.totalEcart > 0 ? 'Écart cumulé de ' + F(S.totalEcart) + ' vs logiciel pharmacie.' : 'Rapprochement CA logiciel métier conforme.'],
+    [7, 'Différence ventes comptant vs encaissements', 'OK', 'TRÉSORERIE', 'Les ventes comptant alimentent automatiquement les comptes associés sans double comptabilisation.'],
+    [8, 'Erreurs / absence de valorisation des stocks', (cur.statut === 'Résultat provisoire') ? 'VIGILANCE' : 'OK', 'STOCKS', cur.statut === 'Résultat provisoire' ? 'Résultat provisoire : saisir le stock initial & final (ou CMV direct).' : 'Valorisation conforme ou mois vierge.'],
+    [9, 'Dépenses / charges non catégorisées', nbUncat > 0 ? 'ALERTE' : 'OK', 'CHARGES', nbUncat > 0 ? nbUncat + ' charge(s) sans catégorie SYSCOHADA.' : 'Toutes les charges sont catégorisées.'],
+    [10, 'Écarts de rapprochement de trésorerie', hasTresoEcart ? 'VIGILANCE' : 'OK', 'TRÉSORERIE', hasTresoEcart ? 'Écart entre solde théorique et solde réel constaté.' : 'Aucun écart de rapprochement signalé.'],
+    [11, 'Niveau de trésorerie & intégrité calculs', (S.totalTreso > 0 && S.totalTreso < seuilTreso) || S.totalTreso < 0 ? 'ALERTE' : 'OK', 'TRÉSORERIE', (S.totalTreso < seuilTreso && (DB.ventes.length > 0 || S.totalTreso < 0)) ? 'Trésorerie (' + F(S.totalTreso) + ') inférieure au seuil (' + F(seuilTreso) + ').' : 'Trésorerie et calculs intègres (0 erreur).'],
+    [12, 'Échéances prêts bancaires du mois', S.nbPretsSansEchMois > 0 ? 'VIGILANCE' : 'OK', 'PRÊTS BANCAIRES', S.nbPretsSansEchMois > 0 ? S.nbPretsSansEchMois + ' prêt(s) actif(s) sans échéance enregistrée pour ' + cur.name + '.' : (S.nbPretsEnCours > 0 ? 'Toutes les échéances de prêts du mois sont enregistrées.' : 'Aucun prêt bancaire actif.')],
   ];
-
-  // Archives des clôtures mensuelles (Section 16)
-  const archBody = document.querySelector('#tblArchives tbody');
-  archBody.innerHTML = (!DB.archives || DB.archives.length === 0)
-    ? `<tr><td colspan="8" class="empty-state">Aucune clôture mensuelle archivée. Cliquez sur « 🔒 6. CLÔTURER LE MOIS » pour figer un mois.</td></tr>`
-    : DB.archives.map(a => `<tr><td>${a.date}</td><td><strong>${a.periode}</strong></td><td class="num">${F(a.ca)}</td><td class="num">${Fopt(a.marge)}</td><td class="num">${F(a.charges)}</td><td class="num"><strong>${Fopt(a.rn)}</strong></td><td class="num">${F(a.treso)}</td><td><span class="status-pill ${a.statut==='DÉFINITIF'?'st-ok':'st-warn'}">${a.statut}</span></td></tr>`).join('');
   document.getElementById('alertBadge').textContent = alerts.filter(a => a[2] !== 'OK').length;
-  document.querySelector('#tblAlertesFull tbody').innerHTML = alerts.map(a => `
-    <tr><td>${a[0]}</td><td><strong>${a[1]}</strong></td><td><span class="status-pill ${a[2]==='OK'?'st-ok':(a[2]==='ALERTE'?'st-bad':'st-warn')}">${a[2]}</span></td><td>${a[3]}</td><td class="wrap-cell">${a[4]}</td></tr>`).join('');
+  document.querySelector('#tblAlertesFull tbody').innerHTML = alerts.map(a =>
+    `<tr><td>${a[0]}</td><td><strong>${a[1]}</strong></td><td><span class="status-pill ${a[2]==='OK'?'st-ok':(a[2]==='ALERTE'?'st-bad':'st-warn')}">${a[2]}</span></td><td>${a[3]}</td><td class="wrap-cell">${a[4]}</td></tr>`).join('');
 
-  // Module 13 : Analyse Financière (17 ratios exacts avec définition & formule vérifiable, sans seuils arbitraires)
-  const partFixe = (parseFloat(document.getElementById('partFixeInput').value) || 75) / 100;
+  // Archives clôtures
+  const archBody = document.querySelector('#tblArchives tbody');
+  archBody.innerHTML = DB.archives.length === 0
+    ? `<tr><td colspan="8" class="empty-state">Aucune clôture mensuelle archivée. Cliquez sur « 🔒 6. CLÔTURER LE MOIS » pour figer un mois.</td></tr>`
+    : DB.archives.map(a => `<tr><td>${esc(a.date)}</td><td><strong>${esc(a.periode)}</strong></td><td class="num">${F(a.ca)}</td><td class="num">${Fopt(a.marge)}</td><td class="num">${F(a.charges)}</td><td class="num"><strong>${Fopt(a.rn)}</strong></td><td class="num">${F(a.treso)}</td><td><span class="status-pill ${a.statut==='DÉFINITIF'?'st-ok':'st-warn'}">${esc(a.statut)}</span></td></tr>`).join('');
+
+  // Analyse Financière (17 ratios)
+  const partFixe = (parseFloat(document.getElementById('partFixeInput').value) || DB.config.partFixe || 75) / 100;
   const joursMois = DB.ventes.filter(v => monthOf(v.date) === S.M).length;
   const joursAn = DB.ventes.length;
   const caJourM = joursMois > 0 ? cur.ca / joursMois : 0;
@@ -2246,8 +3090,8 @@ function renderAll() {
   const rotAn = (hasDefYear && stockMoyM > 0) ? (yr.cmv * (12 / nbMoisActifs)) / stockMoyM : null;
   const dioM = (rotM && rotM > 0) ? 365 / rotM : null;
   const dioAn = (rotAn && rotAn > 0) ? 365 / rotAn : null;
-  const caAssurMoyM = (S.byMonth.reduce((s,b)=>s+b.assur,0)) / nbMoisActifs;
-  const achatsMoyM = (yr.achats) / nbMoisActifs;
+  const caAssurMoyM = S.byMonth.reduce((s,b)=>s+b.assur,0) / nbMoisActifs;
+  const achatsMoyM = yr.achats / nbMoisActifs;
   const dso = caAssurMoyM > 0 ? (S.totalCreances / caAssurMoyM) * 30 : null;
   const dpo = achatsMoyM > 0 ? (S.totalDettes / achatsMoyM) * 30 : null;
   const chgTotM = cur.chgExpl + cur.amort + cur.chgFin;
@@ -2257,84 +3101,78 @@ function renderAll() {
   const seuilAn = (tauxMAn !== null && tauxMAn > 0) ? (chgTotAn * partFixe) / tauxMAn : null;
   const fluxNetM = cur.enc - cur.dec;
   const fluxNetAn = S.byMonth.reduce((s,b)=>s+(b.enc-b.dec),0);
-  const couvEch = dettes30 > 0 ? S.totalTreso / dettes30 : null;
-  const initCreances = Object.values(DB.assurInit || {}).reduce((s,v)=>s+(v||0),0);
-  const evolCreances = S.totalCreances - initCreances;
-  const evolDettes = S.totalDettes;
+  const couvEch = (dettes30 + S.totalMensActives) > 0 ? S.totalTreso / (dettes30 + S.totalMensActives) : null;
+  const initCreances = DB.assurancesList.reduce((s,a)=>s+(Number(a.init)||0),0);
 
-  const ratios17 = [
-    ['Commercial', 'Croissance du chiffre d\'affaires', (S.prev && S.prev.ca > 0) ? P(prog) : '—', '—', 'Évolution relative du CA entre le mois actif et le mois précédent.', '(CA M - CA M-1) / CA M-1'],
-    ['Commercial', 'CA moyen journalier', F(caJourM), F(caJourAn), 'Ventes moyennes réalisées par journée enregistrée.', 'CA de la période / Nb jours saisis'],
+  document.querySelector('#tblAnalyseRatios tbody').innerHTML = [
+    ['Commercial', "Croissance du chiffre d'affaires", (S.prev && S.prev.ca > 0) ? P(prog) : '—', '—', 'Évolution relative du CA entre le mois actif et le mois précédent.', '(CA M - CA M-1) / CA M-1'],
+    ['Commercial', 'CA moyen journalier', F(caJourM), F(caJourAn), 'Ventes moyennes réalisées par journée enregistrée.', 'CA / Nb jours saisis'],
     ['Commercial', 'Part du comptant', cur.ca > 0 ? P(cur.comptant / cur.ca) : '0,0%', yr.ca > 0 ? P(S.byMonth.reduce((s,b)=>s+b.comptant,0) / yr.ca) : '0,0%', 'Proportion du CA encaissée immédiatement.', 'CA Comptant / CA Total'],
-    ['Commercial', 'Part des assurances', cur.ca > 0 ? P(cur.assur / cur.ca) : '0,0%', yr.ca > 0 ? P(S.byMonth.reduce((s,b)=>s+b.assur,0) / yr.ca) : '0,0%', 'Proportion du CA réalisée en tiers payant (7 organismes).', 'CA Assurances / CA Total'],
-    ['Rentabilité', 'Taux de marge brute', FpctOpt(cur.tauxMarge), FpctOpt(tauxMAn), 'Part du CA restant après coût des marchandises vendues.', '(CA net - CMV) / CA net'],
-    ['Rentabilité', 'Taux de charges d\'exploitation', cur.ca > 0 ? P(cur.chgExpl / cur.ca) : '0,0%', yr.ca > 0 ? P((yr.chgPers + yr.chgAutresExpl) / yr.ca) : '0,0%', 'Poids des charges d\'exploitation dans le chiffre d\'affaires.', 'Charges d\'exploitation / CA net'],
-    ['Rentabilité', 'Taux de rentabilité nette', FpctOpt(cur.rentab), (hasDefYear && yr.ca > 0) ? P(yr.rn / yr.ca) : '—', 'Résultat net dégagé par franc de chiffre d\'affaires.', 'Résultat net / CA net'],
-    ['Rentabilité', 'Seuil de rentabilité (Point mort)', Fopt(seuilM), Fopt(seuilAn), 'CA minimum pour couvrir les charges fixes (hypothèse paramétrée).', '(Charges × Part fixe %) / Taux de marge brute'],
-    ['Gestion', 'Rotation des stocks (annualisée)', rotM !== null ? rotM.toFixed(1).replace('.',',') + 'x / an' : '—', rotAn !== null ? rotAn.toFixed(1).replace('.',',') + 'x / an' : '—', 'Nombre de renouvellements du stock moyen par an.', 'CMV annualisé / Stock moyen'],
-    ['Gestion', 'Durée moyenne de stockage (DIO)', dioM !== null ? dioM.toFixed(1).replace('.',',') + ' j' : '—', dioAn !== null ? dioAn.toFixed(1).replace('.',',') + ' j' : '—', 'Nombre moyen de jours d\'écoulement du stock.', '365 / Rotation des stocks'],
-    ['Gestion', 'Délai moyen règlement assurances (DSO)', dso !== null ? dso.toFixed(1).replace('.',',') + ' j' : '—', dso !== null ? dso.toFixed(1).replace('.',',') + ' j' : '—', 'Nombre moyen de jours de CA assurances en attente d\'encaissement.', '(Créances Assurances / CA Assurances mens. moy.) × 30'],
-    ['Gestion', 'Délai moyen paiement fournisseurs (DPO)', dpo !== null ? dpo.toFixed(1).replace('.',',') + ' j' : '—', dpo !== null ? dpo.toFixed(1).replace('.',',') + ' j' : '—', 'Nombre moyen de jours d\'achats restant dus aux fournisseurs.', '(Dettes Fournisseurs / Achats mens. moy.) × 30'],
-    ['Gestion', 'Besoin en fonds de roulement (BFR)', F(S.bfr), F(S.bfr), 'Trésorerie immobilisée par le cycle d\'exploitation.', 'Stock final + Créances assurances - Dettes fournisseurs'],
-    ['Financier', 'Flux net de trésorerie', F(fluxNetM), F(fluxNetAn), 'Solde entre encaissements réels et décaissements réels.', 'Total Encaissements - Total Décaissements'],
-    ['Financier', 'Couverture des échéances (30j)', couvEch !== null ? couvEch.toFixed(2).replace('.',',') + 'x' : '—', couvEch !== null ? couvEch.toFixed(2).replace('.',',') + 'x' : '—', 'Capacité de la trésorerie actuelle à couvrir les dettes ≤ 30 jours.', 'Trésorerie disponible / Échéances fournisseurs ≤ 30j'],
-    ['Financier', 'Évolution des dettes fournisseurs', F(evolDettes), F(evolDettes), 'Encours actuel des factures fournisseurs non encore soldées.', 'Dettes fournisseurs actuelles - Solde initial'],
-    ['Financier', 'Évolution des créances assurances', F(evolCreances), F(evolCreances), 'Variation de l\'encours créances assurances depuis la mise en service.', 'Créances assurances actuelles - Solde initial'],
-  ];
-  document.querySelector('#tblAnalyseRatios tbody').innerHTML = ratios17.map(([cat, nom, vm, va, def, form]) =>
-    `<tr><td><span class="status-pill st-ok">${cat}</span></td><td><strong>${nom}</strong></td><td class="num"><strong>${vm}</strong></td><td class="num">${va}</td><td class="wrap-cell">${def}</td><td class="wrap-cell" style="font-size:11.5px;color:#475569;">${form}</td></tr>`).join('');
+    ['Commercial', 'Part des assurances', cur.ca > 0 ? P(cur.assur / cur.ca) : '0,0%', yr.ca > 0 ? P(S.byMonth.reduce((s,b)=>s+b.assur,0) / yr.ca) : '0,0%', 'Proportion du CA en tiers payant.', 'CA Assurances / CA Total'],
+    ['Rentabilité', 'Taux de marge brute', FpctOpt(cur.tauxMarge), FpctOpt(tauxMAn), 'Part du CA restant après CMV.', '(CA net - CMV) / CA net'],
+    ['Rentabilité', "Taux de charges d'exploitation", cur.ca > 0 ? P(cur.chgExpl / cur.ca) : '0,0%', yr.ca > 0 ? P((yr.chgPers + yr.chgAutresExpl) / yr.ca) : '0,0%', "Poids des charges d'exploitation dans le CA.", "Charges d'exploitation / CA net"],
+    ['Rentabilité', 'Taux de rentabilité nette', FpctOpt(cur.rentab), (hasDefYear && yr.ca > 0) ? P(yr.rn / yr.ca) : '—', "Résultat net dégagé par unité de CA.", 'Résultat net / CA net'],
+    ['Rentabilité', 'Seuil de rentabilité (Point mort)', Fopt(seuilM), Fopt(seuilAn), 'CA minimum pour couvrir les charges fixes.', '(Charges × Part fixe %) / Taux de marge brute'],
+    ['Gestion', 'Rotation des stocks (annualisée)', rotM !== null ? rotM.toFixed(1).replace('.',',') + 'x / an' : '—', rotAn !== null ? rotAn.toFixed(1).replace('.',',') + 'x / an' : '—', 'Renouvellements du stock moyen par an.', 'CMV annualisé / Stock moyen'],
+    ['Gestion', 'Durée moyenne de stockage (DIO)', dioM !== null ? dioM.toFixed(1).replace('.',',') + ' j' : '—', dioAn !== null ? dioAn.toFixed(1).replace('.',',') + ' j' : '—', "Jours moyens d'écoulement du stock.", '365 / Rotation des stocks'],
+    ['Gestion', 'Délai moyen règlement assurances (DSO)', dso !== null ? dso.toFixed(1).replace('.',',') + ' j' : '—', dso !== null ? dso.toFixed(1).replace('.',',') + ' j' : '—', "Jours moyens de créances assurances.", '(Créances / CA Assur. mens. moy.) × 30'],
+    ['Gestion', 'Délai moyen paiement fournisseurs (DPO)', dpo !== null ? dpo.toFixed(1).replace('.',',') + ' j' : '—', dpo !== null ? dpo.toFixed(1).replace('.',',') + ' j' : '—', "Jours moyens de dettes fournisseurs.", '(Dettes / Achats mens. moy.) × 30'],
+    ['Gestion', 'Besoin en fonds de roulement (BFR)', F(S.bfr), F(S.bfr), "Trésorerie immobilisée par l'exploitation.", 'Stock final + Créances - Dettes fourn.'],
+    ['Financier', 'Flux net de trésorerie', F(fluxNetM), F(fluxNetAn), 'Encaissements réels - Décaissements réels.', 'Total Encaissements - Total Décaissements'],
+    ['Financier', 'Couverture des échéances (30j)', couvEch !== null ? couvEch.toFixed(2).replace('.',',') + 'x' : '—', couvEch !== null ? couvEch.toFixed(2).replace('.',',') + 'x' : '—', 'Couverture dettes 30j + mensualités prêts.', 'Trésorerie / (Dettes ≤ 30j + Mensualités prêts)'],
+    ['Financier', 'Évolution des dettes fournisseurs', F(S.totalDettes - S.fournInitTotal), F(S.totalDettes - S.fournInitTotal), 'Variation des dettes depuis le solde initial.', 'Dettes actuelles - Dettes initiales'],
+    ['Financier', 'Évolution des créances assurances', F(S.totalCreances - initCreances), F(S.totalCreances - initCreances), 'Variation des créances depuis le solde initial.', 'Créances actuelles - Créances initiales'],
+  ].map(([cat, nom, vm, va, def, form]) => `<tr><td><span class="status-pill st-ok">${cat}</span></td><td><strong>${nom}</strong></td><td class="num"><strong>${vm}</strong></td><td class="num">${va}</td><td class="wrap-cell">${def}</td><td class="wrap-cell" style="font-size:11.5px;color:#475569;">${form}</td></tr>`).join('');
 
   updateSimulator();
 }
 
-// MODULE 14 : GÉNÉRER LE BILAN DU MOIS EN UN CLIC (7 PAGES A4 IMPRIMABLES / PDF)
+// =========================================================
+// RAPPORT MENSUEL EN UN CLIC (7 PAGES A4 — DYNAMIQUE)
+// =========================================================
 function generateBilanMensuel() {
   renderAll();
-  const S = LAST_STATS;
-  const cur = S.cur;
+  const S = LAST_STATS, cur = S.cur;
   const prev = S.prev || { ca:0, comptant:0, assur:0, achats:0, varStock:null, marge:null, tauxMarge:null, chgExpl:0, resExpl:null, rn:null };
   const yrVal = yearSelect.value;
-  const Fopt = v => (v === null || v === undefined) ? '—' : F(v);
-  const Popt = v => (v === null || v === undefined) ? '—' : P(v);
   const evPct = (a, b) => (a === null || b === null || b === 0) ? '—' : (((a - b) / Math.abs(b)) >= 0 ? '+' : '') + P((a - b) / Math.abs(b));
 
   const joursM = DB.ventes.filter(v => monthOf(v.date) === S.M);
-  const espM = joursM.reduce((s,v)=>s+v.especes,0), tmM = joursM.reduce((s,v)=>s+v.tmoney,0);
-  const flM = joursM.reduce((s,v)=>s+v.flooz,0), autM = joursM.reduce((s,v)=>s+v.autres,0);
+  const modesTotals = {};
+  joursM.forEach(v => {
+    const { enc } = getVenteTotals(v);
+    Object.entries(enc).forEach(([k, val]) => { modesTotals[k] = (modesTotals[k] || 0) + val; });
+  });
   const caJour = joursM.length > 0 ? cur.ca / joursM.length : 0;
 
-  // Fournisseurs & échéances
   const nowD = new Date(todayStr).getTime();
-  const fMap = {};
-  let ech30 = 0;
+  const fMap = {}; let ech30 = 0;
   DB.achats.forEach(a => {
     if (!fMap[a.fourn]) fMap[a.fourn] = { nom: a.fourn, mois: 0, an: 0, paye: 0, dette: 0 };
-    const paye = S.payByFact[a.num] || 0;
-    const solde = Math.max(0, a.montant - paye);
+    const paye = S.payByFact[a.num] || 0, solde = Math.max(0, a.montant - paye);
     if (monthOf(a.date) === S.M) fMap[a.fourn].mois += a.montant;
     fMap[a.fourn].an += a.montant; fMap[a.fourn].paye += Math.min(a.montant, paye); fMap[a.fourn].dette += solde;
     if (solde > 0 && a.ech && Math.ceil((new Date(a.ech).getTime() - nowD)/86400000) <= 30) ech30 += solde;
   });
 
-  // Assurances
   const aArr = Object.values(S.assurMap);
   const catM = {};
   DB.charges.filter(c => (c.periode || monthOf(c.date)) === S.M).forEach(c => { catM[c.cat] = (catM[c.cat] || 0) + c.montant; });
+  if (cur.pretInt > 0) catM['Charges financières'] = (catM['Charges financières'] || 0) + cur.pretInt;
 
-  const prev30 = S.totalTreso + S.totalAssurRetard - ech30 - cur.chgExpl;
-  const seuilTreso = DB.tresoSeuil || 3000000;
+  const prev30 = S.totalTreso + S.totalAssurRetard - ech30 - cur.chgExpl - S.totalMensActives;
+  const seuilTreso = DB.config.tresoSeuil || 0;
 
-  // 7 Questions diagnostic
-  const q1 = prev.ca > 0 ? (cur.ca >= prev.ca ? `OUI — Progression de ${evPct(cur.ca, prev.ca)} vs mois précédent.` : `NON — Repli de ${evPct(cur.ca, prev.ca)} vs mois précédent.`) : `Base de comparaison M-1 absente (CA du mois : ${F(cur.ca)}).`;
-  const q2 = cur.tauxMarge === null ? 'PROVISOIRE — Saisir la valorisation des stocks (ou CMV direct) pour figer la marge.' : `Taux de marge brute de ${P(cur.tauxMarge)} (${F(cur.marge)}).`;
-  const q3 = (prev.ca > 0 && prev.chgExpl > 0) ? (((cur.chgExpl - prev.chgExpl)/prev.chgExpl) > ((cur.ca - prev.ca)/prev.ca) ? 'ATTENTION — Les charges progressent plus vite que le CA.' : 'NON — Charges maîtrisées face à l\'évolution des ventes.') : `Charges d'exploitation du mois : ${F(cur.chgExpl)} (${cur.ca>0?P(cur.chgExpl/cur.ca):'0%'} du CA).`;
-  const q4 = cur.rn === null ? 'PROVISOIRE — En attente de valorisation des stocks.' : (cur.rn > 0 ? `OUI — Bénéfice net de ${F(cur.rn)} (rentabilité : ${P(cur.rentab)}).` : `NON — Résultat net négatif ou nul (${F(cur.rn)}).`);
-  const q5 = prev30 >= seuilTreso ? `OUI — Trésorerie disponible ${F(S.totalTreso)} et prévision 30j ${F(prev30)} au-dessus du seuil.` : `ALERTE — Prévision 30j (${F(prev30)}) sous le seuil de sécurité (${F(seuilTreso)}).`;
-  const q6 = S.totalAssurRetard > 0 ? `VIGILANCE — ${F(S.totalAssurRetard)} de créances assurances en retard sur ${F(S.totalCreances)} au total.` : `MAÎTRISÉES — Aucune créance assurance échue en retard (encours total : ${F(S.totalCreances)}).`;
-  const q7 = cur.ca > 0 ? `Ratio Achats / CA : ${P(cur.achats / cur.ca)} (${F(cur.achats)} d'achats pour ${F(cur.ca)} de ventes).` : 'Aucune vente saisie pour évaluer le ratio Achats/CA.';
+  const q1 = prev.ca > 0 ? (cur.ca >= prev.ca ? `OUI — Progression de ${evPct(cur.ca, prev.ca)} vs mois précédent.` : `NON — Repli de ${evPct(cur.ca, prev.ca)} vs mois précédent.`) : `Base M-1 absente (CA du mois : ${F(cur.ca)}).`;
+  const q2 = cur.tauxMarge === null ? 'PROVISOIRE — Saisir la valorisation des stocks (ou CMV direct).' : `Taux de marge brute : ${P(cur.tauxMarge)} (${F(cur.marge)}) vs objectif ${DB.config.objectifMarge}%.`;
+  const q3 = (prev.ca > 0 && prev.chgExpl > 0) ? (((cur.chgExpl - prev.chgExpl)/prev.chgExpl) > ((cur.ca - prev.ca)/prev.ca) ? 'ATTENTION — Les charges progressent plus vite que le CA.' : "NON — Charges maîtrisées face à l'évolution des ventes.") : `Charges d'exploitation : ${F(cur.chgExpl)} (${cur.ca>0?P(cur.chgExpl/cur.ca):'0%'} du CA).`;
+  const q4 = cur.rn === null ? 'PROVISOIRE — En attente de valorisation des stocks.' : (cur.rn > 0 ? `OUI — Bénéfice net de ${F(cur.rn)} (${P(cur.rentab)}).` : `NON — Résultat net négatif ou nul (${F(cur.rn)}).`);
+  const q5 = prev30 >= seuilTreso ? `OUI — Trésorerie ${F(S.totalTreso)} et prévision 30j ${F(prev30)} au-dessus du seuil.` : `ALERTE — Prévision 30j (${F(prev30)}) sous le seuil (${F(seuilTreso)}).`;
+  const q6 = S.totalAssurRetard > 0 ? `VIGILANCE — ${F(S.totalAssurRetard)} de créances en retard.` : `MAÎTRISÉES — Aucune créance assurance en retard (encours : ${F(S.totalCreances)}).`;
+  const q7 = cur.ca > 0 ? `Ratio Achats / CA : ${P(cur.achats / cur.ca)} (${F(cur.achats)} d'achats pour ${F(cur.ca)} de ventes).` : 'Aucune vente saisie.';
 
-  document.getElementById('bilanModalTitle').textContent = `BILAN FINANCIER MENSUEL — PHARMACIE RENAISSANCE (${cur.name.toUpperCase()} ${yrVal})`;
-  document.getElementById('bilanModalSub').textContent = `Statut : ${cur.statut} • Référentiel SYSCOHADA Révisé • Devise : FCFA • 7 Pages A4`;
+  document.getElementById('bilanModalTitle').textContent = `BILAN FINANCIER MENSUEL — ${DB.config.nomOfficine} (${cur.name.toUpperCase()} ${yrVal})`;
+  document.getElementById('bilanModalSub').textContent = `Statut : ${cur.statut} • ${DB.config.referentiel} • ${DB.config.devise} • 7 Pages A4`;
 
   document.getElementById('bilanContent').innerHTML = `
     <div class="rpt-page">
@@ -2343,75 +3181,66 @@ function generateBilanMensuel() {
         <thead><tr><th>Indicateur Clé</th><th class="num">${cur.name}</th><th class="num">Mois Précédent</th><th class="num">Évolution</th></tr></thead>
         <tbody>
           <tr style="font-weight:700;background:#F0FDF4;"><td>Chiffre d'affaires total</td><td class="num">${F(cur.ca)}</td><td class="num">${F(prev.ca)}</td><td class="num">${evPct(cur.ca,prev.ca)}</td></tr>
-          <tr><td>&nbsp;&nbsp;dont CA comptant (encaissé)</td><td class="num">${F(cur.comptant)}</td><td class="num">${F(prev.comptant)}</td><td class="num">${evPct(cur.comptant,prev.comptant)}</td></tr>
-          <tr><td>&nbsp;&nbsp;dont CA assurances (à recouvrer)</td><td class="num">${F(cur.assur)}</td><td class="num">${F(prev.assur)}</td><td class="num">${evPct(cur.assur,prev.assur)}</td></tr>
+          <tr><td>&nbsp;&nbsp;dont CA comptant</td><td class="num">${F(cur.comptant)}</td><td class="num">${F(prev.comptant)}</td><td class="num">${evPct(cur.comptant,prev.comptant)}</td></tr>
+          <tr><td>&nbsp;&nbsp;dont CA assurances</td><td class="num">${F(cur.assur)}</td><td class="num">${F(prev.assur)}</td><td class="num">${evPct(cur.assur,prev.assur)}</td></tr>
           <tr><td>Achats nets de marchandises</td><td class="num">${F(cur.achats)}</td><td class="num">${F(prev.achats)}</td><td class="num">${evPct(cur.achats,prev.achats)}</td></tr>
           <tr><td>Variation de stock (SF - SI)</td><td class="num">${Fopt(cur.varStock)}</td><td class="num">${Fopt(prev.varStock)}</td><td class="num">—</td></tr>
           <tr style="font-weight:700;"><td>Marge commerciale brute</td><td class="num">${Fopt(cur.marge)}</td><td class="num">${Fopt(prev.marge)}</td><td class="num">${evPct(cur.marge,prev.marge)}</td></tr>
-          <tr><td>Taux de marge brute (%)</td><td class="num">${Popt(cur.tauxMarge)}</td><td class="num">${Popt(prev.tauxMarge)}</td><td class="num">—</td></tr>
+          <tr><td>Taux de marge brute (%)</td><td class="num">${FpctOpt(cur.tauxMarge)}</td><td class="num">${FpctOpt(prev.tauxMarge)}</td><td class="num">—</td></tr>
           <tr><td>Charges d'exploitation</td><td class="num">${F(cur.chgExpl)}</td><td class="num">${F(prev.chgExpl)}</td><td class="num">${evPct(cur.chgExpl,prev.chgExpl)}</td></tr>
           <tr style="font-weight:700;"><td>Résultat d'exploitation</td><td class="num">${Fopt(cur.resExpl)}</td><td class="num">${Fopt(prev.resExpl)}</td><td class="num">${evPct(cur.resExpl,prev.resExpl)}</td></tr>
           <tr style="font-weight:700;background:#FFFBEB;"><td>Résultat net</td><td class="num">${Fopt(cur.rn)}</td><td class="num">${Fopt(prev.rn)}</td><td class="num">${evPct(cur.rn,prev.rn)}</td></tr>
           <tr style="font-weight:700;"><td>Trésorerie disponible</td><td class="num">${F(S.totalTreso)}</td><td class="num">—</td><td class="num">—</td></tr>
         </tbody>
       </table>
-      <div class="rpt-box"><strong>Synthèse financière :</strong> En ${cur.name} ${yrVal}, la PHARMACIE RENAISSANCE a généré un chiffre d'affaires de <strong>${F(cur.ca)}</strong> (${cur.ca>0?P(cur.comptant/cur.ca):'0%'} comptant / ${cur.ca>0?P(cur.assur/cur.ca):'0%'} assurances). La marge brute est de <strong>${Fopt(cur.marge)}</strong> (${Popt(cur.tauxMarge)}) et le résultat net de <strong>${Fopt(cur.rn)}</strong>. Trésorerie disponible : <strong>${F(S.totalTreso)}</strong> (statut : <strong>${cur.statut}</strong>).</div>
+      <div class="rpt-box"><strong>Synthèse financière :</strong> En ${cur.name} ${yrVal}, <strong>${esc(DB.config.nomOfficine)}</strong> a réalisé un CA de <strong>${F(cur.ca)}</strong>, une marge brute de <strong>${Fopt(cur.marge)}</strong> (${FpctOpt(cur.tauxMarge)}) et un résultat net de <strong>${Fopt(cur.rn)}</strong>. Trésorerie disponible : <strong>${F(S.totalTreso)}</strong> • Capital prêts restant dû : <strong>${F(S.totalCapRestant)}</strong>.</div>
     </div>
-
     <div class="rpt-page">
       <div class="rpt-hdr">PAGE 2 — ANALYSE DE L'ACTIVITÉ COMMERCIALE</div>
       <table class="rpt-tbl">
-        <thead><tr><th>Canal / Mode</th><th class="num">Montant (${cur.name})</th><th class="num">Poids %</th></tr></thead>
+        <thead><tr><th>Canal / Mode de paiement</th><th class="num">Montant (${cur.name})</th><th class="num">Poids %</th></tr></thead>
         <tbody>
-          <tr><td>Espèces</td><td class="num">${F(espM)}</td><td class="num">${cur.ca>0?P(espM/cur.ca):'0%'}</td></tr>
-          <tr><td>TMoney</td><td class="num">${F(tmM)}</td><td class="num">${cur.ca>0?P(tmM/cur.ca):'0%'}</td></tr>
-          <tr><td>Flooz</td><td class="num">${F(flM)}</td><td class="num">${cur.ca>0?P(flM/cur.ca):'0%'}</td></tr>
-          <tr><td>Autres encaissements directs</td><td class="num">${F(autM)}</td><td class="num">${cur.ca>0?P(autM/cur.ca):'0%'}</td></tr>
+          ${Object.entries(modesTotals).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${F(v)}</td><td class="num">${cur.ca>0?P(v/cur.ca):'0%'}</td></tr>`).join('')}
           <tr style="font-weight:700;background:#F0FDF4;"><td>Total Comptant</td><td class="num">${F(cur.comptant)}</td><td class="num">${cur.ca>0?P(cur.comptant/cur.ca):'0%'}</td></tr>
-          <tr style="font-weight:700;"><td>Total Assurances (7 organismes)</td><td class="num">${F(cur.assur)}</td><td class="num">${cur.ca>0?P(cur.assur/cur.ca):'0%'}</td></tr>
+          <tr style="font-weight:700;"><td>Total Assurances (${DB.assurancesList.length} org.)</td><td class="num">${F(cur.assur)}</td><td class="num">${cur.ca>0?P(cur.assur/cur.ca):'0%'}</td></tr>
           <tr style="font-weight:700;background:#FFFBEB;"><td>CHIFFRE D'AFFAIRES TOTAL</td><td class="num">${F(cur.ca)}</td><td class="num">100,0%</td></tr>
         </tbody>
       </table>
-      <div class="rpt-box">Jours ouvrés saisis : <strong>${joursM.length}</strong> • CA moyen journalier : <strong>${F(caJour)}</strong> • Évolution vs mois précédent : <strong>${evPct(cur.ca,prev.ca)}</strong>.</div>
+      <div class="rpt-box">Jours saisis : <strong>${joursM.length}</strong> • CA moyen journalier : <strong>${F(caJour)}</strong> • Évolution vs M-1 : <strong>${evPct(cur.ca,prev.ca)}</strong>.</div>
     </div>
-
     <div class="rpt-page">
       <div class="rpt-hdr">PAGE 3 — ACHATS ET FOURNISSEURS</div>
       <table class="rpt-tbl">
-        <thead><tr><th>Fournisseur</th><th class="num">Achats Mois</th><th class="num">Achats Cumul</th><th class="num">Règlements</th><th class="num">Dette Restante</th></tr></thead>
-        <tbody>${Object.values(fMap).length ? Object.values(fMap).map(f=>`<tr><td><strong>${f.nom}</strong></td><td class="num">${F(f.mois)}</td><td class="num">${F(f.an)}</td><td class="num">${F(f.paye)}</td><td class="num"><strong>${F(f.dette)}</strong></td></tr>`).join('') : '<tr><td colspan="5">Aucun achat enregistré.</td></tr>'}</tbody>
+        <thead><tr><th>Fournisseur</th><th class="num">Achats Mois</th><th class="num">Achats Cumul</th><th class="num">Règlements</th><th class="num">Dette</th></tr></thead>
+        <tbody>${Object.values(fMap).length ? Object.values(fMap).map(f=>`<tr><td><strong>${esc(f.nom)}</strong></td><td class="num">${F(f.mois)}</td><td class="num">${F(f.an)}</td><td class="num">${F(f.paye)}</td><td class="num"><strong>${F(f.dette)}</strong></td></tr>`).join('') : '<tr><td colspan="5">Aucun achat enregistré.</td></tr>'}</tbody>
       </table>
-      <div class="rpt-box">Achats du mois : <strong>${F(cur.achats)}</strong> • Total dettes fournisseurs : <strong>${F(S.totalDettes)}</strong> • Échéances à payer sous 30 jours : <strong>${F(ech30)}</strong>.</div>
+      <div class="rpt-box">Achats du mois : <strong>${F(cur.achats)}</strong> • Total dettes fournisseurs : <strong>${F(S.totalDettes)}</strong> • Échéances ≤ 30 jours : <strong>${F(ech30)}</strong>.</div>
     </div>
-
     <div class="rpt-page">
-      <div class="rpt-hdr">PAGE 4 — ASSURANCES ET CRÉANCES (7 ORGANISMES)</div>
+      <div class="rpt-hdr">PAGE 4 — ASSURANCES ET CRÉANCES (${DB.assurancesList.length} ORGANISMES)</div>
       <table class="rpt-tbl">
         <thead><tr><th>Organisme</th><th class="num">CA Réalisé</th><th class="num">Facturé</th><th class="num">Encaissé</th><th class="num">Créance Restante</th><th class="num">Retards</th></tr></thead>
-        <tbody>${aArr.map(a=>{const sol=Math.max(0,a.init+Math.max(a.ca,a.facture)-a.regle-a.rejet+a.ajust);return `<tr><td><strong>${a.nom}</strong></td><td class="num">${F(a.ca)}</td><td class="num">${F(a.facture)}</td><td class="num">${F(a.regle)}</td><td class="num"><strong>${F(sol)}</strong></td><td class="num">${F(a.retard)}</td></tr>`;}).join('')}</tbody>
+        <tbody>${aArr.map(a=>{const sol=Math.max(0,a.init+Math.max(a.ca,a.facture)-a.regle-a.rejet+a.ajust);return `<tr><td><strong>${esc(a.nom)}</strong></td><td class="num">${F(a.ca)}</td><td class="num">${F(a.facture)}</td><td class="num">${F(a.regle)}</td><td class="num"><strong>${F(sol)}</strong></td><td class="num">${F(a.retard)}</td></tr>`;}).join('')}</tbody>
       </table>
     </div>
-
     <div class="rpt-page">
       <div class="rpt-hdr">PAGE 5 — CHARGES ET RENTABILITÉ</div>
       <table class="rpt-tbl">
         <thead><tr><th>Catégorie de Charges (${cur.name})</th><th class="num">Montant</th><th class="num">% du CA</th></tr></thead>
-        <tbody>${Object.keys(catM).length ? Object.entries(catM).map(([k,v])=>`<tr><td>${k}</td><td class="num">${F(v)}</td><td class="num">${cur.ca>0?P(v/cur.ca):'0%'}</td></tr>`).join('') : '<tr><td colspan="3">Aucune charge saisie pour ce mois.</td></tr>'}</tbody>
+        <tbody>${Object.keys(catM).length ? Object.entries(catM).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${F(v)}</td><td class="num">${cur.ca>0?P(v/cur.ca):'0%'}</td></tr>`).join('') : '<tr><td colspan="3">Aucune charge saisie pour ce mois.</td></tr>'}</tbody>
       </table>
-      <div class="rpt-box">Marge brute : <strong>${Fopt(cur.marge)}</strong> (${Popt(cur.tauxMarge)}) • EBE : <strong>${Fopt(cur.ebe)}</strong> • Résultat net : <strong>${Fopt(cur.rn)}</strong> (Rentabilité nette : <strong>${Popt(cur.rentab)}</strong>).</div>
+      <div class="rpt-box">Marge brute : <strong>${Fopt(cur.marge)}</strong> (${FpctOpt(cur.tauxMarge)}) • EBE : <strong>${Fopt(cur.ebe)}</strong> • Intérêts prêts : <strong>${F(cur.pretInt)}</strong> • Résultat net : <strong>${Fopt(cur.rn)}</strong> (${FpctOpt(cur.rentab)}).</div>
     </div>
-
     <div class="rpt-page">
-      <div class="rpt-hdr">PAGE 6 — TRÉSORERIE & PRÉVISIONS</div>
+      <div class="rpt-hdr">PAGE 6 — TRÉSORERIE, PRÊTS BANCAIRES & PRÉVISIONS</div>
       <table class="rpt-tbl">
         <thead><tr><th>Compte de Trésorerie</th><th class="num">Solde Initial</th><th class="num">Entrées</th><th class="num">Sorties</th><th class="num">Solde Actuel</th></tr></thead>
-        <tbody>${Object.values(S.treso).map(c=>`<tr><td><strong>${c.nom}</strong></td><td class="num">${F(c.init)}</td><td class="num">${F(c.in)}</td><td class="num">${F(c.out)}</td><td class="num"><strong>${F(c.init+c.in-c.out)}</strong></td></tr>`).join('')}</tbody>
+        <tbody>${Object.values(S.treso).map(c=>`<tr><td><strong>${esc(c.nom)}</strong></td><td class="num">${F(c.init)}</td><td class="num">${F(c.in)}</td><td class="num">${F(c.out)}</td><td class="num"><strong>${F(c.init+c.in-c.out)}</strong></td></tr>`).join('')}</tbody>
       </table>
-      <div class="rpt-box">Encaissements du mois : <strong>${F(cur.enc)}</strong> • Décaissements : <strong>${F(cur.dec)}</strong> • Dettes à payer ≤ 30j : <strong>${F(ech30)}</strong> • Créances attendues : <strong>${F(S.totalAssurRetard)}</strong> • <strong>Prévision trésorerie 30j : ${F(prev30)}</strong>.</div>
+      <div class="rpt-box">Encaissements : <strong>${F(cur.enc)}</strong> • Décaissements : <strong>${F(cur.dec)}</strong> • Capital prêts restant dû : <strong>${F(S.totalCapRestant)}</strong> (Mensualités : <strong>${F(S.totalMensActives)}/mois</strong>) • <strong>Prévision trésorerie 30j : ${F(prev30)}</strong>.</div>
     </div>
-
     <div class="rpt-page">
-      <div class="rpt-hdr">PAGE 7 — CE QUE LES CHIFFRES RÉVÈLENT SUR LA PHARMACIE RENAISSANCE</div>
+      <div class="rpt-hdr">PAGE 7 — CE QUE LES CHIFFRES RÉVÈLENT SUR ${esc(DB.config.nomOfficine.toUpperCase())}</div>
       <table class="rpt-tbl">
         <tbody>
           <tr><td><strong>1. L'activité progresse-t-elle ?</strong></td><td>${q1}</td></tr>
@@ -2425,9 +3254,9 @@ function generateBilanMensuel() {
       </table>
       <div class="rpt-hdr" style="background:#059669;margin-top:14px;">LES 3 DÉCISIONS PRIORITAIRES POUR LE MOIS SUIVANT</div>
       <div class="rpt-box">
-        <strong>1. Recouvrement Assurances :</strong> ${S.totalAssurRetard>0?'Relancer immédiatement les organismes en retard pour recouvrer '+F(S.totalAssurRetard)+'.':'Maintenir une facturation mensuelle rigoureuse des bordereaux assurances.'}<br>
-        <strong>2. Fournisseurs & Trésorerie :</strong> ${ech30>0?'Planifier le règlement des '+F(ech30)+' d\'échéances fournisseurs à 30 jours et sécuriser la trésorerie ('+F(S.totalTreso)+').':'Maintenir le suivi des échéances fournisseurs et rapprocher les comptes de trésorerie.'}<br>
-        <strong>3. Rentabilité & Stocks :</strong> ${cur.statut==='DÉFINITIF'?'Suivre le taux de marge ('+Popt(cur.tauxMarge)+') et contenir les charges d\'exploitation ('+F(cur.chgExpl)+').':'Saisir la valorisation des stocks fin de mois depuis le logiciel pharmacie pour obtenir un résultat définitif.'}
+        <strong>1. Recouvrement Assurances :</strong> ${S.totalAssurRetard>0?'Relancer les organismes en retard pour recouvrer '+F(S.totalAssurRetard)+'.':'Maintenir une facturation mensuelle rigoureuse des bordereaux.'}<br>
+        <strong>2. Fournisseurs, Prêts & Trésorerie :</strong> ${ech30+S.totalMensActives>0?'Planifier '+F(ech30)+' de fournisseurs et '+F(S.totalMensActives)+' de mensualités prêts sur les 30 prochains jours.':'Maintenir le suivi des échéances et rapprocher les comptes.'}<br>
+        <strong>3. Rentabilité & Stocks :</strong> ${cur.statut==='DÉFINITIF'?'Piloter la marge ('+FpctOpt(cur.tauxMarge)+') vs objectif '+DB.config.objectifMarge+'%.':'Saisir les stocks fin de mois pour passer en résultat définitif.'}
       </div>
     </div>`;
 
@@ -2438,8 +3267,16 @@ document.getElementById('btnGenBilan').onclick = generateBilanMensuel;
 document.getElementById('btnCloseBilan').onclick = () => document.getElementById('bilanModal').classList.remove('open');
 
 monthSelect.onchange = renderAll;
-document.getElementById('partFixeInput').oninput = renderAll;
+document.getElementById('partFixeInput').oninput = () => {
+  DB.config.partFixe = Math.min(100, Math.max(10, parseFloat(document.getElementById('partFixeInput').value) || 75));
+  const pgEl = document.getElementById('pg_partfixe'); if (pgEl) pgEl.value = DB.config.partFixe;
+  saveDB(); renderAll();
+};
 ['simCA','simChg','simMarge','simAch','simDSO','simDet'].forEach(id => { document.getElementById(id).oninput = updateSimulator; });
+
+syncDynamicUI();
+updatePretPreview();
+updateRembPreview();
 renderAll();
 </script>
 </body>
