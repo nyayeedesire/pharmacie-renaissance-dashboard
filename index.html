@@ -120,7 +120,7 @@
   .content { padding: 24px 26px 64px; max-width: 1460px; width: 100%; margin: 0 auto; }
   .section-block { scroll-margin-top: 86px; margin-bottom: 28px; }
   .section-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--emerald-deep); margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
-  .section-title::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--emerald-bright); box-shadow: 0 0 0 4px rgba(16,185,129,0.16); }
+  .section-title::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--emerald-bright); box-shadow: 0 0 0 4px rgba(16,185,129,0.16); }
   .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
 
   .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -592,7 +592,7 @@
             <div class="field"><label>Date de règlement *</label><input type="date" id="rf_date" required></div>
             <div class="field"><label>Fournisseur *</label><select id="rf_fourn"></select></div>
             <div class="field"><label>N° Facture concernée *</label><input type="text" id="rf_num" placeholder="Ex: FAC-UBI-001" required></div>
-            <div class="field"><label>Montant payé (FCFA) *</label><input type="number" id="rf_montant" min="1" step="100" required placeholder="0"></div>
+            <div class="field"><label>Montant payé (FCFA) *</label><input type="number" id="rf_montant" min="1" step="1" required placeholder="0"></div>
             <div class="field">
               <label>Mode de paiement *</label>
               <select id="rf_mode">
@@ -631,7 +631,7 @@
                 </select>
               </div>
               <div class="field"><label>N° Bordereau *</label><input type="text" id="ab_num" placeholder="Ex: BRD-INAM-01" required></div>
-              <div class="field"><label>Montant Facturé (FCFA) *</label><input type="number" id="ab_montant" min="1" step="100" required placeholder="0"></div>
+              <div class="field"><label>Montant Facturé (FCFA) *</label><input type="number" id="ab_montant" min="1" step="1" required placeholder="0"></div>
               <div class="field"><label>Date d'échéance *</label><input type="date" id="ab_ech" required></div>
               <div class="field"><label>Rejets / Retenues (FCFA)</label><input type="number" id="ab_rejet" min="0" step="100" placeholder="0"></div>
               <div class="field"><label>Ajustements validés (+/- FCFA)</label><input type="number" id="ab_ajust" step="100" placeholder="0"></div>
@@ -654,7 +654,7 @@
                 </select>
               </div>
               <div class="field"><label>Référence bordereau *</label><input type="text" id="ra_bord" placeholder="Ex: BRD-INAM-01 (ou INIT)" required></div>
-              <div class="field"><label>Montant reçu (FCFA) *</label><input type="number" id="ra_montant" min="1" step="100" required placeholder="0"></div>
+              <div class="field"><label>Montant reçu (FCFA) *</label><input type="number" id="ra_montant" min="1" step="1" required placeholder="0"></div>
               <div class="field">
                 <label>Mode de règlement *</label>
                 <select id="ra_mode">
@@ -709,7 +709,7 @@
             </div>
             <div class="field"><label>Sous-catégorie *</label><select id="c_sub"></select></div>
             <div class="field"><label>Libellé *</label><input type="text" id="c_lib" placeholder="Ex: Loyer mensuel officine" required></div>
-            <div class="field"><label>Montant Charge (FCFA) *</label><input type="number" id="c_montant" min="1" step="100" required placeholder="0"></div>
+            <div class="field"><label>Montant Charge (FCFA) *</label><input type="number" id="c_montant" min="1" step="1" required placeholder="0"></div>
             <div class="field"><label>Échéance</label><input type="date" id="c_ech"></div>
             <div class="field"><label>Montant Payé (FCFA)</label><input type="number" id="c_paye" min="0" step="100" placeholder="Vide = payé en totalité"></div>
             <div class="field">
@@ -742,7 +742,7 @@
               <div class="field"><label>Référence (auto si vide)</label><input type="text" id="pr_ref" placeholder="Ex: PRET-ECO-2026"></div>
               <div class="field"><label>Banque / Organisme prêteur *</label><input type="text" id="pr_banque" placeholder="Ex: Ecobank, Orabank, BOA..." required></div>
               <div class="field"><label>Objet / Libellé *</label><input type="text" id="pr_objet" placeholder="Ex: Travaux officine, matériel..." required></div>
-              <div class="field"><label>Montant emprunté (FCFA) *</label><input type="number" id="pr_montant" min="1" step="1000" required placeholder="0"></div>
+              <div class="field"><label>Montant emprunté (FCFA) *</label><input type="number" id="pr_montant" min="1" step="1" required placeholder="0"></div>
               <div class="field"><label>Taux d'intérêt annuel (%)</label><input type="number" id="pr_taux" min="0" max="50" step="0.1" value="8.5"></div>
               <div class="field"><label>Durée totale (mois) *</label><input type="number" id="pr_duree" min="1" max="360" step="1" value="36" required></div>
               <div class="field"><label>Mensualité convenue (auto si vide)</label><input type="number" id="pr_mens" min="0" step="100" placeholder="Calcul auto"></div>
@@ -858,7 +858,7 @@
                   <option value="Autres Disponibilités">Autres Disponibilités</option>
                 </select>
               </div>
-              <div class="field"><label>Montant (FCFA) *</label><input type="number" id="tm_montant" min="1" step="100" required placeholder="0"></div>
+              <div class="field"><label>Montant (FCFA) *</label><input type="number" id="tm_montant" min="1" step="1" required placeholder="0"></div>
               <div class="field"><label>Libellé / Justification</label><input type="text" id="tm_lib" placeholder="Ex: Versement espèces en banque"></div>
             </div>
             <div class="live-preview">
@@ -915,14 +915,14 @@
 
     <!-- 4. ASSURANCES (7 ORGANISMES + ANALYSE STRATÉGIQUE 6D) -->
     <section class="section-block" id="sec-assurances">
-      <div class="section-title">5. Gestion Complète des 7 Assurances, Balance Âgée & Analyse Stratégique</div>
+      <div class="section-title" id="assurSecTitle">5. Gestion Complète des Assurances, Balance Âgée & Analyse Stratégique</div>
       <div class="kpi-grid" id="assurAgingKpis"></div>
       <div class="card" style="margin-bottom:16px;">
         <div class="card-head"><h3>Analyse Stratégique des Assurances (5 questions clés)</h3><span>Calculé automatiquement</span></div>
         <div id="assurStratBox"></div>
       </div>
       <div class="card" style="margin-bottom:16px;">
-        <div class="card-head"><h3>Tableau de Suivi par Organisme (INAM, AMU, SUNU, GRAS SAVOYE, ARMEE, AED, CDE)</h3><span>Créance initiale, nouvelles créances, facturé, réglé, ajustements, solde & ancienneté</span></div>
+        <div class="card-head"><h3 id="assurCardTitle">Tableau de Suivi par Organisme</h3><span>Créance initiale, nouvelles créances, facturé, réglé, ajustements, solde & ancienneté</span></div>
         <div class="tbl-wrap">
           <table id="tblAssurFull">
             <thead><tr><th>Organisme</th><th class="num">Créance Init.</th><th class="num">Prises en Charge</th><th class="num">Facturé</th><th class="num">Règlements</th><th class="num">Rejets</th><th class="num">Ajust.</th><th class="num">Solde Restant</th><th class="num">En Retard</th><th>Ancienneté</th><th>Alerte</th></tr></thead>
@@ -1015,7 +1015,7 @@
 
     <!-- 7. STOCKS, MARGE COMMERCIALE & TRÉSORERIE (SECTION 9 & 10) -->
     <section class="section-block" id="sec-tresorerie">
-      <div class="section-title">8. Module Stocks & Marge Commerciale (12 Mois)</div>
+      <div class="section-title">9. Module Stocks & Marge Commerciale (12 Mois)</div>
       <div class="card" style="margin-bottom:18px;">
         <div class="card-head"><h3>Valorisation Mensuelle des Stocks, CMV & Marge Brute</h3><span>Mention « Résultat provisoire » si les valorisations de stocks sont absentes</span></div>
         <div class="tbl-wrap">
@@ -1026,7 +1026,7 @@
         </div>
       </div>
 
-      <div class="section-title">9. Module Trésorerie — Soldes, Rapprochement, Prévision 30j & Synthèses</div>
+      <div class="section-title">10. Module Trésorerie — Soldes, Rapprochement, Prévision 30j & Synthèses</div>
       <div class="dash-row" style="margin-bottom:16px;">
         <div class="card">
           <div class="card-head"><h3>Tableau des Soldes & Rapprochement (Théorique vs Réel Constaté)</h3><span>Saisissez le solde réel pour calculer l'écart</span></div>
@@ -1066,7 +1066,7 @@
 
     <!-- 7B. MODULE PRÊTS BANCAIRES & REMBOURSEMENTS -->
     <section class="section-block" id="sec-prets">
-      <div class="section-title">10. Module Prêts Bancaires — Suivi des Emprunts, Capital Restant Dû & Échéances</div>
+      <div class="section-title">11. Module Prêts Bancaires — Suivi des Emprunts, Capital Restant Dû & Échéances</div>
       <div class="kpi-grid" id="pretsKpis"></div>
       <div class="card" style="margin-bottom:16px;">
         <div class="card-head">
@@ -1096,7 +1096,7 @@
 
     <!-- 8A. BUDGET & OBJECTIFS (SECTION 15) -->
     <section class="section-block" id="sec-budget">
-      <div class="section-title">10. Module Budget — Objectifs vs Réalisations & Écarts (Mois Actif)</div>
+      <div class="section-title">12. Module Budget — Objectifs vs Réalisations & Écarts (Mois Actif)</div>
       <div class="card">
         <div class="card-head"><h3>Suivi Budgétaire Mensuel (Saisissez vos objectifs pour calculer les écarts)</h3><span>CA, Achats, Marge brute, Charges, Résultat net & Trésorerie</span></div>
         <div class="tbl-wrap">
@@ -1110,7 +1110,7 @@
 
     <!-- 8B. ANALYSE FINANCIÈRE — 17 RATIOS (SECTION 13) -->
     <section class="section-block" id="sec-analyse">
-      <div class="section-title">10. Module Analyse Financière — 17 Ratios & Indicateurs de Gestion</div>
+      <div class="section-title">13. Module Analyse Financière — 17 Ratios & Indicateurs de Gestion</div>
       <div class="card">
         <div class="card-head">
           <h3>Performance Commerciale, Rentabilité, Gestion & Santé Financière</h3>
@@ -1130,7 +1130,7 @@
 
     <!-- 8. SIMULATEUR (SECTION 15 - 6 LEVIERS COMPLETS) -->
     <section class="section-block" id="sec-simulateur">
-      <div class="section-title">12. Simulateur Financier What-If (6 Leviers — Hypothèses séparées du Réel)</div>
+      <div class="section-title">14. Simulateur Financier What-If (6 Leviers — Hypothèses séparées du Réel)</div>
       <div class="dash-row">
         <div class="card">
           <div class="card-head"><h3>Hypothèses de Simulation (6 leviers paramétrables)</h3><span>Ne modifie jamais vos données réelles</span></div>
@@ -1150,7 +1150,7 @@
 
     <!-- 9A. PARAMÈTRES & RÉFÉRENTIELS MODIFIABLES -->
     <section class="section-block" id="sec-parametres">
-      <div class="section-title">13. Paramètres & Référentiels Modifiables (Ajout / Modification / Suppression)</div>
+      <div class="section-title">15. Paramètres & Référentiels Modifiables (Ajout / Modification / Suppression)</div>
       <div class="card">
         <div class="entry-tabs" role="tablist">
           <button class="entry-tab active" data-ppane="pp-assur">🏥 Assurances</button>
@@ -1281,9 +1281,9 @@
 
     <!-- 9. ALERTES & ARCHIVES DE CLÔTURE (SECTIONS 16 & 17) -->
     <section class="section-block" id="sec-alertes">
-      <div class="section-title">13. Centre d'Alertes (11 Contrôles Qualité) & Archives des Clôtures Mensuelles</div>
+      <div class="section-title">16. Centre d'Alertes (12 Contrôles Qualité) & Archives des Clôtures Mensuelles</div>
       <div class="card" style="margin-bottom:16px;">
-        <div class="card-head"><h3>Tableau d'Alertes & Contrôles de Fiabilité (11 vérifications)</h3><span>Problème identifié & mesure corrective</span></div>
+        <div class="card-head"><h3>Tableau d'Alertes & Contrôles de Fiabilité (12 vérifications)</h3><span>Problème identifié & mesure corrective</span></div>
         <div class="tbl-wrap">
           <table id="tblAlertesFull">
             <thead><tr><th>#</th><th>Contrôle de fiabilité</th><th>Statut</th><th>Module</th><th>Diagnostic & Mesure corrective</th></tr></thead>
@@ -1677,6 +1677,10 @@ function syncDynamicUI() {
   document.getElementById('topbarTitle').textContent = `${DB.config.nomOfficine} — Contrôle de Gestion`;
   document.getElementById('topbarSub').textContent = `Système complémentaire au logiciel de pharmacie • ${DB.config.referentiel} • ${DB.config.devise}`;
   document.getElementById('navAssurLabel').textContent = `Assurances (${DB.assurancesList.length})`;
+  const ast = document.getElementById('assurSecTitle');
+  if (ast) ast.textContent = `5. Gestion Complète des ${DB.assurancesList.length} Assurances, Balance Âgée & Analyse Stratégique`;
+  const act = document.getElementById('assurCardTitle');
+  if (act) act.textContent = `Tableau de Suivi par Organisme (${DB.assurancesList.map(a => a.nom).join(', ')})`;
 
   // Formulaire Ventes du jour : Moyens directs dynamiques
   const prevDate = (document.getElementById('v_date') && document.getElementById('v_date').value) || todayStr;
@@ -3068,7 +3072,10 @@ function renderAll() {
     [11, 'Niveau de trésorerie & intégrité calculs', (S.totalTreso > 0 && S.totalTreso < seuilTreso) || S.totalTreso < 0 ? 'ALERTE' : 'OK', 'TRÉSORERIE', (S.totalTreso < seuilTreso && (DB.ventes.length > 0 || S.totalTreso < 0)) ? 'Trésorerie (' + F(S.totalTreso) + ') inférieure au seuil (' + F(seuilTreso) + ').' : 'Trésorerie et calculs intègres (0 erreur).'],
     [12, 'Échéances prêts bancaires du mois', S.nbPretsSansEchMois > 0 ? 'VIGILANCE' : 'OK', 'PRÊTS BANCAIRES', S.nbPretsSansEchMois > 0 ? S.nbPretsSansEchMois + ' prêt(s) actif(s) sans échéance enregistrée pour ' + cur.name + '.' : (S.nbPretsEnCours > 0 ? 'Toutes les échéances de prêts du mois sont enregistrées.' : 'Aucun prêt bancaire actif.')],
   ];
-  document.getElementById('alertBadge').textContent = alerts.filter(a => a[2] !== 'OK').length;
+  const nAlerts = alerts.filter(a => a[2] !== 'OK').length;
+  const ab = document.getElementById('alertBadge');
+  ab.textContent = nAlerts;
+  ab.style.background = nAlerts > 0 ? '#EF4444' : '#10B981';
   document.querySelector('#tblAlertesFull tbody').innerHTML = alerts.map(a =>
     `<tr><td>${a[0]}</td><td><strong>${a[1]}</strong></td><td><span class="status-pill ${a[2]==='OK'?'st-ok':(a[2]==='ALERTE'?'st-bad':'st-warn')}">${a[2]}</span></td><td>${a[3]}</td><td class="wrap-cell">${a[4]}</td></tr>`).join('');
 
