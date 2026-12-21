@@ -1,0 +1,13 @@
+node_modules
+public
+tests
+test-results
+supabase
+.env*
+*.log
+*.bundle
+data.json
+/README.md
+/*.xlsx
+/*.pdf
+/*.bas
